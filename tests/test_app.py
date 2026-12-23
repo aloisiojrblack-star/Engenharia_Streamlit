@@ -1,0 +1,146 @@
+"""Smoke tests das páginas Streamlit sem abrir navegador ou servidor."""
+
+from pathlib import Path
+from decimal import Decimal
+
+import pyarrow as pa
+import pytest
+from streamlit.testing.v1 import AppTest
+
+
+RAIZ = Path(__file__).resolve().parents[1]
+ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
+
+
+@pytest.mark.parametrize("arquivo", ARQUIVOS, ids=lambda arquivo: arquivo.stem)
+def test_pagina_streamlit_executa_sem_excecao(arquivo):
+    app = AppTest.from_file(str(arquivo))
+    app.run(timeout=25)
+    assert not app.exception, [excecao.value for excecao in app.exception]
+
+
+def test_entrada_exibe_parte_1_com_dez_etapas():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=25)
+    textos = " ".join(item.value for item in app.caption)
+    assert "Prompts 01–10" in textos
+    assert app.title[0].value == "Parte 1 · Diretoria e contratos"
+    assert len(app.selectbox(key="parte1_etapa").options) == 10
+
+
+def test_todas_as_etapas_da_parte_1_renderizam_sem_excecao():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
+    for codigo in [f"P{numero:03d}" for numero in range(1, 11)]:
+        app.selectbox(key="parte1_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [excecao.value for excecao in app.exception]
+        assert len(app.metric) >= 4
+
+    app.segmented_control(key="parte1_exibicao").select("Registros").run(timeout=30)
+    assert not app.exception
+    assert app.dataframe
+    assert app.download_button
+
+
+def test_todas_as_etapas_da_parte_2_renderizam_sem_excecao():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
+    app.switch_page("app_pages/parte_2_manutencao.py").run(timeout=30)
+    assert app.title[0].value == "Parte 2 · OS e manutenção industrial"
+    assert len(app.selectbox(key="parte2_etapa").options) == 10
+
+    for codigo in [f"P{numero:03d}" for numero in range(11, 21)]:
+        app.selectbox(key="parte2_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [excecao.value for excecao in app.exception]
+        assert len(app.metric) >= 5
+
+    app.number_input(key="parte2_janela_reincidencia").set_value(45).run(timeout=30)
+    app.segmented_control(key="parte2_exibicao").select("Registros").run(timeout=30)
+    assert not app.exception
+    assert app.dataframe
+    assert app.download_button
+
+
+def test_todas_as_etapas_da_parte_3_renderizam_sem_excecao():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
+    app.switch_page("app_pages/parte_3_instalacoes.py").run(timeout=30)
+    assert app.title[0].value == "Parte 3 · Instalações e comissionamento"
+    assert len(app.selectbox(key="parte3_etapa").options) == 10
+
+    for codigo in [f"P{numero:03d}" for numero in range(21, 31)]:
+        app.selectbox(key="parte3_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [excecao.value for excecao in app.exception]
+        assert len(app.metric) >= 5
+
+    app.segmented_control(key="parte3_exibicao").select("Registros").run(timeout=30)
+    assert not app.exception
+    assert app.dataframe
+    assert app.download_button
+
+
+def test_registros_da_diretoria_exibem_reais_com_milhar_e_guardam_valores_numericos():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
+    app.segmented_control(key="parte1_exibicao").select("Registros").run(timeout=30)
+    tabela = app.dataframe[0]
+    exibicao = pa.ipc.open_stream(tabela.proto.arrow_data.styler.display_values).read_pandas()
+    for coluna in ("receita_os", "custo_total", "margem_valor"):
+        bruto = tabela.value[coluna]
+        textos = exibicao[coluna]
+        assert bruto.dtype.kind == "f"
+        assert textos.str.fullmatch(r"R\$ -?(?:\d{1,3})(?:\.\d{3})*,\d{2}").all()
+        assert textos.str.contains(".", regex=False).any()
+        valores = textos.str.removeprefix("R$ ").str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
+        assert [Decimal(valor) for valor in valores] == [Decimal(f"{valor:.2f}") for valor in bruto]
+
+
+def test_comparativo_tributario_atualiza_ao_alterar_base_da_operacao():
+    app = AppTest.from_file(RAIZ / "app_pages" / "reforma_tributaria.py").run(timeout=25)
+    campo_base = next(campo for campo in app.number_input if campo.label == "Valor base da operação (R$)")
+    campo_base.set_value(20_000).run(timeout=25)
+    assert not app.exception
+    quadro = app.tabs[1].dataframe[0].value.set_index("Componente")
+    assert quadro.loc["Total do documento", "Desde 01/03/2027"] == 22_100
+    assert quadro.loc["Total do documento", "Variação %"] == pytest.approx(0.105)
+
+
+def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo():
+    app = AppTest.from_file(RAIZ / "app_pages" / "escala_5x2.py").run(timeout=25)
+    cobertura = app.dataframe[0].value.set_index("Dia")
+    assert cobertura.loc["Sábado", "Turma A"] == "Folga"
+    assert cobertura.loc["Sábado", "Turma B"] == "Trabalho"
+    assert cobertura.loc["Domingo", "Trabalham"] == 0
+    app.selectbox(key="modelo_escala").select("seg_sex").run(timeout=25)
+    assert not app.exception
+    assert app.dataframe[0].value.set_index("Dia").loc["Sábado", "Trabalham"] == 0
+    app.segmented_control(key="exibicao_escala").select("Escala individual").run(timeout=25)
+    assert not app.exception
+    assert app.download_button
+
+
+def test_parte_4_todas_as_etapas_e_escala_de_domingo():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
+    app.switch_page("app_pages/parte_4_obras.py").run(timeout=30)
+    assert app.title[0].value == "Parte 4 · Obras, pintura e engenharia"
+    assert len(app.selectbox(key="parte4_etapa").options) == 10
+    for numero in range(31, 41):
+        app.selectbox(key="parte4_etapa").select(f"P{numero:03d}").run(timeout=30)
+        assert not app.exception, [e.value for e in app.exception]
+        assert app.metric
+        assert app.get("vega_lite_chart")
+    app.segmented_control(key="parte4_exibicao").select("Registros").run(timeout=30)
+    assert app.dataframe and app.download_button
+    app.selectbox(key="parte4_etapa").select("P037").run(timeout=30)
+    app.segmented_control(key="parte4_exibicao_diario").select("Registros").run(timeout=30)
+    assert app.dataframe and app.download_button
+    assert any(element.proto.popover.label.startswith("Evidência") for element in app.get("popover"))
+    app.segmented_control(key="parte4_exibicao_diario").select("Escala 7 dias").run(timeout=30)
+    assert not app.exception, [e.value for e in app.exception]
+    grade = app.dataframe[0].value
+    assert grade.groupby("equipe")["Domingo"].agg(set).map(lambda opcoes: opcoes == {"Trabalho", "Folga"}).all()
+    app.segmented_control(key="parte4_escala_nivel").select("Por pessoa").run(timeout=30)
+    assert len(app.dataframe[0].value) == 16
+
+
+def test_guia_de_escala_tambem_mostra_as_duas_obras():
+    app = AppTest.from_file(RAIZ / "app_pages" / "escala_5x2.py").run(timeout=25)
+    app.segmented_control(key="exibicao_escala").select("Obras 7 dias").run(timeout=25)
+    assert not app.exception
+    app.selectbox(key="escala_obra").select("OB001").run(timeout=25)
+    assert app.dataframe[0].value["canteiro"].eq("Vale do Cedro").all()

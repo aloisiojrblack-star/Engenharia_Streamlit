@@ -1,0 +1,39 @@
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F7FAFC"
+secondaryBackgroundColor = "#E8F1F5"
+textColor = "#17324D"
+font = "sans-serif"
+baseFontSize = 14
+metricValueFontSize = "1.65rem"
+metricValueFontWeight = 650
+headingFontSizes = ["28px", "21px", "17px", "15px", "14px", "12px"]
+headingFontWeights = [650, 600, 600, 550, 550, 500]
+baseRadius = "medium"
+buttonRadius = "medium"
+showWidgetBorder = true
+showSidebarBorder = true
+chartCategoricalColors = ["#0F766E", "#2563EB", "#F59E0B", "#DC2626", "#7C3AED", "#0891B2"]
+borderColor = "#C7D5DE"
+dataframeBorderColor = "#C7D5DE"
+dataframeHeaderBackgroundColor = "#E0EBF0"
+dataframeHeaderTextColor = "#17324D"
+paddingTop = "0.35rem"
+paddingBottom = "0.75rem"
+
+[theme.sidebar]
+backgroundColor = "#E8F1F5"
+secondaryBackgroundColor = "#D6E5EC"
+textColor = "#17324D"
+paddingTop = "0.35rem"
+paddingBottom = "0.75rem"
+
+[server]
+# Uso local: permite que o Streamlit abra o navegador automaticamente.
+# Em CI/hospedagem, sobrescreva com --server.headless=true.
+headless = false
+
+[browser]
+gatherUsageStats = false
+

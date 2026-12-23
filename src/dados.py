@@ -1,0 +1,323 @@
+"""Leitura e validação da base fictícia de engenharia em Excel."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Mapping
+
+import pandas as pd
+
+from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
+from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
+
+
+CHAVES_OBRAS = {
+    "Obras": "obra_id",
+    "Membros_Obras": "membro_id",
+    "Ciclos_Obra": "ciclo_id",
+    "Etapas_Obras": "etapa_id",
+    "Acompanhamento_Obras": "acompanhamento_id",
+    "Medicoes_Obras": "medicao_id",
+    "Pintura_Obras": "pintura_id",
+    "Diario_Obras": "diario_id",
+    "Aditivos_Obras": "aditivo_id",
+    "Documentos_Obras": "revisao_id",
+}
+
+ABAS_OBRIGATORIAS = {
+    "Parametros",
+    "Equipes",
+    "Colaboradores",
+    "Contratos",
+    "Ativos",
+    "Ordens_Servico",
+    "Eventos_Manutencao",
+    "Leituras_Ativos",
+    "Instalacoes",
+    "Prontidao_Instalacoes",
+    "Janelas_Parada",
+    "Avanco_Montagem",
+    "Ativos_Eletricos",
+    "Inspecoes_Eletricas",
+    "Testes_Aceitacao",
+    "Pendencias_Comissionamento",
+    "Horas_Instalacao",
+    "Entregas_Tecnicas",
+    "Apontamentos",
+    "Faturamento",
+    "Fornecedores",
+    "Compras",
+    "Folha",
+    "Escala_Equipes",
+    "Catalogo_100",
+    *CHAVES_OBRAS,
+}
+
+COLUNAS_DATA = {
+    "Contratos": ["data_inicio", "data_fim"],
+    "Ativos": ["data_instalacao", "proxima_preventiva_data", "proxima_janela_parada"],
+    "Ordens_Servico": ["data_abertura", "data_prevista", "data_conclusao", "data_aceite"],
+    "Eventos_Manutencao": ["data_prevista", "data_inicio", "data_fim"],
+    "Leituras_Ativos": ["mes_referencia"],
+    "Instalacoes": ["data_inicio_prevista", "data_inicio_real", "data_fim_prevista", "data_fim_real"],
+    "Prontidao_Instalacoes": ["data_limite", "data_verificacao"],
+    "Janelas_Parada": ["data_inicio_autorizada", "data_fim_autorizada"],
+    "Avanco_Montagem": ["data_corte"],
+    "Inspecoes_Eletricas": ["data_inspecao", "prazo_correcao"],
+    "Testes_Aceitacao": ["data_prevista", "data_execucao"],
+    "Pendencias_Comissionamento": ["data_registro", "prazo", "data_encerramento"],
+    "Horas_Instalacao": ["data_referencia"],
+    "Entregas_Tecnicas": ["data_entrega"],
+    "Apontamentos": ["data_apontamento"],
+    "Faturamento": ["data_emissao", "data_recebimento"],
+    "Compras": ["data_compra", "data_pagamento"],
+    "Folha": ["competencia"],
+    "Escala_Equipes": ["semana_inicio"],
+    "Obras": ["data_inicio", "data_fim", "data_corte"],
+    "Etapas_Obras": [
+        "data_inicio_base", "data_fim_base", "data_inicio_previsao",
+        "data_fim_previsao", "data_inicio_real", "data_fim_real",
+    ],
+    "Acompanhamento_Obras": ["data_referencia"],
+    "Medicoes_Obras": ["data_referencia"],
+    "Pintura_Obras": ["data_execucao"],
+    "Diario_Obras": ["data"],
+    "Aditivos_Obras": ["data_solicitacao", "data_decisao", "data_execucao"],
+    "Documentos_Obras": ["data_emissao", "data_aprovacao", "data_vinculo"],
+}
+
+
+def carregar_base_excel(caminho: str | Path = ARQUIVO_BASE_DEMO) -> dict[str, pd.DataFrame]:
+    """Carrega somente as abas conhecidas e converte colunas de data."""
+
+    arquivo = Path(caminho)
+    if not arquivo.exists():
+        raise FileNotFoundError(
+            f"Base demonstrativa não encontrada em {arquivo}. Execute o construtor da planilha."
+        )
+    base = pd.read_excel(arquivo, sheet_name=None, engine="openpyxl")
+    for aba, colunas in COLUNAS_DATA.items():
+        if aba not in base:
+            continue
+        for coluna in colunas:
+            if coluna in base[aba].columns:
+                base[aba][coluna] = pd.to_datetime(base[aba][coluna], errors="coerce")
+    return base
+
+
+def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
+    """Executa verificações de período, chaves, integridade e dados fictícios."""
+
+    verificacoes: list[dict[str, str]] = []
+
+    def adicionar(nome: str, ok: bool, detalhe: str) -> None:
+        verificacoes.append(
+            {"verificacao": nome, "status": "OK" if ok else "ERRO", "detalhe": detalhe}
+        )
+
+    faltantes = sorted(ABAS_OBRIGATORIAS.difference(base.keys()))
+    adicionar("Abas obrigatórias", not faltantes, "Nenhuma ausente" if not faltantes else ", ".join(faltantes))
+    if faltantes:
+        return pd.DataFrame(verificacoes)
+
+    chaves = {
+        "Equipes": "equipe_id",
+        "Colaboradores": "colaborador_id",
+        "Contratos": "contrato_id",
+        "Ativos": "ativo_id",
+        "Ordens_Servico": "os_id",
+        "Eventos_Manutencao": "evento_id",
+        "Leituras_Ativos": "leitura_id",
+        "Instalacoes": "instalacao_id",
+        "Prontidao_Instalacoes": "prontidao_id",
+        "Janelas_Parada": "janela_id",
+        "Avanco_Montagem": "avanco_id",
+        "Ativos_Eletricos": "ativo_eletrico_id",
+        "Inspecoes_Eletricas": "inspecao_id",
+        "Testes_Aceitacao": "teste_id",
+        "Pendencias_Comissionamento": "pendencia_id",
+        "Horas_Instalacao": "horas_instalacao_id",
+        "Entregas_Tecnicas": "entrega_item_id",
+        "Faturamento": "fatura_id",
+        "Fornecedores": "fornecedor_id",
+        "Compras": "compra_id",
+        **CHAVES_OBRAS,
+    }
+    for aba, chave in chaves.items():
+        quadro = base[aba]
+        ok = chave in quadro.columns and quadro[chave].notna().all() and quadro[chave].is_unique
+        adicionar(f"Chave única em {aba}", ok, chave)
+
+    os_df = base["Ordens_Servico"]
+    inicio = os_df["data_abertura"].min()
+    fim = os_df["data_abertura"].max()
+    periodo_ok = (
+        pd.notna(inicio)
+        and pd.notna(fim)
+        and inicio.date() >= PERIODO_INICIO
+        and fim.date() <= PERIODO_FIM
+        and inicio.date() == PERIODO_INICIO
+        and fim.to_period("M") == pd.Timestamp(PERIODO_FIM).to_period("M")
+    )
+    adicionar(
+        "Período de 18 meses",
+        periodo_ok,
+        f"{inicio.date() if pd.notna(inicio) else 'n.a.'} a {fim.date() if pd.notna(fim) else 'n.a.'}",
+    )
+
+    equipes = set(base["Equipes"]["equipe_id"])
+    contratos = set(base["Contratos"]["contrato_id"])
+    adicionar(
+        "Equipes das ordens cadastradas",
+        set(os_df["equipe_id"]).issubset(equipes),
+        "Ordens_Servico.equipe_id → Equipes.equipe_id",
+    )
+    adicionar(
+        "Contratos das ordens cadastrados",
+        set(os_df["contrato_id"]).issubset(contratos),
+        "Ordens_Servico.contrato_id → Contratos.contrato_id",
+    )
+    ativos = set(base["Ativos"]["ativo_id"])
+    ativos_os = set(os_df["ativo_id"].dropna())
+    adicionar(
+        "Ativos das ordens cadastrados",
+        ativos_os.issubset(ativos),
+        "Ordens_Servico.ativo_id → Ativos.ativo_id",
+    )
+    eventos = base["Eventos_Manutencao"]
+    adicionar(
+        "Ativos dos eventos cadastrados",
+        set(eventos["ativo_id"]).issubset(ativos),
+        "Eventos_Manutencao.ativo_id → Ativos.ativo_id",
+    )
+    adicionar(
+        "Ordens dos eventos cadastradas",
+        set(eventos["os_id"]).issubset(set(os_df["os_id"])),
+        "Eventos_Manutencao.os_id → Ordens_Servico.os_id",
+    )
+    adicionar(
+        "Ativos das leituras cadastrados",
+        set(base["Leituras_Ativos"]["ativo_id"]).issubset(ativos),
+        "Leituras_Ativos.ativo_id → Ativos.ativo_id",
+    )
+    instalacoes = set(base["Instalacoes"]["instalacao_id"])
+    ativos_eletricos = set(base["Ativos_Eletricos"]["ativo_eletrico_id"])
+    relacoes = [
+        ("Contratos das instalações cadastrados", base["Instalacoes"], "contrato_id", contratos),
+        ("Ativos das instalações cadastrados", base["Instalacoes"], "ativo_id", ativos),
+        ("Instalações da prontidão cadastradas", base["Prontidao_Instalacoes"], "instalacao_id", instalacoes),
+        ("Instalações das janelas cadastradas", base["Janelas_Parada"], "instalacao_id", instalacoes),
+        ("Equipes das janelas cadastradas", base["Janelas_Parada"], "equipe_id", equipes),
+        ("Instalações do avanço cadastradas", base["Avanco_Montagem"], "instalacao_id", instalacoes),
+        ("Ativos elétricos com instalação", base["Ativos_Eletricos"], "instalacao_id", instalacoes),
+        ("Inspeções com ativo elétrico", base["Inspecoes_Eletricas"], "ativo_eletrico_id", ativos_eletricos),
+        ("Testes com instalação", base["Testes_Aceitacao"], "instalacao_id", instalacoes),
+        ("Pendências com instalação", base["Pendencias_Comissionamento"], "instalacao_id", instalacoes),
+        ("Horas com instalação", base["Horas_Instalacao"], "instalacao_id", instalacoes),
+        ("Entregas com instalação", base["Entregas_Tecnicas"], "instalacao_id", instalacoes),
+    ]
+    for nome, quadro, coluna, dominio in relacoes:
+        valores = set(quadro[coluna].dropna())
+        adicionar(nome, valores.issubset(dominio), f"{coluna} com referência válida")
+    adicionar(
+        "Ordens dos apontamentos cadastradas",
+        set(base["Apontamentos"]["os_id"]).issubset(set(os_df["os_id"])),
+        "Apontamentos.os_id → Ordens_Servico.os_id",
+    )
+    adicionar(
+        "Catálogo com 100 códigos",
+        len(base["Catalogo_100"]) == 100 and base["Catalogo_100"]["codigo"].is_unique,
+        f"{len(base['Catalogo_100'])} registros",
+    )
+
+    obras = base["Obras"]
+    etapas = base["Etapas_Obras"]
+    membros = base["Membros_Obras"]
+    diario = base["Diario_Obras"]
+    obra_ids = set(obras["obra_id"])
+    etapa_ids = set(etapas["etapa_id"])
+    adicionar("Obras com equipe e contrato válidos", (
+        len(obras) == 2 and obras["equipe_id"].is_unique and obras["porte"].eq("Grande").all()
+        and set(obras["equipe_id"]).issubset(equipes) and set(obras["contrato_id"]).issubset(contratos)
+    ), "Duas obras grandes com equipes dedicadas")
+    adicionar("Membros e etapas vinculados às obras", (
+        set(membros["obra_id"]).issubset(obra_ids) and set(etapas["obra_id"]).issubset(obra_ids)
+        and set(diario["obra_id"]).issubset(obra_ids)
+        and set(etapas["predecessora_id"].dropna()).issubset(etapa_ids)
+    ), "Obras e dependências de etapas cadastradas")
+    abas_etapa = ["Acompanhamento_Obras", "Medicoes_Obras", "Pintura_Obras", "Diario_Obras", "Aditivos_Obras", "Documentos_Obras"]
+    adicionar("Registros de obra com etapa existente", all(
+        set(base[aba]["etapa_id"]).issubset(etapa_ids) for aba in abas_etapa
+    ), ", ".join(abas_etapa))
+    orcamento = etapas.groupby("obra_id")["valor_orcado"].sum().round(2)
+    pesos = etapas.groupby("obra_id")["peso_pct"].sum().round(6)
+    adicionar("Orçamento e pesos de obra reconciliados", (
+        orcamento.eq(obras.set_index("obra_id")["valor_orcamento"]).all() and pesos.eq(1).all()
+    ), "Etapas somam o orçamento e 100% dos pesos")
+    custos = base["Acompanhamento_Obras"].dropna(subset=["custo_incorrido"])
+    saldo = custos["valor_pedidos"] - custos["valor_pedidos_apropriado"]
+    adicionar("Pedidos apropriados dentro dos valores de origem", (
+        saldo.ge(0).all() and custos["valor_pedidos_apropriado"].le(custos["custo_incorrido"]).all()
+        and (custos["estimativa_conclusao"] - saldo).round(2).ge(0).all()
+    ), "Estimativa inclui o saldo em aberto")
+    medidas = base["Medicoes_Obras"]
+    quantidades = ["qtd_contratada", "qtd_executada", "qtd_medida", "qtd_aprovada", "qtd_faturada"]
+    adicionar("Medições em sequência válida", all(
+        medidas[a].ge(medidas[b]).all() for a, b in zip(quantidades, quantidades[1:])
+    ) and medidas["qtd_faturada"].ge(0).all(), "Contratado ≥ executado ≥ medido ≥ aprovado ≥ faturado")
+    ciclos = base["Ciclos_Obra"]
+    ciclo_valido = set(zip(ciclos["turma"], ciclos["fase"])) == {("A", 1), ("A", 2), ("B", 1), ("B", 2)} and len(ciclos) == 4
+    adicionar("Ciclo de duas turmas válido", ciclo_valido, "Fases 1 e 2 para cada turma")
+    datas_validas = (
+        obras["data_inicio"].dt.dayofweek.eq(0).all() and obras["data_fim"].dt.dayofweek.eq(6).all()
+        and obras["data_inicio"].ge(pd.Timestamp(PERIODO_INICIO)).all()
+        and obras["data_fim"].le(pd.Timestamp(PERIODO_FIM)).all()
+        and obras["data_fim"].ge(obras["data_inicio"]).all()
+    )
+    adicionar("Calendário das obras no período de simulação", datas_validas, "Semanas completas, de segunda a domingo")
+    if ciclo_valido and datas_validas and not obras.empty:
+        escala = gerar_escala_obras(base, PERIODO_INICIO, PERIODO_FIM)
+        diaria = cobertura_diaria_obras(escala)
+        semana = escala["data"] - pd.to_timedelta(escala["data"].dt.dayofweek, unit="D")
+        jornadas = escala.assign(semana=semana).groupby(["membro_id", "semana"])["horas_liquidas"].agg(["sum", "size"])
+        minimo = diaria["obra_id"].map(obras.set_index("obra_id")["efetivo_minimo"])
+        adicionar("Cobertura das obras de segunda a domingo", (
+            len(diaria) == ((obras["data_fim"] - obras["data_inicio"]).dt.days + 1).sum()
+            and diaria["pessoas_trabalho"].ge(minimo).all()
+        ), "Efetivo mínimo atendido em cada obra e dia")
+        adicionar("Jornadas de obra 5x2 com 40 horas", (
+            not jornadas.empty and jornadas["sum"].eq(40).all() and jornadas["size"].eq(7).all()
+            and escala["horas_liquidas"].isin([0, 8]).all()
+        ), "Cinco dias de 8 horas e duas folgas por semana, por pessoa")
+        domingos = escala[escala["dia"].eq("Domingo")].sort_values("data")
+        domingo_anterior = domingos.groupby("membro_id")["situacao"].shift()
+        adicionar("Domingos alternados por pessoa", (
+            not domingos.empty
+            and domingos.loc[domingo_anterior.notna(), "situacao"].ne(domingo_anterior.dropna()).all()
+        ), "Alternância entre trabalho e folga nos domingos consecutivos")
+        conciliado = diario.merge(diaria[["obra_id", "data", "pessoas_trabalho"]], on=["obra_id", "data"], how="left")
+        adicionar("Efetivo do diário conciliado com a escala", (
+            not diario.duplicated(["obra_id", "data"]).any()
+            and conciliado["efetivo_registrado"].between(0, conciliado["pessoas_trabalho"]).all()
+        ), "Um registro por obra e dia e efetivo registrado dentro do previsto")
+
+    emails_reais: list[str] = []
+    for quadro in base.values():
+        for coluna in quadro.select_dtypes(include=["object", "string"]).columns:
+            valores = quadro[coluna].dropna().astype(str)
+            emails = valores[valores.str.contains("@", regex=False)]
+            emails_reais.extend([email for email in emails if not email.lower().endswith("@example.com")])
+    adicionar(
+        "E-mails apenas no domínio reservado",
+        not emails_reais,
+        "example.com" if not emails_reais else f"Revisar {len(emails_reais)} ocorrência(s)",
+    )
+    return pd.DataFrame(verificacoes)
+
+
+def base_valida(base: Mapping[str, pd.DataFrame]) -> bool:
+    """Retorna verdadeiro somente quando todas as verificações passam."""
+
+    auditoria = validar_base(base)
+    return not auditoria.empty and auditoria["status"].eq("OK").all()
+

@@ -1,0 +1,48 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter e editores
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Node usado apenas pelo construtor local da planilha
+node_modules/
+
+# Temporários, logs e diagnósticos
+tmp/
+logs/
+*.log
+*.inspect.ndjson
+
+# Dados de produção nunca entram no portfólio
+data/raw/
+data/production/
+dados_reais/
+exports_reais/
+
+# Em outputs, versionar somente a base fictícia aprovada
+outputs/*
+!outputs/projeto_engenharia_v1/
+outputs/projeto_engenharia_v1/*
+!outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.xlsx
+
+# Sistema operacional
+Thumbs.db
+.DS_Store
+

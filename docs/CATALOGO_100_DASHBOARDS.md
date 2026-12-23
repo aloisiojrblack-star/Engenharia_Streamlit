@@ -1,0 +1,111 @@
+# Roadmap dos 100 prompts de engenharia
+
+O arquivo de prompts fornecido pelo usuário foi tratado como requisito de produto, não como código executável. A fonte versionada é `src/roadmap_prompts.py`; a aplicação, os testes e a aba `Catalogo_100` do Excel derivam desse mesmo registro.
+
+O catálogo é consultado neste documento e no Excel. A navegação do aplicativo dá acesso aos dashboards operacionais e às simulações por tema.
+
+## Situação atual
+
+- **Implementado:** P001–P040, reunidos nos dashboards compactos das Partes 1 a 4.
+- **Planejado:** P041–P100, com rota, título, parte e objetivo registrados.
+- “Planejado” não significa tela concluída, validada ou pronta para produção.
+
+## Organização em partes
+
+| Parte | Códigos | Tema | Situação |
+|---:|---|---|---|
+| 1 | P001–P010 | Visão executiva e gestão de contratos | Implementado |
+| 2 | P011–P020 | Ordens de serviço e manutenção industrial | Implementado |
+| 3 | P021–P030 | Instalação de máquinas, elétrica e comissionamento | Implementado |
+| 4 | P031–P040 | Administração de obras, pintura e engenharia | Implementado |
+| 5 | P041–P050 | Equipes de campo, qualidade, segurança e limpeza | Planejado |
+| 6 | P051–P060 | Comercial, representação e intermediação | Planejado |
+| 7 | P061–P070 | Compras, estoque, ferramentas e varejo | Planejado |
+| 8 | P071–P080 | Locação de equipamentos e suporte de TI | Planejado |
+| 9 | P081–P090 | Finanças, rentabilidade e tomada de decisão | Planejado |
+| 10 | P091–P100 | Dados, automações e Python/Streamlit | Planejado |
+
+## Parte 1 implementada
+
+| Código | Rota | Etapa |
+|---|---|---|
+| P001 | `/PAINEL_DIRETORIA` | Painel da diretoria |
+| P002 | `/RESULTADO_POR_ATIVIDADE` | Resultado por atividade |
+| P003 | `/CARTEIRA_A_EXECUTAR` | Carteira a executar |
+| P004 | `/SAUDE_DOS_CONTRATOS` | Saúde dos contratos |
+| P005 | `/CONCENTRACAO_CLIENTES` | Concentração de clientes |
+| P006 | `/MAPA_DE_OPERACOES` | Mapa de operações |
+| P007 | `/METAS_E_DESVIOS` | Metas e desvios |
+| P008 | `/FILA_DE_DECISOES` | Fila de decisões |
+| P009 | `/COMPARAR_PERIODOS` | Comparar períodos |
+| P010 | `/REUNIAO_OPERACIONAL` | Reunião operacional |
+
+Os cálculos, aproximações e o desenho da interface estão descritos em [PARTE_1_DIRETORIA_CONTRATOS.md](PARTE_1_DIRETORIA_CONTRATOS.md).
+
+## Parte 2 implementada
+
+| Código | Rota | Etapa |
+|---|---|---|
+| P011 | `/PAINEL_ORDENS_SERVICO` | Painel de ordens de serviço |
+| P012 | `/BACKLOG_MANUTENCAO` | Backlog de manutenção |
+| P013 | `/PLANO_PREVENTIVO` | Plano preventivo |
+| P014 | `/FALHAS_RECORRENTES` | Falhas recorrentes |
+| P015 | `/TEMPO_ENTRE_FALHAS` | Tempo entre falhas |
+| P016 | `/TEMPO_MEDIO_REPARO` | Tempo médio de reparo |
+| P017 | `/DISPONIBILIDADE_ATIVOS` | Disponibilidade dos ativos |
+| P018 | `/CUSTO_POR_EQUIPAMENTO` | Custo por equipamento |
+| P019 | `/CRITICIDADE_DOS_ATIVOS` | Criticidade dos ativos |
+| P020 | `/EFICACIA_DO_REPARO` | Eficácia do reparo |
+
+As regras de manutenção, confiabilidade e qualidade dos dados estão em [PARTE_2_MANUTENCAO_INDUSTRIAL.md](PARTE_2_MANUTENCAO_INDUSTRIAL.md).
+
+## Parte 3 implementada
+
+| Código | Rota | Etapa |
+|---|---|---|
+| P021 | `/CARTEIRA_DE_INSTALACOES` | Carteira de instalações |
+| P022 | `/PRONTIDAO_DO_LOCAL` | Prontidão do local |
+| P023 | `/JANELAS_DE_PARADA` | Janelas de parada |
+| P024 | `/AVANCO_MONTAGEM` | Avanço de montagem |
+| P025 | `/ATIVOS_ELETRICOS` | Ativos elétricos |
+| P026 | `/INSPECOES_ELETRICAS` | Inspeções elétricas |
+| P027 | `/TESTES_DE_ACEITACAO` | Testes de aceitação |
+| P028 | `/PENDENCIAS_COMISSIONAMENTO` | Pendências de comissionamento |
+| P029 | `/HORAS_DE_INSTALACAO` | Horas de instalação |
+| P030 | `/ENTREGA_TECNICA` | Entrega técnica |
+
+As fórmulas, fontes, salvaguardas e limitações estão em [PARTE_3_INSTALACOES_COMISSIONAMENTO.md](PARTE_3_INSTALACOES_COMISSIONAMENTO.md).
+
+## Parte 4 implementada
+
+| Código | Rota | Etapa |
+|---|---|---|
+| P031 | `/CRONOGRAMA_DE_OBRAS` | Cronograma de obras |
+| P032 | `/CURVA_S` | Curva S |
+| P033 | `/ORCADO_COMPROMETIDO_REALIZADO` | Orçado, comprometido e realizado |
+| P034 | `/MEDICOES_DE_OBRA` | Medições de obra |
+| P035 | `/PRODUTIVIDADE_PINTURA` | Produtividade de pintura |
+| P036 | `/CONSUMO_DE_TINTA` | Consumo de tinta |
+| P037 | `/DIARIO_DE_OBRA` | Diário de obra e escala |
+| P038 | `/ADITIVOS_E_ESCOPO` | Aditivos e escopo |
+| P039 | `/DOCUMENTOS_DE_ENGENHARIA` | Documentos de engenharia |
+| P040 | `/PREVISAO_CUSTO_FINAL` | Previsão do custo final |
+
+As regras e o revezamento das duas equipes de obra estão na [documentação da Parte 4](PARTE_4_OBRAS_PINTURA_ENGENHARIA.md).
+
+## Critério para promover uma etapa
+
+Uma etapa só muda de `Planejado` para `Implementado` quando o mesmo incremento inclui:
+
+1. objetivo, usuário e decisão a apoiar;
+2. dados fictícios suficientes e dicionário atualizado;
+3. definição dos indicadores, filtros, unidades e tratamento de nulos;
+4. regra de domínio fora da interface;
+5. tela acessível e responsiva;
+6. testes de cálculo, integridade e renderização;
+7. documentação de premissas, limitações e segurança;
+8. reconciliação com a aba de origem.
+
+## Prioridade
+
+A sequência considera risco, impacto em caixa/prazo/margem, disponibilidade dos dados, frequência da decisão, responsável por agir e esforço de integração. A ordem pode ser revisada, mas o código e a rota de uma etapa já publicada permanecem estáveis.

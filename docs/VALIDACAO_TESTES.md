@@ -1,0 +1,91 @@
+# Validação e testes
+
+## Suíte automatizada
+
+Executar:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+```
+
+Cobertura funcional atual:
+
+- roadmap: exatamente 100 códigos P001–P100, 40 implementados e 60 planejados;
+- Parte 1: regras, integridade das junções e as dez etapas executivas;
+- Parte 2: ativos, intervalos de parada, MTBF, MTTR, disponibilidade e reincidência;
+- Parte 3: prontidão, janelas, avanço ponderado, elétrica, testes, pendências, horas e entrega;
+- Parte 4: Gantt, Curva S, pedidos sem dupla contagem, medições, rendimento de tinta, revisões e duas escalas 7 dias;
+- tributação: corte em 01/03/2027, taxas, cálculo por fora, créditos e entradas inválidas;
+- jornada: datas de corte, divisores, salário-hora e escala 5x2;
+- dados: abas, chaves, período, e-mails fictícios e integridade referencial;
+- métricas: coerência de OS, margem, capacidade e visão executiva;
+- interface: entrada e todas as páginas com `streamlit.testing.v1.AppTest`.
+
+Na versão 0.4.1, o aceite inclui formato em reais nos registros, comparação tributária com base anterior zero e cobertura de sábado sem um sexto dia de trabalho por pessoa.
+
+## Auditoria do Excel
+
+A aba `Auditoria` deve mostrar `OK` para:
+
+- 720 ordens;
+- 100 dashboards;
+- primeira data em 01/01/2027;
+- última data em 30/06/2028;
+- 40 pessoas;
+- 18 contratos;
+- 36 ativos industriais;
+- 360 eventos de manutenção;
+- 648 leituras mensais de ativos;
+- 24 instalações e 144 requisitos de prontidão;
+- 48 janelas de parada e 96 registros de avanço;
+- 72 ativos elétricos e 108 inspeções;
+- 96 testes, 72 pendências, 96 registros de horas e 96 itens de entrega;
+- 2 obras e equipes dedicadas, 16 membros, 966 diários e 216 posições mensais de obra;
+- marcador de base fictícia.
+
+A validação Python adiciona chaves únicas, relações e domínio de e-mail.
+
+## Checklist manual da interface
+
+1. Executar `ABRIR_APLICATIVO.bat` e confirmar a abertura automática do navegador.
+2. Abrir cada item da navegação.
+3. Testar o intervalo completo e um intervalo curto.
+4. Selecionar filtros que produzam conjunto vazio.
+5. Conferir rótulos, unidades e datas.
+6. Comparar um KPI com o detalhe da tabela.
+7. Exportar CSV e abrir no Excel.
+8. Simular 28/02/2027 e 01/03/2027 na página tributária.
+9. Simular 15/12/2026, 16/12/2026, 15/12/2027 e 16/12/2027 na escala.
+10. Confirmar que avisos jurídicos aparecem.
+11. Redimensionar o navegador e verificar leitura dos gráficos.
+12. Em largura de celular, confirmar a quebra dos filtros/cartões e a rolagem interna da tabela.
+
+## Antes de publicar
+
+Execute `VALIDAR_ANTES_PUBLICAR.cmd`. Depois, revise o diff:
+
+```powershell
+git status --short
+git diff --check
+git diff -- . ':!outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.xlsx'
+```
+
+Pesquise padrões sensíveis sem exibir valores:
+
+```powershell
+rg -n "password|secret|token|api[_-]?key|BEGIN .*PRIVATE KEY" . \
+  -g "!.venv/**" -g "!node_modules/**" -g "!outputs/**"
+```
+
+Toda ocorrência deve ser explicada como placeholder/documentação ou removida.
+
+## Critério de aceite
+
+- todos os testes passam;
+- compilação passa;
+- base é válida;
+- Excel abre sem reparo e Auditoria fica verde;
+- nenhuma exceção aparece nas páginas;
+- documentos refletem as premissas da versão;
+- não há segredos nem dados reais.
+

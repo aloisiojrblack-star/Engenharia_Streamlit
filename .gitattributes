@@ -1,0 +1,12 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.mjs text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.ipynb text eol=lf
+*.xlsx binary
+

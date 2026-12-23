@@ -1,0 +1,104 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto serão registradas aqui.
+
+## [0.5.0]
+
+- Entregue a Parte 4 com P031–P040, do Gantt à previsão de custo final.
+- Adicionadas duas obras de grande porte e escalas 5x2 com duas turmas por canteiro, folgas alternadas e cobertura aos domingos.
+- Menu rebatizado com os nomes dos painéis e Excel ampliado para 37 abas.
+- Diário de obra com consulta a impedimentos, escala semanal e imagem ilustrativa de um dos canteiros.
+
+## [0.4.1]
+
+- Atualizados os nomes demonstrativos de clientes, pessoas, equipamentos, projetos e unidades no Excel e nos registros das Partes 1–3.
+- Valores da Parte 1 passaram a exibir pontos de milhar e vírgula decimal. O catálogo do projeto passou a ser consultado na documentação, com a opção Roadmap retirada do menu.
+- O comparativo tributário passou a usar os parâmetros compartilhados com o documento simulado e a mostrar diferença em reais, percentual e direção da mudança.
+- A escala ganhou modelos selecionáveis de trabalho e folga, incluindo duas turmas para cobertura de segunda a sábado.
+- O padrão V3 e o README da Precificação foram incorporados à orientação de desenvolvimento.
+
+## [0.4.0] — 2026-12-23
+
+### Adicionado
+
+- Parte 3 com P021–P030 em um dashboard compacto de instalações e comissionamento;
+- 24 instalações, 144 requisitos de prontidão e 48 janelas de parada fictícias;
+- 96 registros de avanço de montagem e 96 registros de horas de instalação;
+- 72 ativos elétricos, 108 inspeções e 96 testes de aceitação;
+- 72 pendências de comissionamento e 96 itens de entrega técnica;
+- documentação das fórmulas, fontes, limitações operacionais e regras de segurança.
+
+### Alterado
+
+- roadmap atualizado para 30 etapas implementadas e 70 planejadas;
+- Excel expandido de 17 para 27 abas, com 20 verificações internas aprovadas;
+- validação referencial ampliada para instalações, elétrica, equipes e contratos;
+- indicador de intervenções conta eventos únicos por ativo industrial.
+
+### Validação
+
+- 50 testes automatizados aprovados;
+- compilação, renderização das dez etapas, auditoria e inspeção da planilha aprovadas.
+
+## [0.3.0] — 2026-12-23
+
+### Adicionado
+
+- Parte 2 com P011–P020 em um dashboard compacto de manutenção industrial;
+- cadastro de 36 ativos industriais fictícios;
+- 360 eventos preventivos/corretivos e 648 leituras mensais;
+- cálculos de backlog, MTBF, MTTR, disponibilidade, custo, criticidade e eficácia;
+- consolidação de intervalos de parada sobrepostos por ativo;
+- vínculo entre reincidência e OS original com janela configurável;
+- documentação das regras, fórmulas e limites da Parte 2.
+
+### Alterado
+
+- roadmap atualizado para 20 etapas implementadas e 80 planejadas;
+- Excel expandido de 14 para 17 abas, mantendo auditoria interna;
+- ordens de serviço enriquecidas com ativo, técnico, bloqueio e aceite.
+
+### Validação
+
+- 42 testes automatizados aprovados;
+- compilação, renderização das dez novas etapas e auditoria da base aprovadas.
+
+## [0.2.0] — 2026-12-23
+
+### Adicionado
+
+- Parte 1 com P001–P010 selecionáveis em uma única tela executiva;
+- regras de domínio, premissas e reconciliação para as dez etapas;
+- roadmap oficial P001–P100 derivado da lista de prompts fornecida;
+- testes de integridade das etapas, junções, carteira e fila de decisões;
+- documentação específica da Parte 1 e de comportamento responsivo.
+
+### Validação
+
+- 34 testes automatizados aprovados;
+- compilação dos módulos e auditoria integral da planilha aprovadas.
+
+### Alterado
+
+- navegação movida para o topo e layout compactado para reduzir rolagem;
+- gráfico e registros passaram a ser visualizações alternativas na mesma tela;
+- catálogo antigo D001–D100 substituído pelo roadmap P001–P100;
+- planilha demonstrativa sincronizada com 10 itens implementados e 90 planejados.
+
+## [0.1.0] — 2026-12-23
+
+### Adicionado
+
+- aplicação Streamlit multipágina com seis dashboards do MVP;
+- base Excel fictícia de 18 meses, 14 abas e auditoria interna;
+- dashboards de ordens de serviço, capacidade e margem contratual;
+- simuladores de transição tributária 2027 e escala 5x2;
+- catálogo inicial versionado D001–D100, posteriormente substituído pelo roadmap P001–P100;
+- 24 testes de domínio, dados, métricas e interface;
+- documentação de segurança, arquitetura, etapas e GitHub.
+
+### Premissas regulatórias
+
+- corte demonstrativo de CBS/IBS em 01/03/2027;
+- jornada 5x2 de 42 horas em 16/12/2026 e 40 horas em 16/12/2027.
+

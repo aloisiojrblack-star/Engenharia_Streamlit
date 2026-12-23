@@ -1,0 +1,122 @@
+# Arquitetura e decisões
+
+## Visão geral
+
+O projeto usa uma arquitetura pequena porque o objetivo atual é portfólio e descoberta de produto, não operação em produção.
+
+```text
+Planilha fictícia
+  └─ src/dados.py ........ leitura e validação pura
+      └─ src/dados_streamlit.py ... cache associado ao mtime
+          ├─ src/metricas.py ...... KPIs operacionais/financeiros
+          ├─ src/parte1_diretoria.py regras dos prompts P001–P010
+          ├─ src/parte2_manutencao.py regras dos prompts P011–P020
+          ├─ src/parte3_instalacoes.py regras dos prompts P021–P030
+          ├─ src/parte4_obras.py regras dos prompts P031–P040 e revezamento
+          ├─ src/roadmap_prompts.py registro P001–P100
+          ├─ src/tributacao.py .... regras tributárias parametrizadas
+          ├─ src/escala_trabalho.py regras de jornada e escala
+          └─ app_pages/ ........... filtros, gráficos e explicação
+```
+
+## ADR-001 — Excel como contrato de demonstração
+
+**Decisão:** a primeira versão lê uma única planilha versionada.
+
+**Por quê:** é portátil, revisável por pessoas não técnicas e suficiente para 18 meses sintéticos.
+
+**Limite:** Excel não é banco transacional. Para produção, substituir a origem por uma camada de repositório, sem alterar funções de domínio e páginas.
+
+## ADR-002 — cálculo fora da interface
+
+**Decisão:** métricas, tributação e jornada ficam em módulos `src`.
+
+**Por quê:** permite testes rápidos e reduz divergência entre telas.
+
+**Consequência:** páginas são coordenadoras; não devem conter regras críticas escondidas em expressões de gráfico.
+
+## ADR-003 — datas e parâmetros explícitos
+
+**Decisão:** datas de vigência e taxas ficam nomeadas em `src/configuracao.py` e na aba `Parametros`.
+
+**Por quê:** requisitos regulatórios mudam. Uma constante legível é mais auditável que um número perdido na UI.
+
+**Consequência:** qualquer atualização regulatória exige teste de fronteira, documentação e changelog.
+
+## ADR-004 — Decimal para dinheiro tributário
+
+**Decisão:** o simulador fiscal usa `Decimal` e arredondamento `ROUND_HALF_UP` em centavos.
+
+**Por quê:** evitar artefatos binários de ponto flutuante na memória de cálculo.
+
+**Limite:** agregações analíticas em pandas permanecem `float`; não são escrituração contábil.
+
+## ADR-005 — navegação multipágina nativa
+
+**Decisão:** `st.navigation` e `st.Page`, com scripts diretos em `app_pages`.
+
+**Por quê:** navegação clara, URL por página e compatibilidade com testes do Streamlit.
+
+## ADR-006 — tema nativo, sem HTML/CSS injetado
+
+**Decisão:** identidade visual somente por `.streamlit/config.toml` e componentes oficiais.
+
+**Por quê:** acessibilidade, manutenção e compatibilidade futuras.
+
+## ADR-007 — cache de dados baseado no arquivo
+
+**Decisão:** `st.cache_data` recebe caminho e `mtime` do Excel.
+
+**Por quê:** evita releitura a cada interação e invalida o cache quando a planilha é trocada.
+
+## ADR-008 — catálogo honesto
+
+**Decisão.** P001–P040 são `Implementado` e P041–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
+
+**Por quê:** diferenciar software executável de backlog evita uma alegação enganosa no portfólio.
+
+## ADR-010 — uma tela compacta para a Parte 1
+
+**Decisão:** P001–P010 são selecionados dentro de um único dashboard; gráfico e registros são modos alternativos e os controles usam quebra responsiva nativa.
+
+**Por quê:** reduzir rolagem, preservar o contexto e facilitar apresentação em vídeo sem manter dez páginas quase idênticas.
+
+**Limite:** a responsividade é web; não há aplicativo nativo para iOS.
+
+## ADR-011 — confiabilidade exige eventos e leituras
+
+**Decisão:** MTBF, MTTR e disponibilidade usam entidades específicas de ativos, eventos de manutenção e leituras mensais. Paradas sobrepostas são consolidadas antes do cálculo.
+
+**Por quê:** derivar esses indicadores apenas da OS produziria números sem horas de operação, sem intervalo de indisponibilidade e sem separação de esperas.
+
+**Limite:** a granularidade mensal das leituras é adequada ao portfólio, não a monitoramento em tempo real.
+
+## ADR-012 — instalações não são derivadas apenas de ordens de serviço
+
+**Decisão:** prontidão, janelas, avanço, ativos elétricos, inspeções, testes, pendências, horas e entregas possuem entidades próprias ligadas por `instalacao_id`.
+
+**Por quê:** uma OS não representa adequadamente marcos, requisitos de local, pesos de montagem, tentativas de teste ou completude documental. Entidades separadas tornam cálculo, reconciliação e responsabilidades explícitos.
+
+**Limite:** os estados e critérios são demonstrativos. Eles não autorizam parada, atividade elétrica, energização, comissionamento ou aceite contratual.
+
+## ADR-009 — nenhum conector externo no MVP
+
+**Decisão:** não há banco, API fiscal, sistema de folha, e-mail, nota ou pagamento.
+
+**Por quê:** reduz risco e mantém o projeto executável sem credenciais.
+
+## Evolução para produção
+
+Uma arquitetura futura pode introduzir:
+
+- interface `RepositorioDados` com implementações Excel e banco;
+- autenticação OIDC e autorização por papel/contrato/equipe;
+- armazenamento de parâmetros versionados e aprovados;
+- pipeline de qualidade com quarentena de registros;
+- observabilidade sem registrar conteúdo sensível;
+- jobs para atualizações incrementais;
+- trilha de auditoria de simulações e exportações;
+- testes de contrato contra sistemas fonte.
+
+Essa evolução não deve transformar o protótipo em sistema de produção apenas trocando o arquivo: segurança, governança e responsabilidade operacional precisam ser projetadas.
+
