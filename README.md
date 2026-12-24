@@ -2,7 +2,7 @@
 
 Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 18 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
 
-> Versão 0.8.0. Setenta etapas em sete dashboards compactos, seis análises especializadas e uma base Excel auditada.
+> Versão 0.9.0. Oitenta etapas em oito dashboards compactos, seis análises especializadas e uma base Excel auditada.
 
 ## O problema de negócio
 
@@ -74,7 +74,9 @@ A Parte 6 implementa P051–P060 em **Comercial e intermediação**, com funil, 
 
 A Parte 7 implementa P061–P070 em **Compras, estoque e varejo**, com vendas, saldos por depósito, rupturas, curva ABC, giro, custódia, requisições, cotações, desempenho de fornecedores e inventário. Para demonstrar, compare a previsão de ruptura em **P063 → Registros** e simule uma divergência em **P070 → Simular**. [Escopo e regras da Parte 7](docs/PARTE_7_COMPRAS_ESTOQUE_VAREJO.md).
 
-O catálogo registra 70 etapas implementadas e 30 planejadas. [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md).
+A Parte 8 implementa P071–P080 em **Locação e suporte de TI**, com disponibilidade, ocupação, reservas, vistorias, margem da frota, chamados, SLA, resolução no primeiro contato, recorrência e franquia. Para demonstrar, abra **P073 → Simular** e compare um conflito de agenda. Depois, use **P077 → Alertas** e **P080 → Excedentes**. [Escopo e regras da Parte 8](docs/PARTE_8_LOCACAO_SUPORTE_TI.md).
+
+O catálogo registra 80 etapas implementadas e 20 planejadas. [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md).
 
 O relacionamento entre o catálogo e as 16 atividades empresariais informadas está em [docs/COBERTURA_ATIVIDADES.md](docs/COBERTURA_ATIVIDADES.md).
 
@@ -95,8 +97,9 @@ Arquivo entregue: `outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.
 - 450 agendamentos de campo, 320 apontamentos, 782 visitas de limpeza e 159 posições de aceite;
 - 216 oportunidades, 72 orçamentos, 67 parcelas de comissão, 36 intermediações e 12 ciclos de renovação fictícios;
 - 4 depósitos, 24 itens, 1.355 movimentos de estoque, 432 vendas e 180 contagens fictícias;
-- 100 prompts organizados em dez partes, com P001–P070 implementados;
-- 72 abas no total, sendo 70 tabelas de dados;
+- 12 equipamentos de locação, 7 contratos de SLA, 28 ativos de TI e 1.134 chamados fictícios;
+- 100 prompts organizados em dez partes, com P001–P080 implementados;
+- 83 abas no total, sendo 81 tabelas de dados;
 - aba de parâmetros com fontes e premissas;
 - aba de auditoria com verificações automáticas;
 - nomes de pessoas, clientes, projetos e unidades inventados para a demonstração, descrições de tipos de equipamentos e e-mails no domínio reservado `example.com`.
@@ -220,9 +223,10 @@ Leia [SECURITY.md](SECURITY.md) e [docs/SEGURANCA_DADOS.md](docs/SEGURANCA_DADOS
 7. **Parte 5** — P041–P050 com equipes de campo, segurança, qualidade, limpeza e aceite.
 8. **Parte 6** — P051–P060 com comercial, representação e intermediação.
 9. **Parte 7** — P061–P070 com compras, estoque, ferramentas e varejo.
-10. **Próximas partes** — P071–P100 conforme prioridade, dados e validação do negócio.
-11. **Integração controlada** — somente depois de autenticação, perfis e contratos de dados.
-12. **Publicação do portfólio** — base fictícia, testes verdes, capturas revisadas e histórico limpo.
+10. **Parte 8** — P071–P080 com locação sem operador e suporte de TI.
+11. **Próximas partes** — P081–P100 conforme prioridade, dados e validação do negócio.
+12. **Integração controlada** — somente depois de autenticação, perfis e contratos de dados.
+13. **Publicação do portfólio** — base fictícia, testes verdes, capturas revisadas e histórico limpo.
 
 O detalhamento, critérios de saída e riscos estão em [docs/ETAPAS_DESENVOLVIMENTO.md](docs/ETAPAS_DESENVOLVIMENTO.md).
 
@@ -251,7 +255,7 @@ O repositório remoto não é criado automaticamente: nome, conta, visibilidade 
 
 Sugestão de apresentação:
 
-> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 18 meses de dados sintéticos e setenta etapas. A demonstração cobre manutenção, instalações, obras, equipes de campo, gestão comercial, compras e estoque, além de simulações regulatórias e escala de canteiros com cobertura aos domingos.
+> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 18 meses de dados sintéticos e oitenta etapas. A demonstração cobre manutenção, instalações, obras, equipes de campo, gestão comercial, estoque, locação e suporte de TI, além de simulações regulatórias e escala de canteiros.
 
 Para contribuições, consulte [CONTRIBUTING.md](CONTRIBUTING.md). Alterações relevantes são registradas em [CHANGELOG.md](CHANGELOG.md).
 

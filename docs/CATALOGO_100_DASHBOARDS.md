@@ -6,8 +6,8 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 
 ## Situação atual
 
-- **Implementado:** P001–P070, reunidos nos dashboards compactos das Partes 1 a 7.
-- **Planejado:** P071–P100, com rota, título, parte e objetivo registrados.
+- **Implementado:** P001–P080, reunidos nos dashboards compactos das Partes 1 a 8.
+- **Planejado:** P081–P100, com rota, título, parte e objetivo registrados.
 - “Planejado” não significa tela concluída, validada ou pronta para produção.
 
 ## Organização em partes
@@ -21,7 +21,7 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 | 5 | P041–P050 | Equipes de campo, qualidade, segurança e limpeza | Implementado |
 | 6 | P051–P060 | Comercial, representação e intermediação | Implementado |
 | 7 | P061–P070 | Compras, estoque, ferramentas e varejo | Implementado |
-| 8 | P071–P080 | Locação de equipamentos e suporte de TI | Planejado |
+| 8 | P071–P080 | Locação de equipamentos e suporte de TI | Implementado |
 | 9 | P081–P090 | Finanças, rentabilidade e tomada de decisão | Planejado |
 | 10 | P091–P100 | Dados, automações e Python/Streamlit | Planejado |
 
@@ -143,6 +143,23 @@ As fórmulas, fontes e datas de referência estão na [documentação da Parte 6
 | P070 | `/CONTAGEM_E_DIVERGENCIAS` | Contagem e divergências |
 
 As fórmulas, fontes e datas de referência estão na [documentação da Parte 7](PARTE_7_COMPRAS_ESTOQUE_VAREJO.md).
+
+## Parte 8 implementada
+
+| Código | Rota do prompt | Etapa |
+|---|---|---|
+| P071 | `/FROTA_PARA_LOCACAO` | Frota para locação |
+| P072 | `/OCUPACAO_DA_LOCACAO` | Ocupação da locação |
+| P073 | `/CALENDARIO_DE_RESERVAS` | Calendário de reservas |
+| P074 | `/VISTORIA_DE_DEVOLUCAO` | Vistoria de devolução |
+| P075 | `/RENTABILIDADE_DA_LOCACAO` | Rentabilidade da locação |
+| P076 | `/CENTRAL_DE_CHAMADOS_TI` | Central de chamados de TI |
+| P077 | `/SLA_DE_ATENDIMENTO` | SLA de atendimento |
+| P078 | `/RESOLUCAO_PRIMEIRO_CONTATO` | Resolução no primeiro contato |
+| P079 | `/INCIDENTES_RECORRENTES_TI` | Incidentes recorrentes de TI |
+| P080 | `/FRANQUIA_DE_SUPORTE` | Franquia de suporte |
+
+As fórmulas, fontes e datas de referência estão na [documentação da Parte 8](PARTE_8_LOCACAO_SUPORTE_TI.md).
 
 ## Critério para promover uma etapa
 

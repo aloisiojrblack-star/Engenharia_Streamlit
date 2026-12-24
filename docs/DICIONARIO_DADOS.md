@@ -281,13 +281,31 @@ Taxas e percentuais são armazenados como frações. Datas em branco representam
 
 A quantidade positiva no diário representa entrada e a negativa representa saída. Cada ajuste aprovado usa o ID da contagem como referência no diário. Reservas e bloqueios reduzem o disponível na data de posição. Os custos das saídas usam o custo padrão do cadastro.
 
+### Locação e suporte de TI
+
+| Aba | Chave | Campos e vínculos principais |
+|---|---|---|
+| `Frota_Locacao` | `frota_id` | Equipamento, família, pátio, data de entrada, diária e depreciação mensal |
+| `Reservas_Locacao` | `locacao_id` | Equipamento e contrato, solicitação, confirmação, preparo, entrega, início, retirada, liberação, diária e logística de ida e volta |
+| `Paradas_Frota` | `parada_frota_id` | Equipamento, registro, datas da parada, motivo e manutenção estimada |
+| `Vistorias_Locacao` | `vistoria_frota_id` | Reserva, data, condição, acessórios, horímetro, evidência fictícia, estimativa e decisão sobre avaria |
+| `Contratos_SLA_TI` | `sla_ti_id` | Contrato, calendário, horas de abertura e fechamento, metas em minutos, permissão de pausa, alerta e janela de reabertura |
+| `Excecoes_SLA_TI` | `excecao_sla_id` | Regra contratual, dia fora do calendário e motivo |
+| `Ativos_Suporte_TI` | `ativo_ti_id` | Regra do contrato, ativo, sistema e unidade |
+| `Chamados_TI` | `chamado_id` | Ativo de TI, natureza, categoria, impacto, usuários afetados, abertura, resposta, resoluções, reabertura e restabelecimento |
+| `Pausas_Chamados_TI` | `pausa_ti_id` | Chamado, intervalo de pausa, motivo e autorização |
+| `Franquias_Suporte_TI` | `franquia_ti_id` | Contrato via regra de SLA, competência e minutos contratados |
+| `Atendimentos_TI` | `atendimento_ti_id` | Chamado, instante de registro, minutos consumidos e aprovação do excedente |
+
+Vigências da frota usam início inclusivo e término exclusivo. Horários de suporte estão no horário local demonstrativo e os limites de SLA são armazenados em minutos. No Excel, datas de chamados, pausas e atendimentos preservam horas e minutos.
+
 ### Catalogo_100
 
 Chave: `codigo`, de P001 a P100.
 
 Campos: `titulo`, `categoria`, `decisao_apoiada`, `indicadores_chave`, `prioridade`, `status`, `rota`.
 
-P001–P070 têm status `Implementado` e P071–P100 têm status `Planejado`.
+P001–P080 têm status `Implementado` e P081–P100 têm status `Planejado`.
 
 ### Auditoria
 
@@ -323,11 +341,19 @@ Contratos ──< Ciclos_Renovacao
                     ├──< Parcelas_Comissao
                     ├── Negocios_Intermediados
                     └──< Carteira_Comercial
+
+Frota_Locacao ──< Reservas_Locacao >── Contratos
+     │                    └── Vistorias_Locacao
+     └──< Paradas_Frota
+
+Contratos ── Contratos_SLA_TI ──< Ativos_Suporte_TI ──< Chamados_TI
+                   ├──< Excecoes_SLA_TI                   ├──< Pausas_Chamados_TI
+                   └──< Franquias_Suporte_TI              └──< Atendimentos_TI
 ```
 
 ## Regras automáticas de qualidade
 
-- presença das 70 abas de dados obrigatórias;
+- presença das 81 abas de dados obrigatórias;
 - unicidade e preenchimento das chaves principais;
 - período exatamente entre janeiro/2027 e junho/2028;
 - referências de OS para equipes, contratos e apontamentos válidas;
@@ -337,6 +363,7 @@ Contratos ──< Ciclos_Renovacao
 - equipes, OS, requisitos, visita, desvio e custo de correção com vínculos válidos;
 - datas de avanço comercial em ordem, vínculos de propostas e conciliação dos valores de comissões, honorários e carteira assinada;
 - unicidade por item e depósito, saldo físico diário válido e conciliação dos movimentos com vendas, compras, custódia, OS e contagens aprovadas;
+- reservas confirmadas e paradas compatíveis, vistorias ligadas às devoluções e chamados ligados ao calendário e à franquia do contrato;
 - catálogo com 100 códigos únicos;
 - e-mails restritos a `example.com`.
 

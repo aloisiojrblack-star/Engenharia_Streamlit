@@ -11,6 +11,7 @@ from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
 from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
 from src.parte6_comercial import ETAPAS_ABERTAS, MODALIDADES, apurar_comissoes, calcular_orcamento
 from src.validacao_estoque import CHAVES_ESTOQUE, validar_estoque
+from src.validacao_locacao_ti import CHAVES_LOCACAO_TI, validar_locacao_ti
 
 
 CHAVES_OBRAS = {
@@ -86,6 +87,7 @@ ABAS_OBRIGATORIAS = {
     *CHAVES_CAMPO,
     *CHAVES_COMERCIAIS,
     *CHAVES_ESTOQUE,
+    *CHAVES_LOCACAO_TI,
 }
 
 COLUNAS_DATA = {
@@ -146,6 +148,17 @@ COLUNAS_DATA = {
     "Custodia_Ferramentas": ["data_retirada", "data_retorno_previsto", "data_devolucao", "data_liberacao_tecnica"],
     "Cotacoes_Compra": ["data_cotacao"],
     "Contagens_Estoque": ["data_contagem", "data_decisao"],
+    "Frota_Locacao": ["data_entrada_frota"],
+    "Reservas_Locacao": ["data_solicitacao", "data_confirmacao", "data_preparo", "data_entrega",
+                        "data_inicio_locacao", "data_fim_locacao", "data_liberacao"],
+    "Paradas_Frota": ["data_registro", "data_inicio", "data_fim"],
+    "Vistorias_Locacao": ["data_vistoria", "data_decisao"],
+    "Excecoes_SLA_TI": ["data_excecao"],
+    "Chamados_TI": ["data_abertura", "data_primeira_resposta", "data_resolucao_inicial", "data_reabertura",
+                    "data_resolucao_final", "data_inicio_indisponibilidade", "data_restabelecimento"],
+    "Pausas_Chamados_TI": ["data_inicio_pausa", "data_fim_pausa"],
+    "Franquias_Suporte_TI": ["competencia"],
+    "Atendimentos_TI": ["data_atendimento", "data_aprovacao_excedente"],
 }
 
 
@@ -163,7 +176,11 @@ def carregar_base_excel(caminho: str | Path = ARQUIVO_BASE_DEMO) -> dict[str, pd
             continue
         for coluna in colunas:
             if coluna in base[aba].columns:
-                base[aba][coluna] = pd.to_datetime(base[aba][coluna], errors="coerce")
+                datas = pd.to_datetime(base[aba][coluna], errors="coerce")
+                if aba in {"Chamados_TI", "Pausas_Chamados_TI", "Atendimentos_TI"}:
+                    # O Excel armazena horários como frações do dia; o fato tem precisão de minutos.
+                    datas = datas.dt.round("min")
+                base[aba][coluna] = datas
     return base
 
 
@@ -207,6 +224,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         **CHAVES_CAMPO,
         **CHAVES_COMERCIAIS,
         **CHAVES_ESTOQUE,
+        **CHAVES_LOCACAO_TI,
     }
     for aba, chave in chaves.items():
         quadro = base[aba]
@@ -369,6 +387,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
     _validar_campo(base, adicionar)
     _validar_comercial(base, adicionar)
     validar_estoque(base, adicionar)
+    validar_locacao_ti(base, adicionar)
 
     emails_reais: list[str] = []
     for quadro in base.values():

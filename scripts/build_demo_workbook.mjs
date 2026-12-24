@@ -6,6 +6,7 @@ import { gerarDadosObras } from "./dados_obras.mjs";
 import { gerarDadosCampo } from "./dados_campo.mjs";
 import { gerarDadosComerciais } from "./dados_comerciais.mjs";
 import { gerarDadosEstoque } from "./dados_estoque.mjs";
+import { gerarDadosLocacaoTI } from "./dados_locacao_ti.mjs";
 
 const projectRoot = process.cwd();
 const outputDir = path.join(projectRoot, "outputs", "projeto_engenharia_v1");
@@ -768,6 +769,7 @@ const dadosCampo = gerarDadosCampo({ ordens, colaboradores, contratos, addDays, 
 const dadosComerciais = gerarDadosComerciais({ contratos, instalacoes, addDays, monthStart, round2, periodEnd });
 const dadosEstoque = gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras: dadosObras.abas.Obras,
   addDays, monthStart, round2, periodEnd });
+const dadosLocacaoTI = gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, round2, periodEnd });
 
 const parametros = [
   ["projeto", "Projeto Engenharia 2027", "Identificação do portfólio", "interno"],
@@ -833,7 +835,8 @@ function addDataSheet(name, tableName, headers, rows, tabColor = teal) {
     const letter = columnLetter(columnIndex);
     const range = sheet.getRange(`${letter}2:${letter}${lastRow}`);
     if (datePattern.test(header) && !(Object.hasOwn(dadosEstoque, name) && header.endsWith("_dias"))) {
-      const horaAgendada = name === "Agenda_Campo" && ["data_inicio", "data_fim"].includes(header);
+      const horaAgendada = (name === "Agenda_Campo" && ["data_inicio", "data_fim"].includes(header))
+        || (["Chamados_TI", "Pausas_Chamados_TI", "Atendimentos_TI"].includes(name) && header.startsWith("data_"));
       range.format.numberFormat = horaAgendada ? "dd/mm/yyyy hh:mm" : "dd/mm/yyyy";
     }
     if (moneyPattern.test(header)) range.format.numberFormat = 'R$ #,##0.00;[Red]-R$ #,##0.00';
@@ -866,13 +869,13 @@ readme.getRange("A4:B13").values = [
   ["Finalidade", "Simulação, testes, ensino e portfólio em Python/Streamlit"],
   ["Período", "01/01/2027 a 30/06/2028"],
   ["Natureza", "100% fictícia; pessoas, clientes, fornecedores e documentos são demonstrações"],
-  ["Abas", "Operação, manutenção, instalações, obras, campo, limpeza, comercial, estoque, compras e fiscal"],
+  ["Abas", "Engenharia, operação, comercial, estoque, compras, locação, suporte de TI e fiscal"],
   ["CBS/IBS", "A base usa 01/03/2027 como corte excepcional e parâmetros gerais explícitos"],
   ["Jornada", "5x2 com 42h até 15/12/2027 e 40h desde 16/12/2027"],
   ["Segurança", "Não colar CPF, CNPJ, e-mail, salário ou documentos reais nesta cópia pública"],
   ["Validação", "Consulte a aba Auditoria e execute a suíte pytest do projeto"],
   ["Limite", "Não substitui orientação jurídica, tributária, contábil ou trabalhista"],
-  ["Versão", "1.7.0 — Compras, estoque, ferramentas e varejo"],
+  ["Versão", "1.8.0 — Locação de equipamentos e suporte de TI"],
 ];
 readme.getRange("A4:A13").format = { fill: pale, font: { bold: true, color: navy } };
 readme.getRange("A4:B13").format.wrapText = true;
@@ -912,7 +915,7 @@ addDataSheet("Compras", "TbCompras", Object.keys(compras[0]), toRows(compras, Ob
 addDataSheet("Folha", "TbFolha", Object.keys(folha[0]), toRows(folha, Object.keys(folha[0])), amber);
 addDataSheet("Escala_Equipes", "TbEscalaEquipes", Object.keys(escalaEquipes[0]), toRows(escalaEquipes, Object.keys(escalaEquipes[0])), amber);
 addDataSheet("Catalogo_100", "TbCatalogo100", Object.keys(catalog[0]), toRows(catalog, Object.keys(catalog[0])), navy);
-const abasIncrementos = { ...dadosObras.abas, ...dadosCampo, ...dadosComerciais, ...dadosEstoque };
+const abasIncrementos = { ...dadosObras.abas, ...dadosCampo, ...dadosComerciais, ...dadosEstoque, ...dadosLocacaoTI };
 for (const [aba, registros] of Object.entries(abasIncrementos)) {
   const cabecalhos = Object.keys(registros[0]);
   addDataSheet(aba, `Tb${aba.replaceAll("_", "")}`, cabecalhos, toRows(registros, cabecalhos), navy);
@@ -965,7 +968,7 @@ const linhasExtras = [
   ...volumesIncrementos.map(([aba, total]) => [aba.replaceAll("_", " "), `${total} registros`,
     `=IF(COUNTA('${aba}'!A2:A${total + 1})=${total},"OK","REVISAR")`]),
   ["Equipes dedicadas às obras", "2 equipes", '=IF(COUNTA(Equipes!A10:A11)=2,"OK","REVISAR")'],
-  ["Etapas implementadas", "70 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=70,"OK","REVISAR")'],
+  ["Etapas implementadas", "80 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=80,"OK","REVISAR")'],
 ];
 const ultimaLinhaAuditoria = 21 + linhasExtras.length;
 audit.getRange(`A22:A${ultimaLinhaAuditoria}`).values = linhasExtras.map(([rotulo]) => [rotulo]);
@@ -1037,7 +1040,8 @@ for (const sheet of reloaded.worksheets.items) {
   if (["LEIA-ME", "Ativos", "Eventos_Manutencao", "Instalacoes", "Prontidao_Instalacoes", "Inspecoes_Eletricas", "Ordens_Servico",
     "Obras", "Ciclos_Obra", "Diario_Obras", "Agenda_Campo", "Capacidade_Campo", "Visitas_Limpeza",
     "Oportunidades_Comerciais", "Itens_Orcamentos", "Parcelas_Comissao", "Vendas_Varejo",
-    "Movimentos_Estoque", "Contagens_Estoque", "Cotacoes_Compra", "Auditoria"].includes(sheet.name)) {
+    "Movimentos_Estoque", "Contagens_Estoque", "Cotacoes_Compra", "Frota_Locacao",
+    "Reservas_Locacao", "Chamados_TI", "Franquias_Suporte_TI", "Auditoria"].includes(sheet.name)) {
     await fs.writeFile(path.join(previewDir, `${sheet.name}.png`), bytes);
   }
 }

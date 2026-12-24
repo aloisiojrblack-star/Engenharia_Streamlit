@@ -12,8 +12,8 @@ def test_catalogo_tem_exatamente_100_codigos_unicos():
 
 def test_partes_1_a_3_distinguem_implementado_de_planejado():
     quadro = catalogo_como_dataframe()
-    assert quadro["status"].eq("Implementado").sum() == 70
-    assert quadro["status"].eq("Planejado").sum() == 30
+    assert quadro["status"].eq("Implementado").sum() == 80
+    assert quadro["status"].eq("Planejado").sum() == 20
     assert obter_dashboard("p001").titulo == "Painel da diretoria"
     assert obter_dashboard("P020").titulo == "Eficácia do reparo"
     assert obter_dashboard("P030").titulo == "Entrega técnica"
@@ -21,5 +21,6 @@ def test_partes_1_a_3_distinguem_implementado_de_planejado():
     assert obter_dashboard("P050").titulo == "Aceite do cliente"
     assert obter_dashboard("P060").titulo == "Previsão comercial"
     assert obter_dashboard("P070").status == "Implementado"
+    assert obter_dashboard("P080").status == "Implementado"
     assert obter_dashboard("P100").rota == "/TESTAR_E_RECONCILIAR"
 

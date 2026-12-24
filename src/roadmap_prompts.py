@@ -228,6 +228,19 @@ _OBJETIVOS_PARTE_7 = (
     "Conciliar contagem física e estoque do sistema, com histórico de ajustes aprovados.",
 )
 
+_OBJETIVOS_PARTE_8 = (
+    "Conferir condição atual e primeira data livre dos equipamentos sem operador.",
+    "Medir ocupação sobre dias aptos e manutenção sobre dias totais.",
+    "Detectar conflitos de reserva, preparo, transporte e manutenção antes de confirmar.",
+    "Conferir condição, acessórios, horímetro, evidência e aprovação de avarias.",
+    "Conciliar receita, manutenção, logística e depreciação com a ocupação mensal.",
+    "Separar incidentes com interrupção e solicitações pelo cliente, ativo, impacto e situação.",
+    "Apurar primeira resposta e resolução no calendário pactuado, com pausas autorizadas.",
+    "Medir resolução no primeiro contato com janela de observação de reabertura.",
+    "Priorizar incidentes recorrentes por ativo, sistema, unidade e impacto.",
+    "Conciliar franquia mensal, horas consumidas, projeção e excedentes a aprovar.",
+)
+
 
 def _parte(numero: int) -> tuple[int, str]:
     for parte, inicio, fim, categoria in PARTES:
@@ -259,9 +272,11 @@ PROMPTS_ENGENHARIA: tuple[PromptEngenharia, ...] = tuple(
             if numero <= 60
             else _OBJETIVOS_PARTE_7[numero - 61]
             if numero <= 70
+            else _OBJETIVOS_PARTE_8[numero - 71]
+            if numero <= 80
             else f"Desenvolver a etapa {titulo.lower()} com definições e dados reconciliáveis."
         ),
-        status="Implementado" if numero <= 70 else "Planejado",
+        status="Implementado" if numero <= 80 else "Planejado",
     )
     for numero, (rota, titulo) in enumerate(_ITENS, start=1)
 )

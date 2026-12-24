@@ -7,7 +7,7 @@ O arquivo Excel entregue foi construído por `scripts/build_demo_workbook.mjs` c
 1. lê o roadmap P001–P100 do módulo Python;
 2. gera equipes, pessoas, contratos, ativos, eventos de manutenção, leituras, ordens, apontamentos, faturamento, fornecedores, compras, folha e escala;
 3. gera instalações, obras e escalas. O módulo de campo gera agenda, capacidade, qualificação, horas, segurança, desvios, limpeza e aceites sem alterar a sequência determinística dos incrementos anteriores;
-4. gera as tabelas comerciais com `scripts/dados_comerciais.mjs` e as de estoque com `scripts/dados_estoque.mjs`, preservando os dados históricos dos módulos anteriores;
+4. gera as tabelas comerciais com `scripts/dados_comerciais.mjs`, as de estoque com `scripts/dados_estoque.mjs` e as de frota e suporte com `scripts/dados_locacao_ti.mjs`;
 5. escreve tabelas e formatos no Excel;
 6. inclui parâmetros, fontes e aviso de demonstração;
 7. adiciona fórmulas da aba Auditoria;
@@ -42,6 +42,7 @@ Uma mudança no gerador precisa preservar ou atualizar conscientemente:
 - coerência entre janela, duração, materiais, autorização e situação;
 - sequência dos eventos comerciais e reconciliação de orçamento, comissões e parcelas contratadas;
 - saldos por item e depósito, vínculos entre os movimentos de estoque e seus fatos e datas dos ajustes aprovados;
+- datas de reserva, custos de locação, cronologia de vistorias, calendários e apontamentos de suporte;
 - domínio `example.com`;
 - avisos de dados fictícios;
 - parâmetros regulatórios e fontes;

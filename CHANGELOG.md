@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes deste projeto serão registradas aqui.
 
+## [0.9.0]
+
+- Implementadas as etapas P071–P080 em um painel compacto de locação e suporte de TI, com gráficos, tabelas e exportação CSV.
+- Adicionados calendário de frota, simulação de conflito, vistorias, ocupação e margem mensal por equipamento.
+- Incluídos calendário por contrato, pausas de SLA, janela de reabertura, incidentes recorrentes e projeção de franquia.
+- Acrescentadas 11 tabelas fictícias, com 83 abas no Excel e 80 etapas implementadas no catálogo.
+
 ## [0.8.0]
 
 - Implementadas as etapas P061–P070 no painel compacto **Compras, estoque e varejo**, com filtros, gráficos e registros exportáveis.

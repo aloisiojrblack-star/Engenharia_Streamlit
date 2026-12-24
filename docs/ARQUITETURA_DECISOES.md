@@ -17,6 +17,9 @@ Planilha fictícia
           ├─ src/parte6_comercial.py regras dos prompts P051–P060
           ├─ src/parte7_estoque.py regras dos prompts P061–P070
           ├─ src/validacao_estoque.py conciliação de movimentos e ajustes
+          ├─ src/parte8_locacao.py regras dos prompts P071–P075
+          ├─ src/parte8_suporte.py regras dos prompts P076–P080
+          ├─ src/validacao_locacao_ti.py chaves, calendários e eventos da Parte 8
           ├─ src/roadmap_prompts.py registro P001–P100
           ├─ src/tributacao.py .... regras tributárias parametrizadas
           ├─ src/escala_trabalho.py regras de jornada e escala
@@ -75,7 +78,7 @@ Planilha fictícia
 
 ## ADR-008 — catálogo honesto
 
-**Decisão.** P001–P070 são `Implementado` e P071–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
+**Decisão.** P001–P080 são `Implementado` e P081–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
 
 **Por quê:** diferenciar software executável de backlog evita uma alegação enganosa no portfólio.
 
@@ -120,6 +123,12 @@ Planilha fictícia
 **Decisão.** O saldo físico parte da abertura por depósito e é reconstituído pelo diário. Reservas e avarias reduzem o disponível. A contagem compara a posição no dia observado, e a decisão aprovada lança um movimento individual na data da aprovação.
 
 **Motivo.** Reconstituir o saldo por data permite conferir divergências e localizar a venda, a requisição ou o ajuste que alterou a posição.
+
+## ADR-015 — Calendário da frota e relógio contratual do suporte
+
+**Decisão.** Disponibilidade, ocupação e rentabilidade usam o mesmo calendário de dias da frota. O suporte calcula o expediente por contrato e desconta a união das pausas autorizadas que intersectam o período de resolução.
+
+**Motivo.** Uma data de posição permite reconstituir a agenda e os eventos observados. As janelas de tempo explícitas evitam duplicar pausas de SLA ou marcar conflito entre reservas consecutivas.
 
 ## Evolução para produção
 

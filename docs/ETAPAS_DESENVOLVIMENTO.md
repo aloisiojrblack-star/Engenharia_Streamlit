@@ -177,7 +177,11 @@ P051–P060 entregam o funil, a simulação de orçamento e as análises de conv
 
 P061–P070 entregam análises de varejo, reposição, giro, custos de materiais, custódia, cotações, OTIF e inventário. O aceite confere o saldo por data, os movimentos de origem e o registro de ajuste aprovado. [Parte 7](PARTE_7_COMPRAS_ESTOQUE_VAREJO.md)
 
+## Parte 8 — Locação de equipamentos e suporte de TI
+
+P071–P080 entregam frota, ocupação, agenda, vistorias, margem de locação, chamados, SLA, resolução no primeiro contato, recorrência e franquia. O aceite confere o conflito de agenda, a conciliação das diárias e os estados do suporte na data de posição. [Parte 8](PARTE_8_LOCACAO_SUPORTE_TI.md)
+
 ## Próximo incremento
 
-A Parte 8 cobre P071–P080, com locação de equipamentos e suporte de TI.
+A Parte 9 cobre P081–P090, com finanças, rentabilidade e tomada de decisão.
 

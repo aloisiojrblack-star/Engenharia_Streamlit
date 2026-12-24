@@ -50,6 +50,11 @@ paginas = {
             title="Compras, estoque e varejo",
             icon=":material/inventory_2:",
         ),
+        st.Page(
+            "app_pages/parte_8_locacao_ti.py",
+            title="Locação e suporte de TI",
+            icon=":material/construction:",
+        ),
     ],
     "Análises atuais": [
         st.Page("app_pages/inicio.py", title="Visão executiva anterior", icon=":material/monitoring:"),

@@ -12,6 +12,23 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
 
 
+def test_parte_8_percorre_etapas_e_simula_conflito_de_reserva():
+    app = AppTest.from_file(RAIZ / "app_pages" / "parte_8_locacao_ti.py").run(timeout=30)
+    for codigo in [f"P{i:03d}" for i in range(71, 81)]:
+        app.selectbox(key="parte8_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [excecao.value for excecao in app.exception]
+        assert len(app.metric) >= 3
+
+    app.segmented_control(key="parte8_modo_P080").select("Excedentes").run(timeout=30)
+    assert app.dataframe and not app.exception
+    app.selectbox(key="parte8_etapa").select("P073").run(timeout=30)
+    app.segmented_control(key="parte8_modo_P073").select("Simular").run(timeout=30)
+    next(botao for botao in app.button if "Conferir disponibilidade" in botao.label).click().run(timeout=30)
+    assert not app.exception
+    assert app.warning and "sobreposto" in app.warning[0].value
+    assert app.dataframe
+
+
 def test_parte_7_percorre_etapas_e_simula_ajuste():
     app = AppTest.from_file(RAIZ / "app_pages" / "parte_7_estoque.py").run(timeout=30)
     for codigo in [f"P{i:03d}" for i in range(61, 71)]:
