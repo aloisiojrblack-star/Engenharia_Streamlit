@@ -299,13 +299,29 @@ A quantidade positiva no diário representa entrada e a negativa representa saí
 
 Vigências da frota usam início inclusivo e término exclusivo. Horários de suporte estão no horário local demonstrativo e os limites de SLA são armazenados em minutos. No Excel, datas de chamados, pausas e atendimentos preservam horas e minutos.
 
+### Finanças e rentabilidade
+
+| Aba | Chave | Campos e vínculos principais |
+|---|---|---|
+| `Itens_Resultado_Fin` | `resultado_fin_id` | Origem, referência, cliente, contrato quando aplicável, equipe, competência, receita bruta, deduções, custos variáveis e horas técnicas |
+| `Medicoes_Fin` | `medicao_fin_id` | OS, contrato, item, data e valor de execução, data e valor de aprovação |
+| `Itens_Notas_Fin` | `nota_item_id` | Medição, título e valor faturado |
+| `Titulos_Receber` | `titulo_id` | Origem, referência, cliente, contraparte, emissão, vencimento original e valor |
+| `Eventos_Receber` | `evento_receber_id` | Título, data, tipo, valor da baixa ou novo vencimento |
+| `Saidas_Fin` | `saida_fin_id` | Categoria, compromisso, vencimento, pagamento observado e valor |
+| `Mobilizacoes_Fin` | `mobilizacao_fin_id` | OS, contrato, equipe, região, dia, distância, transporte, diárias, hospedagem e tempo de trajeto |
+| `Orcamento_Fin_CC` | `orcamento_fin_id` | Competência, centro de custo, rubrica, natureza do desvio, quantidades comparáveis, previsto e realizado |
+| `Parametros_Fin` | `parametro_fin` | Saldo de abertura, piso semanal e frações padrão que afetam o caixa no simulador |
+
+Valores de competência usam deduções simuladas e custos atribuídos. Notas e títulos analíticos têm suas próprias referências de faturamento. Uma renegociação guarda o novo vencimento e valor de baixa zero. Créditos reduzem o saldo aberto. Pagamentos de clientes entram no caixa.
+
 ### Catalogo_100
 
 Chave: `codigo`, de P001 a P100.
 
 Campos: `titulo`, `categoria`, `decisao_apoiada`, `indicadores_chave`, `prioridade`, `status`, `rota`.
 
-P001–P080 têm status `Implementado` e P081–P100 têm status `Planejado`.
+P001–P090 têm status `Implementado` e P091–P100 têm status `Planejado`.
 
 ### Auditoria
 
@@ -349,11 +365,15 @@ Frota_Locacao ──< Reservas_Locacao >── Contratos
 Contratos ── Contratos_SLA_TI ──< Ativos_Suporte_TI ──< Chamados_TI
                    ├──< Excecoes_SLA_TI                   ├──< Pausas_Chamados_TI
                    └──< Franquias_Suporte_TI              └──< Atendimentos_TI
+
+Ordens_Servico ──< Medicoes_Fin ──< Itens_Notas_Fin >── Titulos_Receber ──< Eventos_Receber
+       └── Mobilizacoes_Fin
+Contratos ──< Itens_Resultado_Fin
 ```
 
 ## Regras automáticas de qualidade
 
-- presença das 81 abas de dados obrigatórias;
+- presença das 90 abas de dados obrigatórias;
 - unicidade e preenchimento das chaves principais;
 - período exatamente entre janeiro/2027 e junho/2028;
 - referências de OS para equipes, contratos e apontamentos válidas;
@@ -364,6 +384,7 @@ Contratos ── Contratos_SLA_TI ──< Ativos_Suporte_TI ──< Chamados_TI
 - datas de avanço comercial em ordem, vínculos de propostas e conciliação dos valores de comissões, honorários e carteira assinada;
 - unicidade por item e depósito, saldo físico diário válido e conciliação dos movimentos com vendas, compras, custódia, OS e contagens aprovadas;
 - reservas confirmadas e paradas compatíveis, vistorias ligadas às devoluções e chamados ligados ao calendário e à franquia do contrato;
+- execução e notas conciliadas por item, saldo de títulos após baixas, custos de mobilização por OS e ponte de desvios de orçamento.
 - catálogo com 100 códigos únicos;
 - e-mails restritos a `example.com`.
 

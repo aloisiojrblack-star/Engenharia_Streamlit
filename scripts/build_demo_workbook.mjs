@@ -7,6 +7,7 @@ import { gerarDadosCampo } from "./dados_campo.mjs";
 import { gerarDadosComerciais } from "./dados_comerciais.mjs";
 import { gerarDadosEstoque } from "./dados_estoque.mjs";
 import { gerarDadosLocacaoTI } from "./dados_locacao_ti.mjs";
+import { gerarDadosFinancas } from "./dados_financas.mjs";
 
 const projectRoot = process.cwd();
 const outputDir = path.join(projectRoot, "outputs", "projeto_engenharia_v1");
@@ -770,6 +771,10 @@ const dadosComerciais = gerarDadosComerciais({ contratos, instalacoes, addDays, 
 const dadosEstoque = gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras: dadosObras.abas.Obras,
   addDays, monthStart, round2, periodEnd });
 const dadosLocacaoTI = gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, round2, periodEnd });
+const dadosFinancas = gerarDadosFinancas({
+  ordens, contratos, compras, folha, dadosComerciais, dadosEstoque, dadosLocacaoTI,
+  addDays, monthStart, monthEnd, periodEnd, round2,
+});
 
 const parametros = [
   ["projeto", "Projeto Engenharia 2027", "Identificação do portfólio", "interno"],
@@ -806,7 +811,7 @@ const columnLetter = (index) => {
   }
   return letters;
 };
-const moneyPattern = /valor|custo|receita|salario|liquido|beneficios|descontos|credito|estimativa_conclusao|pis$|cofins$|cbs$|ibs$|iss$/i;
+const moneyPattern = /valor|custo|receita|salario|liquido|beneficios|descontos|credito|estimativa_conclusao|despesa_variavel|pis$|cofins$|cbs$|ibs$|iss$/i;
 const percentPattern = /_pct$|margem_meta_pct|nota_qualidade/i;
 const datePattern = /(^data(?:_|$)|competencia|semana_inicio|mes_referencia|prazo)/i;
 
@@ -869,13 +874,13 @@ readme.getRange("A4:B13").values = [
   ["Finalidade", "Simulação, testes, ensino e portfólio em Python/Streamlit"],
   ["Período", "01/01/2027 a 30/06/2028"],
   ["Natureza", "100% fictícia; pessoas, clientes, fornecedores e documentos são demonstrações"],
-  ["Abas", "Engenharia, operação, comercial, estoque, compras, locação, suporte de TI e fiscal"],
+  ["Abas", "Engenharia, operação, comercial, estoque, locação, suporte de TI e finanças"],
   ["CBS/IBS", "A base usa 01/03/2027 como corte excepcional e parâmetros gerais explícitos"],
   ["Jornada", "5x2 com 42h até 15/12/2027 e 40h desde 16/12/2027"],
   ["Segurança", "Não colar CPF, CNPJ, e-mail, salário ou documentos reais nesta cópia pública"],
   ["Validação", "Consulte a aba Auditoria e execute a suíte pytest do projeto"],
   ["Limite", "Não substitui orientação jurídica, tributária, contábil ou trabalhista"],
-  ["Versão", "1.8.0 — Locação de equipamentos e suporte de TI"],
+  ["Versão", "1.9.0 — Finanças, rentabilidade e tomada de decisão"],
 ];
 readme.getRange("A4:A13").format = { fill: pale, font: { bold: true, color: navy } };
 readme.getRange("A4:B13").format.wrapText = true;
@@ -915,11 +920,12 @@ addDataSheet("Compras", "TbCompras", Object.keys(compras[0]), toRows(compras, Ob
 addDataSheet("Folha", "TbFolha", Object.keys(folha[0]), toRows(folha, Object.keys(folha[0])), amber);
 addDataSheet("Escala_Equipes", "TbEscalaEquipes", Object.keys(escalaEquipes[0]), toRows(escalaEquipes, Object.keys(escalaEquipes[0])), amber);
 addDataSheet("Catalogo_100", "TbCatalogo100", Object.keys(catalog[0]), toRows(catalog, Object.keys(catalog[0])), navy);
-const abasIncrementos = { ...dadosObras.abas, ...dadosCampo, ...dadosComerciais, ...dadosEstoque, ...dadosLocacaoTI };
+const abasIncrementos = { ...dadosObras.abas, ...dadosCampo, ...dadosComerciais, ...dadosEstoque, ...dadosLocacaoTI, ...dadosFinancas };
 for (const [aba, registros] of Object.entries(abasIncrementos)) {
   const cabecalhos = Object.keys(registros[0]);
   addDataSheet(aba, `Tb${aba.replaceAll("_", "")}`, cabecalhos, toRows(registros, cabecalhos), navy);
 }
+workbook.worksheets.getItem("Parametros_Fin").getRange("B4:B5").format.numberFormat = "0%";
 
 const audit = workbook.worksheets.add("Auditoria");
 audit.showGridLines = false;
@@ -968,7 +974,11 @@ const linhasExtras = [
   ...volumesIncrementos.map(([aba, total]) => [aba.replaceAll("_", " "), `${total} registros`,
     `=IF(COUNTA('${aba}'!A2:A${total + 1})=${total},"OK","REVISAR")`]),
   ["Equipes dedicadas às obras", "2 equipes", '=IF(COUNTA(Equipes!A10:A11)=2,"OK","REVISAR")'],
-  ["Etapas implementadas", "80 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=80,"OK","REVISAR")'],
+  ["Etapas implementadas", "90 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=90,"OK","REVISAR")'],
+  ["Medições × serviços executados", "Diferença menor que R$ 0,01",
+    `=IF(ABS(SUM(Medicoes_Fin!F2:F${dadosFinancas.Medicoes_Fin.length + 1})-SUMIF(Itens_Resultado_Fin!B2:B${dadosFinancas.Itens_Resultado_Fin.length + 1},"Serviços",Itens_Resultado_Fin!J2:J${dadosFinancas.Itens_Resultado_Fin.length + 1}))<0.01,"OK","REVISAR")`],
+  ["Itens de nota × títulos de serviço", "Diferença menor que R$ 0,01",
+    `=IF(ABS(SUM(Itens_Notas_Fin!D2:D${dadosFinancas.Itens_Notas_Fin.length + 1})-SUMIF(Titulos_Receber!B2:B${dadosFinancas.Titulos_Receber.length + 1},"Serviços",Titulos_Receber!H2:H${dadosFinancas.Titulos_Receber.length + 1}))<0.01,"OK","REVISAR")`],
 ];
 const ultimaLinhaAuditoria = 21 + linhasExtras.length;
 audit.getRange(`A22:A${ultimaLinhaAuditoria}`).values = linhasExtras.map(([rotulo]) => [rotulo]);
@@ -1041,7 +1051,8 @@ for (const sheet of reloaded.worksheets.items) {
     "Obras", "Ciclos_Obra", "Diario_Obras", "Agenda_Campo", "Capacidade_Campo", "Visitas_Limpeza",
     "Oportunidades_Comerciais", "Itens_Orcamentos", "Parcelas_Comissao", "Vendas_Varejo",
     "Movimentos_Estoque", "Contagens_Estoque", "Cotacoes_Compra", "Frota_Locacao",
-    "Reservas_Locacao", "Chamados_TI", "Franquias_Suporte_TI", "Auditoria"].includes(sheet.name)) {
+    "Reservas_Locacao", "Chamados_TI", "Franquias_Suporte_TI", "Itens_Resultado_Fin", "Titulos_Receber",
+    "Orcamento_Fin_CC", "Auditoria"].includes(sheet.name)) {
     await fs.writeFile(path.join(previewDir, `${sheet.name}.png`), bytes);
   }
 }

@@ -11,7 +11,7 @@ from src.ui import cabecalho_pagina, csv_para_download
 
 cabecalho_pagina(
     "Roadmap dos 100 prompts",
-    "Dez partes evolutivas · P001–P080 formam as Partes 1 a 8 implementadas",
+    "Dez partes evolutivas · P001–P090 formam as Partes 1 a 9 implementadas",
     "ROADMAP",
 )
 catalogo = catalogo_como_dataframe()

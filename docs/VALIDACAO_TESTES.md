@@ -10,7 +10,7 @@ Executar:
 
 Cobertura funcional atual:
 
-- roadmap: exatamente 100 códigos P001–P100, 80 implementados e 20 planejados;
+- roadmap: exatamente 100 códigos P001–P100, 90 implementados e 10 planejados;
 - Parte 1: regras, integridade das junções e as dez etapas executivas;
 - Parte 2: ativos, intervalos de parada, MTBF, MTTR, disponibilidade e reincidência;
 - Parte 3: prontidão, janelas, avanço ponderado, elétrica, testes, pendências, horas e entrega;
@@ -19,6 +19,7 @@ Cobertura funcional atual:
 - Parte 6: conversão de propostas decididas, arredondamento de orçamento, conciliação das comissões, aquisição e pagamento no corte, honorários pendentes, histórico de renovação, evidências de venda cruzada e separação das séries da previsão. AppTest percorre P051–P060 e recalcula uma proposta no formulário;
 - Parte 7: devolução por data de ocorrência, saldo e reserva no corte, ruptura antes da entrega, giro, ciclo de custódia, custo por contrato, embalagens e frete, OTIF e registro de ajuste aprovado. AppTest percorre P061–P070 e calcula uma contagem simulada;
 - Parte 8: disponibilidade, ocupação, reserva contígua e sobreposta, vistoria por data, margem mensal, SLA com exceções e pausas, janela de reabertura e excedentes de franquia. AppTest percorre P071–P080 e confere uma simulação com conflito;
+- Parte 9 — margem por contrato, variação por cliente, faturamento por item, crédito e renegociação, caixa semanal, produtividade, mobilização, mix, cenário e decomposição de desvios. AppTest percorre P081–P090 e recalcula o formulário de cenário.
 - tributação: corte em 01/03/2027, taxas, cálculo por fora, créditos e entradas inválidas;
 - jornada: datas de corte, divisores, salário-hora e escala 5x2;
 - dados: abas, chaves, período, e-mails fictícios e integridade referencial;
@@ -50,6 +51,7 @@ A aba `Auditoria` deve mostrar `OK` para:
 - 67 parcelas de comissão, 36 intermediações, 12 ciclos de renovação, 25 coberturas e 164 parcelas contratadas;
 - 24 itens, 36 posições e 1.355 movimentos de estoque, 469 pedidos, 54 cotações e 180 contagens;
 - 12 equipamentos de locação, 188 reservas e propostas, 175 vistorias de devolução, 7 calendários de SLA, 28 ativos de TI e 1.134 chamados;
+- 1.220 itens de resultado, 614 medições, 1.143 títulos, 1.299 eventos de recebimento e 303 linhas de orçamento.
 - marcador de base fictícia.
 
 A validação Python adiciona chaves únicas, relações e domínio de e-mail.

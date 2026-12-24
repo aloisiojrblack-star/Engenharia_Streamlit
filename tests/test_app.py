@@ -12,6 +12,28 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
 
 
+def test_parte_9_percorre_etapas_e_recalcula_cenario():
+    app = AppTest.from_file(RAIZ / "app_pages" / "parte_9_financas.py").run(timeout=30)
+    for codigo in [f"P{i:03d}" for i in range(81, 91)]:
+        app.selectbox(key="parte9_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [excecao.value for excecao in app.exception]
+        assert len(app.metric) >= 3
+
+    app.selectbox(key="parte9_etapa").select("P089").run(timeout=30)
+    app.segmented_control(key="parte9_modo_P089").select("Simular").run(timeout=30)
+    app.number_input(key="parte9_cenario_preco").set_value(10.0)
+    next(b for b in app.button if "Recalcular cenário" in b.label).click().run(timeout=30)
+    assert not app.exception and app.dataframe
+    medidas = {m.label: m.value for m in app.metric}
+    assert medidas["Variação na contribuição"] != "R$ 0,00"
+    app.segmented_control(key="parte9_modo_P089").select("Registros").run(timeout=30)
+    assert {m.label: m.value for m in app.metric} == medidas
+    app.segmented_control(key="parte9_modo_P089").select("Simular").run(timeout=30)
+    app.button(key="parte9_limpar_cenario").click().run(timeout=30)
+    assert not app.exception
+    assert {m.label: m.value for m in app.metric}["Variação na contribuição"] == "R$ 0,00"
+
+
 def test_parte_8_percorre_etapas_e_simula_conflito_de_reserva():
     app = AppTest.from_file(RAIZ / "app_pages" / "parte_8_locacao_ti.py").run(timeout=30)
     for codigo in [f"P{i:03d}" for i in range(71, 81)]:

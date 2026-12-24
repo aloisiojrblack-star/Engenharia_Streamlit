@@ -55,6 +55,11 @@ paginas = {
             title="Locação e suporte de TI",
             icon=":material/construction:",
         ),
+        st.Page(
+            "app_pages/parte_9_financas.py",
+            title="Finanças e rentabilidade",
+            icon=":material/monitoring:",
+        ),
     ],
     "Análises atuais": [
         st.Page("app_pages/inicio.py", title="Visão executiva anterior", icon=":material/monitoring:"),

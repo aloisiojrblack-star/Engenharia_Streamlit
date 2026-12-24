@@ -241,6 +241,19 @@ _OBJETIVOS_PARTE_8 = (
     "Conciliar franquia mensal, horas consumidas, projeção e excedentes a aprovar.",
 )
 
+_OBJETIVOS_PARTE_9 = (
+    "Conciliar receita líquida, custos variáveis e margem de contribuição por contrato.",
+    "Comparar resultado por cliente e localizar receita crescente com contribuição em queda.",
+    "Conferir execução, aprovação e notas por item antes de liberar faturamento.",
+    "Apurar títulos em aberto, pagamentos parciais, créditos e vencimentos renegociados.",
+    "Projetar caixa semanal e localizar a primeira semana abaixo do piso.",
+    "Comparar contribuição por hora técnica nos serviços que disputam a mesma equipe.",
+    "Apurar mobilização e estimar a redução viável de viagens por região.",
+    "Calcular a receita de equilíbrio pela margem ponderada e pelo mix de atividades.",
+    "Simular preço, custos, horas extras, utilização e volume com impactos no resultado e no caixa.",
+    "Comparar orçamento e gasto por centro e explicar desvios de preço, quantidade e escopo.",
+)
+
 
 def _parte(numero: int) -> tuple[int, str]:
     for parte, inicio, fim, categoria in PARTES:
@@ -274,9 +287,11 @@ PROMPTS_ENGENHARIA: tuple[PromptEngenharia, ...] = tuple(
             if numero <= 70
             else _OBJETIVOS_PARTE_8[numero - 71]
             if numero <= 80
+            else _OBJETIVOS_PARTE_9[numero - 81]
+            if numero <= 90
             else f"Desenvolver a etapa {titulo.lower()} com definições e dados reconciliáveis."
         ),
-        status="Implementado" if numero <= 80 else "Planejado",
+        status="Implementado" if numero <= 90 else "Planejado",
     )
     for numero, (rota, titulo) in enumerate(_ITENS, start=1)
 )

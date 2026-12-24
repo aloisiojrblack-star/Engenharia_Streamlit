@@ -181,7 +181,11 @@ P061–P070 entregam análises de varejo, reposição, giro, custos de materiais
 
 P071–P080 entregam frota, ocupação, agenda, vistorias, margem de locação, chamados, SLA, resolução no primeiro contato, recorrência e franquia. O aceite confere o conflito de agenda, a conciliação das diárias e os estados do suporte na data de posição. [Parte 8](PARTE_8_LOCACAO_SUPORTE_TI.md)
 
+## Parte 9 — Finanças, rentabilidade e tomada de decisão
+
+P081–P090 entregam resultado por contrato e cliente, faturamento, recebíveis, caixa semanal, margem por hora, mobilização, equilíbrio, cenários e previsto versus realizado. O aceite confere as conciliações de competência e caixa e as mudanças de premissas. [Parte 9](PARTE_9_FINANCAS_RENTABILIDADE.md)
+
 ## Próximo incremento
 
-A Parte 9 cobre P081–P090, com finanças, rentabilidade e tomada de decisão.
+A Parte 10 cobre P091–P100, com dados, automações e desenvolvimento em Python/Streamlit.
 

@@ -20,6 +20,9 @@ Planilha fictícia
           ├─ src/parte8_locacao.py regras dos prompts P071–P075
           ├─ src/parte8_suporte.py regras dos prompts P076–P080
           ├─ src/validacao_locacao_ti.py chaves, calendários e eventos da Parte 8
+          ├─ src/parte9_financas.py resultado, produtividade, cenários e orçamento
+          ├─ src/parte9_caixa.py medições, títulos e projeção semanal
+          ├─ src/validacao_financas.py conciliação por origem e lançamento
           ├─ src/roadmap_prompts.py registro P001–P100
           ├─ src/tributacao.py .... regras tributárias parametrizadas
           ├─ src/escala_trabalho.py regras de jornada e escala
@@ -78,7 +81,7 @@ Planilha fictícia
 
 ## ADR-008 — catálogo honesto
 
-**Decisão.** P001–P080 são `Implementado` e P081–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
+**Decisão.** P001–P090 são `Implementado` e P091–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
 
 **Por quê:** diferenciar software executável de backlog evita uma alegação enganosa no portfólio.
 
@@ -129,6 +132,12 @@ Planilha fictícia
 **Decisão.** Disponibilidade, ocupação e rentabilidade usam o mesmo calendário de dias da frota. O suporte calcula o expediente por contrato e desconta a união das pausas autorizadas que intersectam o período de resolução.
 
 **Motivo.** Uma data de posição permite reconstituir a agenda e os eventos observados. As janelas de tempo explícitas evitam duplicar pausas de SLA ou marcar conflito entre reservas consecutivas.
+
+## ADR-016 — Grãos do resultado, faturamento e caixa
+
+**Decisão.** Cada item de resultado tem uma competência e uma origem. A medição conecta a OS às linhas de nota e ao título. Eventos datados diminuem o saldo aberto ou alteram o vencimento. A projeção semanal parte dos compromissos conhecidos no corte.
+
+**Motivo.** A junção direta entre uma OS, várias notas e várias baixas multiplicaria valores. A agregação por item e título torna a margem, o valor liberado e o saldo de caixa conciliáveis com suas origens.
 
 ## Evolução para produção
 

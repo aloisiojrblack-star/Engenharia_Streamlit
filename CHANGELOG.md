@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes deste projeto serão registradas aqui.
 
+## [0.10.0]
+
+- Implementadas P081–P090 no painel compacto de finanças e rentabilidade, com informações por contrato, cliente e centro de custo.
+- Adicionados conciliação de medições, notas e títulos, posição de pagamentos e créditos e fluxo semanal de caixa.
+- Incluídos custo de mobilização, ponto de equilíbrio por mix, simulação de resultado e caixa e decomposição de desvios orçamentários.
+- Acrescentadas nove tabelas fictícias, com 92 abas no Excel e 90 etapas implementadas no catálogo.
+
 ## [0.9.0]
 
 - Implementadas as etapas P071–P080 em um painel compacto de locação e suporte de TI, com gráficos, tabelas e exportação CSV.

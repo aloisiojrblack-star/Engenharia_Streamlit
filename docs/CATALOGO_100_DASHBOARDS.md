@@ -6,8 +6,8 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 
 ## Situação atual
 
-- **Implementado:** P001–P080, reunidos nos dashboards compactos das Partes 1 a 8.
-- **Planejado:** P081–P100, com rota, título, parte e objetivo registrados.
+- **Implementado:** P001–P090, reunidos nos dashboards compactos das Partes 1 a 9.
+- **Planejado:** P091–P100, com rota, título, parte e objetivo registrados.
 - “Planejado” não significa tela concluída, validada ou pronta para produção.
 
 ## Organização em partes
@@ -22,7 +22,7 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 | 6 | P051–P060 | Comercial, representação e intermediação | Implementado |
 | 7 | P061–P070 | Compras, estoque, ferramentas e varejo | Implementado |
 | 8 | P071–P080 | Locação de equipamentos e suporte de TI | Implementado |
-| 9 | P081–P090 | Finanças, rentabilidade e tomada de decisão | Planejado |
+| 9 | P081–P090 | Finanças, rentabilidade e tomada de decisão | Implementado |
 | 10 | P091–P100 | Dados, automações e Python/Streamlit | Planejado |
 
 ## Parte 1 implementada
@@ -160,6 +160,23 @@ As fórmulas, fontes e datas de referência estão na [documentação da Parte 7
 | P080 | `/FRANQUIA_DE_SUPORTE` | Franquia de suporte |
 
 As fórmulas, fontes e datas de referência estão na [documentação da Parte 8](PARTE_8_LOCACAO_SUPORTE_TI.md).
+
+## Parte 9 implementada
+
+| Código | Rota do prompt | Etapa |
+|---|---|---|
+| P081 | `/MARGEM_POR_CONTRATO` | Margem por contrato |
+| P082 | `/RESULTADO_POR_CLIENTE` | Resultado por cliente |
+| P083 | `/EXECUTADO_A_FATURAR` | Executado a faturar |
+| P084 | `/CONTAS_A_RECEBER` | Contas a receber |
+| P085 | `/FLUXO_DE_CAIXA` | Fluxo de caixa |
+| P086 | `/MARGEM_POR_HORA_TECNICA` | Margem por hora técnica |
+| P087 | `/CUSTO_DE_MOBILIZACAO` | Custo de mobilização |
+| P088 | `/PONTO_DE_EQUILIBRIO` | Ponto de equilíbrio |
+| P089 | `/SIMULADOR_DE_CENARIOS` | Simulador de cenários |
+| P090 | `/PREVISTO_VERSUS_REALIZADO` | Previsto versus realizado |
+
+As fórmulas, fontes e datas de referência estão na [documentação da Parte 9](PARTE_9_FINANCAS_RENTABILIDADE.md).
 
 ## Critério para promover uma etapa
 

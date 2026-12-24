@@ -11,6 +11,7 @@ from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
 from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
 from src.parte6_comercial import ETAPAS_ABERTAS, MODALIDADES, apurar_comissoes, calcular_orcamento
 from src.validacao_estoque import CHAVES_ESTOQUE, validar_estoque
+from src.validacao_financas import CHAVES_FINANCAS, validar_financas
 from src.validacao_locacao_ti import CHAVES_LOCACAO_TI, validar_locacao_ti
 
 
@@ -88,6 +89,7 @@ ABAS_OBRIGATORIAS = {
     *CHAVES_COMERCIAIS,
     *CHAVES_ESTOQUE,
     *CHAVES_LOCACAO_TI,
+    *CHAVES_FINANCAS,
 }
 
 COLUNAS_DATA = {
@@ -159,6 +161,13 @@ COLUNAS_DATA = {
     "Pausas_Chamados_TI": ["data_inicio_pausa", "data_fim_pausa"],
     "Franquias_Suporte_TI": ["competencia"],
     "Atendimentos_TI": ["data_atendimento", "data_aprovacao_excedente"],
+    "Itens_Resultado_Fin": ["data_competencia"],
+    "Medicoes_Fin": ["data_execucao", "data_aprovacao"],
+    "Titulos_Receber": ["data_emissao", "data_vencimento_original"],
+    "Eventos_Receber": ["data_evento", "data_novo_vencimento"],
+    "Saidas_Fin": ["data_compromisso", "data_vencimento", "data_pagamento"],
+    "Mobilizacoes_Fin": ["data_mobilizacao"],
+    "Orcamento_Fin_CC": ["competencia"],
 }
 
 
@@ -225,6 +234,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         **CHAVES_COMERCIAIS,
         **CHAVES_ESTOQUE,
         **CHAVES_LOCACAO_TI,
+        **CHAVES_FINANCAS,
     }
     for aba, chave in chaves.items():
         quadro = base[aba]
@@ -388,6 +398,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
     _validar_comercial(base, adicionar)
     validar_estoque(base, adicionar)
     validar_locacao_ti(base, adicionar)
+    validar_financas(base, adicionar)
 
     emails_reais: list[str] = []
     for quadro in base.values():
