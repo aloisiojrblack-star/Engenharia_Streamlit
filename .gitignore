@@ -29,6 +29,8 @@ tmp/
 logs/
 *.log
 *.inspect.ndjson
+*.sqlite3
+*.sqlite3-*
 
 # Dados de produção nunca entram no portfólio
 data/raw/

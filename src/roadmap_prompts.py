@@ -254,6 +254,19 @@ _OBJETIVOS_PARTE_9 = (
     "Comparar orçamento e gasto por centro e explicar desvios de preço, quantidade e escopo.",
 )
 
+_OBJETIVOS_PARTE_10 = (
+    "Consultar o grão das tabelas e reconciliar fatos de uma OS antes da junção.",
+    "Consultar a fórmula, a origem, a data e as regras dos indicadores de referência.",
+    "Reproduzir e conferir cinco casos operacionais em seis meses da base fictícia.",
+    "Validar arquivos CSV e Excel e identificar os motivos de rejeição por linha.",
+    "Aplicar revisões por chave e data de alteração com trilha de processamento.",
+    "Navegar pelos painéis já publicados na estrutura multipáginas.",
+    "Conferir volumes e registros de OS sob os mesmos filtros e campo de data.",
+    "Consultar e exportar somente linhas e colunas do escopo demonstrativo.",
+    "Detectar e registrar alertas de prazo, contrato e estoque em rotina independente.",
+    "Comparar valores conhecidos com o cálculo e auditar as referências da base.",
+)
+
 
 def _parte(numero: int) -> tuple[int, str]:
     for parte, inicio, fim, categoria in PARTES:
@@ -289,9 +302,9 @@ PROMPTS_ENGENHARIA: tuple[PromptEngenharia, ...] = tuple(
             if numero <= 80
             else _OBJETIVOS_PARTE_9[numero - 81]
             if numero <= 90
-            else f"Desenvolver a etapa {titulo.lower()} com definições e dados reconciliáveis."
+            else _OBJETIVOS_PARTE_10[numero - 91]
         ),
-        status="Implementado" if numero <= 90 else "Planejado",
+        status="Implementado",
     )
     for numero, (rota, titulo) in enumerate(_ITENS, start=1)
 )

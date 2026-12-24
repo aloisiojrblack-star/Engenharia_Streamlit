@@ -771,6 +771,25 @@ const dadosComerciais = gerarDadosComerciais({ contratos, instalacoes, addDays, 
 const dadosEstoque = gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras: dadosObras.abas.Obras,
   addDays, monthStart, round2, periodEnd });
 const dadosLocacaoTI = gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, round2, periodEnd });
+const eventosStatusOS = [];
+const reaberta = ordens.find((os) => os.data_abertura >= monthStart(12) &&
+  os.data_conclusao && os.data_conclusao >= addDays(os.data_abertura, 8));
+const registrarStatus = (os, data_status, status, evento) => eventosStatusOS.push({
+  evento_status_id: `EO${String(eventosStatusOS.length + 1).padStart(5, "0")}`,
+  os_id: os.os_id, data_status, status, evento,
+});
+for (const os of ordens) {
+  registrarStatus(os, os.data_abertura, "Aberta", "Abertura");
+  if (os.os_id === reaberta?.os_id) {
+    registrarStatus(os, addDays(os.data_conclusao, -4), "Concluída", "Primeira conclusão");
+    registrarStatus(os, addDays(os.data_conclusao, -3), "Em execução", "Reabertura");
+  }
+  if (os.data_conclusao) {
+    registrarStatus(os, os.data_conclusao, os.status, "Conclusão observada");
+  } else if (os.status !== "Aberta") {
+    registrarStatus(os, periodEnd, os.status, "Posição final da base");
+  }
+}
 const dadosFinancas = gerarDadosFinancas({
   ordens, contratos, compras, folha, dadosComerciais, dadosEstoque, dadosLocacaoTI,
   addDays, monthStart, monthEnd, periodEnd, round2,
@@ -880,7 +899,7 @@ readme.getRange("A4:B13").values = [
   ["Segurança", "Não colar CPF, CNPJ, e-mail, salário ou documentos reais nesta cópia pública"],
   ["Validação", "Consulte a aba Auditoria e execute a suíte pytest do projeto"],
   ["Limite", "Não substitui orientação jurídica, tributária, contábil ou trabalhista"],
-  ["Versão", "1.9.0 — Finanças, rentabilidade e tomada de decisão"],
+  ["Versão", "1.10.0 — Dados, automações e desenvolvimento"],
 ];
 readme.getRange("A4:A13").format = { fill: pale, font: { bold: true, color: navy } };
 readme.getRange("A4:B13").format.wrapText = true;
@@ -920,7 +939,10 @@ addDataSheet("Compras", "TbCompras", Object.keys(compras[0]), toRows(compras, Ob
 addDataSheet("Folha", "TbFolha", Object.keys(folha[0]), toRows(folha, Object.keys(folha[0])), amber);
 addDataSheet("Escala_Equipes", "TbEscalaEquipes", Object.keys(escalaEquipes[0]), toRows(escalaEquipes, Object.keys(escalaEquipes[0])), amber);
 addDataSheet("Catalogo_100", "TbCatalogo100", Object.keys(catalog[0]), toRows(catalog, Object.keys(catalog[0])), navy);
-const abasIncrementos = { ...dadosObras.abas, ...dadosCampo, ...dadosComerciais, ...dadosEstoque, ...dadosLocacaoTI, ...dadosFinancas };
+const abasIncrementos = {
+  ...dadosObras.abas, ...dadosCampo, ...dadosComerciais, ...dadosEstoque, ...dadosLocacaoTI, ...dadosFinancas,
+  Eventos_Status_OS: eventosStatusOS,
+};
 for (const [aba, registros] of Object.entries(abasIncrementos)) {
   const cabecalhos = Object.keys(registros[0]);
   addDataSheet(aba, `Tb${aba.replaceAll("_", "")}`, cabecalhos, toRows(registros, cabecalhos), navy);
@@ -974,7 +996,7 @@ const linhasExtras = [
   ...volumesIncrementos.map(([aba, total]) => [aba.replaceAll("_", " "), `${total} registros`,
     `=IF(COUNTA('${aba}'!A2:A${total + 1})=${total},"OK","REVISAR")`]),
   ["Equipes dedicadas às obras", "2 equipes", '=IF(COUNTA(Equipes!A10:A11)=2,"OK","REVISAR")'],
-  ["Etapas implementadas", "90 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=90,"OK","REVISAR")'],
+  ["Etapas implementadas", "100 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=100,"OK","REVISAR")'],
   ["Medições × serviços executados", "Diferença menor que R$ 0,01",
     `=IF(ABS(SUM(Medicoes_Fin!F2:F${dadosFinancas.Medicoes_Fin.length + 1})-SUMIF(Itens_Resultado_Fin!B2:B${dadosFinancas.Itens_Resultado_Fin.length + 1},"Serviços",Itens_Resultado_Fin!J2:J${dadosFinancas.Itens_Resultado_Fin.length + 1}))<0.01,"OK","REVISAR")`],
   ["Itens de nota × títulos de serviço", "Diferença menor que R$ 0,01",
@@ -1052,7 +1074,7 @@ for (const sheet of reloaded.worksheets.items) {
     "Oportunidades_Comerciais", "Itens_Orcamentos", "Parcelas_Comissao", "Vendas_Varejo",
     "Movimentos_Estoque", "Contagens_Estoque", "Cotacoes_Compra", "Frota_Locacao",
     "Reservas_Locacao", "Chamados_TI", "Franquias_Suporte_TI", "Itens_Resultado_Fin", "Titulos_Receber",
-    "Orcamento_Fin_CC", "Auditoria"].includes(sheet.name)) {
+    "Orcamento_Fin_CC", "Eventos_Status_OS", "Auditoria"].includes(sheet.name)) {
     await fs.writeFile(path.join(previewDir, `${sheet.name}.png`), bytes);
   }
 }

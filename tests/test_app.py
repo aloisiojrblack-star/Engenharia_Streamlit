@@ -12,6 +12,29 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
 
 
+def test_parte_10_expoe_etapas_rejeicoes_e_mantem_recorte():
+    app = AppTest.from_file(RAIZ / "app_pages" / "parte_10_dados.py").run(timeout=40)
+    for codigo in [f"P{i:03d}" for i in range(91, 101)]:
+        app.selectbox(key="parte10_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [excecao.value for excecao in app.exception]
+        assert app.metric
+
+    app.selectbox(key="parte10_etapa").select("P094").run(timeout=30)
+    app.segmented_control(key="parte10_modo_P094").select("Rejeitadas").run(timeout=30)
+    assert len(app.dataframe[0].value) == 1
+    assert "contrato_id" in app.dataframe[0].value.iloc[0]["motivo"]
+    app.selectbox(key="parte10_etapa").select("P097").run(timeout=30)
+    app.selectbox(key="parte10_contrato").select("CTR001").run(timeout=30)
+    quantidade = app.metric[0].value
+    app.segmented_control(key="parte10_modo_P097").select("Registros").run(timeout=30)
+    assert app.metric[0].value == quantidade
+    assert app.dataframe[0].value["contrato_id"].eq("CTR001").all()
+    app.selectbox(key="parte10_etapa").select("P098").run(timeout=30)
+    app.selectbox(key="parte10_escopo").select("Contrato CTR001 · leitura operacional").run(timeout=30)
+    assert "custo_mao_obra" not in app.dataframe[0].value
+    assert app.dataframe[0].value["contrato_id"].eq("CTR001").all()
+
+
 def test_parte_9_percorre_etapas_e_recalcula_cenario():
     app = AppTest.from_file(RAIZ / "app_pages" / "parte_9_financas.py").run(timeout=30)
     for codigo in [f"P{i:03d}" for i in range(81, 91)]:

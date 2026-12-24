@@ -6,9 +6,7 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 
 ## Situação atual
 
-- **Implementado:** P001–P090, reunidos nos dashboards compactos das Partes 1 a 9.
-- **Planejado:** P091–P100, com rota, título, parte e objetivo registrados.
-- “Planejado” não significa tela concluída, validada ou pronta para produção.
+- **Implementado:** P001–P100, reunidos nos dashboards compactos das Partes 1 a 10.
 
 ## Organização em partes
 
@@ -23,7 +21,7 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 | 7 | P061–P070 | Compras, estoque, ferramentas e varejo | Implementado |
 | 8 | P071–P080 | Locação de equipamentos e suporte de TI | Implementado |
 | 9 | P081–P090 | Finanças, rentabilidade e tomada de decisão | Implementado |
-| 10 | P091–P100 | Dados, automações e Python/Streamlit | Planejado |
+| 10 | P091–P100 | Dados, automações e Python/Streamlit | Implementado |
 
 ## Parte 1 implementada
 
@@ -177,6 +175,23 @@ As fórmulas, fontes e datas de referência estão na [documentação da Parte 8
 | P090 | `/PREVISTO_VERSUS_REALIZADO` | Previsto versus realizado |
 
 As fórmulas, fontes e datas de referência estão na [documentação da Parte 9](PARTE_9_FINANCAS_RENTABILIDADE.md).
+
+## Parte 10 implementada
+
+| Código | Rota do prompt | Etapa |
+|---|---|---|
+| P091 | `/MODELO_DE_DADOS` | Modelo de dados |
+| P092 | `/DICIONARIO_DE_INDICADORES` | Dicionário de indicadores |
+| P093 | `/BASE_DEMONSTRATIVA` | Base demonstrativa |
+| P094 | `/IMPORTAR_E_VALIDAR` | Importar e validar |
+| P095 | `/ATUALIZACAO_INCREMENTAL` | Atualização incremental |
+| P096 | `/APP_MULTIPAGINAS` | Aplicativo multipáginas |
+| P097 | `/FILTROS_E_DETALHAMENTO` | Filtros e detalhamento |
+| P098 | `/DESEMPENHO_E_ACESSO` | Desempenho e acesso |
+| P099 | `/ALERTAS_AUTOMATICOS` | Alertas automáticos |
+| P100 | `/TESTAR_E_RECONCILIAR` | Testar e reconciliar |
+
+A matriz de reaproveitamento e as evidências das etapas estão no [guia da Parte 10](PARTE_10_DADOS_AUTOMACOES.md).
 
 ## Critério para promover uma etapa
 

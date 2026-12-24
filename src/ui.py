@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.configuracao import ARQUIVO_BASE_DEMO
-from src.dados_streamlit import carregar_base_aplicacao
+from src.dados_streamlit import carregar_base_aplicacao, versao_fonte
 
 
 ROTULOS_REGISTROS = {
@@ -81,11 +81,17 @@ def selecionar_periodo(
     return minimo, maximo
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(max_entries=2, ttl=900, show_spinner=False)
+def _bytes_da_base(caminho: str, alterado_em_ns: int, tamanho: int) -> bytes:
+    return Path(caminho).read_bytes()
+
+
 def arquivo_para_download(caminho: str = str(ARQUIVO_BASE_DEMO)) -> bytes:
     """Lê o arquivo apenas quando necessário para o botão de download."""
 
-    return Path(caminho).read_bytes()
+    if Path(caminho).resolve() != ARQUIVO_BASE_DEMO.resolve():
+        raise PermissionError("Somente o Excel público da demonstração pode ser baixado.")
+    return _bytes_da_base(*versao_fonte(caminho))
 
 
 def csv_para_download(quadro: pd.DataFrame) -> bytes:

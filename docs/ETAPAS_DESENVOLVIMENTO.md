@@ -185,7 +185,7 @@ P071–P080 entregam frota, ocupação, agenda, vistorias, margem de locação, 
 
 P081–P090 entregam resultado por contrato e cliente, faturamento, recebíveis, caixa semanal, margem por hora, mobilização, equilíbrio, cenários e previsto versus realizado. O aceite confere as conciliações de competência e caixa e as mudanças de premissas. [Parte 9](PARTE_9_FINANCAS_RENTABILIDADE.md)
 
-## Próximo incremento
+## Parte 10 — Dados, automações e desenvolvimento
 
-A Parte 10 cobre P091–P100, com dados, automações e desenvolvimento em Python/Streamlit.
+P091–P100 consolidam o modelo e as evidências, validam remessas, demonstram o reprocessamento incremental, aplicam consulta com escopo e registram alertas em rotina independente. O aceite inclui o caso de R$ 350,00 após a junção de duas origens. [Parte 10](PARTE_10_DADOS_AUTOMACOES.md)
 

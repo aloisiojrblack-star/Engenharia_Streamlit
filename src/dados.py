@@ -84,6 +84,7 @@ ABAS_OBRIGATORIAS = {
     "Folha",
     "Escala_Equipes",
     "Catalogo_100",
+    "Eventos_Status_OS",
     *CHAVES_OBRAS,
     *CHAVES_CAMPO,
     *CHAVES_COMERCIAIS,
@@ -93,6 +94,7 @@ ABAS_OBRIGATORIAS = {
 }
 
 COLUNAS_DATA = {
+    "Eventos_Status_OS": ["data_status"],
     "Contratos": ["data_inicio", "data_fim"],
     "Ativos": ["data_instalacao", "proxima_preventiva_data", "proxima_janela_parada"],
     "Ordens_Servico": ["data_abertura", "data_prevista", "data_conclusao", "data_aceite"],
@@ -235,6 +237,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         **CHAVES_ESTOQUE,
         **CHAVES_LOCACAO_TI,
         **CHAVES_FINANCAS,
+        "Eventos_Status_OS": "evento_status_id",
     }
     for aba, chave in chaves.items():
         quadro = base[aba]
@@ -399,6 +402,19 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
     validar_estoque(base, adicionar)
     validar_locacao_ti(base, adicionar)
     validar_financas(base, adicionar)
+    eventos_os = base["Eventos_Status_OS"]
+    ordenados = eventos_os.sort_values(["data_status", "evento_status_id"])
+    primeiro = ordenados.drop_duplicates("os_id").set_index("os_id")
+    ultimo = ordenados.drop_duplicates("os_id", keep="last").set_index("os_id")
+    ordens_por_id = base["Ordens_Servico"].set_index("os_id")
+    reaberturas = ordenados.loc[ordenados["evento"].eq("Reabertura")]
+    anteriores = ordenados.groupby("os_id")["status"].shift()
+    adicionar("Histórico de status vinculado à OS", (
+        set(primeiro.index) == set(ordens_por_id.index)
+        and primeiro["data_status"].eq(ordens_por_id["data_abertura"].reindex(primeiro.index)).all()
+        and ultimo["status"].eq(ordens_por_id["status"].reindex(ultimo.index)).all()
+        and not reaberturas.empty and anteriores.reindex(reaberturas.index).eq("Concluída").all()
+    ), "Abertura e última posição reconciliadas. Reabertura tem conclusão anterior")
 
     emails_reais: list[str] = []
     for quadro in base.values():

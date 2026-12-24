@@ -10,10 +10,9 @@ def test_catalogo_tem_exatamente_100_codigos_unicos():
     assert quadro["codigo"].tolist() == [f"P{numero:03d}" for numero in range(1, 101)]
 
 
-def test_partes_1_a_3_distinguem_implementado_de_planejado():
+def test_catalogo_registra_as_dez_partes_implementadas():
     quadro = catalogo_como_dataframe()
-    assert quadro["status"].eq("Implementado").sum() == 90
-    assert quadro["status"].eq("Planejado").sum() == 10
+    assert quadro["status"].eq("Implementado").sum() == 100
     assert obter_dashboard("p001").titulo == "Painel da diretoria"
     assert obter_dashboard("P020").titulo == "Eficácia do reparo"
     assert obter_dashboard("P030").titulo == "Entrega técnica"

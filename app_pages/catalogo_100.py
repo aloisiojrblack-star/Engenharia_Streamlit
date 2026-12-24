@@ -11,7 +11,7 @@ from src.ui import cabecalho_pagina, csv_para_download
 
 cabecalho_pagina(
     "Roadmap dos 100 prompts",
-    "Dez partes evolutivas · P001–P090 formam as Partes 1 a 9 implementadas",
+    "Dez partes · P001–P100 implementadas",
     "ROADMAP",
 )
 catalogo = catalogo_como_dataframe()
@@ -22,7 +22,7 @@ with st.container(horizontal=True, wrap=True, gap="xsmall"):
     st.metric("Etapas funcionais", implementados, border=True, width=180)
     st.metric("Planejados", int(catalogo["status"].eq("Planejado").sum()), border=True, width=180)
     st.metric("Partes", 10, border=True, width=180)
-st.progress(implementados / len(catalogo), text=f"{implementados} etapas implementadas nas Partes 1, 2 e 3")
+st.progress(implementados / len(catalogo), text=f"{implementados} etapas implementadas")
 
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall", border=True):
     termo = st.text_input("Buscar", placeholder="Ex.: manutenção, margem, fornecedor", width=280)
@@ -85,4 +85,4 @@ else:
         mime="text/csv",
         icon=":material/download:",
     )
-st.caption(f"{len(filtrado)} prompt(s) exibido(s). ‘Planejado’ significa etapa de roadmap, não tela concluída.")
+st.caption(f"{len(filtrado)} prompt(s) exibido(s).")

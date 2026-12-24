@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes deste projeto serão registradas aqui.
 
+## [1.0.0]
+
+- Completadas as etapas P091–P100 com reaproveitamento da navegação, validações e dados operacionais existentes.
+- Acrescentados histórico de status de OS, dicionário de indicadores de referência e evidências para os cinco casos do semestre.
+- Incluídas importação CSV e XLSX com rejeições por linha, atualização incremental auditada e consulta com projeção e escopo.
+- Adicionada rotina local de alertas com deduplicação, resolução e agendamento opcional no Windows.
+- Conferência de R$ 350,00 por OS, 93 abas no Excel e 100 etapas no catálogo.
+
 ## [0.10.0]
 
 - Implementadas P081–P090 no painel compacto de finanças e rentabilidade, com informações por contrato, cliente e centro de custo.

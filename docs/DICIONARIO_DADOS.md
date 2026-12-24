@@ -88,6 +88,12 @@ Cada linha representa uma intervenção preventiva ou corretiva. Campos principa
 - tempo: `horas_parada`, `horas_reparo_ativo`, `horas_espera_peca`, `horas_liberacao_cliente`, `horas_deslocamento`;
 - custo: `custo_mao_obra`, `custo_pecas`, `custo_externo`.
 
+### Eventos_Status_OS
+
+Chave `evento_status_id`. Cada linha registra uma mudança de status ou a última situação observada de uma OS fictícia. Os campos são `os_id`, `data_status`, `status` e `evento`.
+
+A abertura e a conclusão vêm da OS. O último dia da base contém a posição dos casos ainda em andamento. A OS de demonstração P093 acrescenta primeira conclusão e reabertura antes da conclusão final.
+
 ### Leituras_Ativos
 
 Chave: `leitura_id`. Uma linha por ativo e mês.
@@ -321,7 +327,7 @@ Chave: `codigo`, de P001 a P100.
 
 Campos: `titulo`, `categoria`, `decisao_apoiada`, `indicadores_chave`, `prioridade`, `status`, `rota`.
 
-P001–P090 têm status `Implementado` e P091–P100 têm status `Planejado`.
+P001–P100 têm status `Implementado`.
 
 ### Auditoria
 
@@ -373,7 +379,7 @@ Contratos ──< Itens_Resultado_Fin
 
 ## Regras automáticas de qualidade
 
-- presença das 90 abas de dados obrigatórias;
+- presença das 91 abas de dados obrigatórias.
 - unicidade e preenchimento das chaves principais;
 - período exatamente entre janeiro/2027 e junho/2028;
 - referências de OS para equipes, contratos e apontamentos válidas;
@@ -385,6 +391,7 @@ Contratos ──< Itens_Resultado_Fin
 - unicidade por item e depósito, saldo físico diário válido e conciliação dos movimentos com vendas, compras, custódia, OS e contagens aprovadas;
 - reservas confirmadas e paradas compatíveis, vistorias ligadas às devoluções e chamados ligados ao calendário e à franquia do contrato;
 - execução e notas conciliadas por item, saldo de títulos após baixas, custos de mobilização por OS e ponte de desvios de orçamento.
+- histórico de status vinculado à OS, com abertura, posição final e reabertura após uma conclusão.
 - catálogo com 100 códigos únicos;
 - e-mails restritos a `example.com`.
 

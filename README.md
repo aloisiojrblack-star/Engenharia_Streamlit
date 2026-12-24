@@ -2,7 +2,7 @@
 
 Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 18 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
 
-> Versão 0.10.0. Noventa etapas em nove dashboards compactos, seis análises especializadas e uma base Excel auditada.
+> Versão 1.0.0. Cem etapas em dez dashboards compactos, seis análises especializadas e uma base Excel auditada.
 
 ## O problema de negócio
 
@@ -78,7 +78,9 @@ A Parte 8 implementa P071–P080 em **Locação e suporte de TI**, com disponibi
 
 A Parte 9 implementa P081–P090 em **Finanças e rentabilidade**, com contribuição por contrato e cliente, executado a faturar, contas a receber, caixa semanal, margem por hora, mobilização, ponto de equilíbrio, cenários e previsto versus realizado. Para demonstrar, confira o primeiro fechamento insuficiente em **P085** e altere o preço em **P089 → Simular**. [Escopo e roteiro da Parte 9](docs/PARTE_9_FINANCAS_RENTABILIDADE.md).
 
-O catálogo registra 90 etapas implementadas e 10 planejadas. [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md).
+A Parte 10 completa P091–P100 em **Dados e automações**. Reúne o modelo e o catálogo de indicadores, mostra os cinco casos do semestre fictício, confere remessas, demonstra atualização incremental e permissões de consulta e registra alertas por rotina local. A etapa P100 reconcilia uma OS de controle de **R$ 350,00**. [Verificação, comandos e roteiro da Parte 10](docs/PARTE_10_DADOS_AUTOMACOES.md).
+
+O catálogo registra **100 etapas implementadas**. [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md).
 
 O relacionamento entre o catálogo e as 16 atividades empresariais informadas está em [docs/COBERTURA_ATIVIDADES.md](docs/COBERTURA_ATIVIDADES.md).
 
@@ -101,8 +103,8 @@ Arquivo entregue: `outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.
 - 4 depósitos, 24 itens, 1.355 movimentos de estoque, 432 vendas e 180 contagens fictícias;
 - 12 equipamentos de locação, 7 contratos de SLA, 28 ativos de TI e 1.134 chamados fictícios;
 - 1.220 itens de resultado, 614 medições, 1.143 títulos e 1.299 eventos financeiros fictícios;
-- 100 prompts organizados em dez partes, com P001–P090 implementados;
-- 92 abas no total, sendo 90 tabelas de dados;
+- 100 prompts organizados em dez partes, com P001–P100 implementados.
+- 93 abas no total, sendo 91 tabelas de dados, incluindo eventos de status das OS.
 - aba de parâmetros com fontes e premissas;
 - aba de auditoria com verificações automáticas;
 - nomes de pessoas, clientes, projetos e unidades inventados para a demonstração, descrições de tipos de equipamentos e e-mails no domínio reservado `example.com`.
@@ -130,7 +132,7 @@ python -m pip install -r requirements-dev.txt
 python -m streamlit run streamlit_app.py
 ```
 
-O aplicativo lê somente a planilha fictícia versionada. Nenhum banco, API, e-mail, chave ou credencial externa é necessário.
+O aplicativo usa a planilha fictícia versionada como fonte. P094 confere remessas sintéticas na sessão, e as rotinas locais usam SQLite para armazenar a auditoria de demonstração.
 
 ### Uso em telas diferentes
 
@@ -259,7 +261,7 @@ O repositório remoto não é criado automaticamente: nome, conta, visibilidade 
 
 Sugestão de apresentação:
 
-> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 18 meses de dados sintéticos e noventa etapas. A demonstração cobre engenharia operacional, gestão comercial, estoque, locação, suporte de TI, finanças e simulações regulatórias.
+> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 18 meses de dados sintéticos e cem etapas. A demonstração cobre engenharia operacional, comercial, estoque, locação, suporte de TI, finanças, qualidade de dados e automações.
 
 Para contribuições, consulte [CONTRIBUTING.md](CONTRIBUTING.md). Alterações relevantes são registradas em [CHANGELOG.md](CHANGELOG.md).
 

@@ -7,7 +7,7 @@ O projeto usa uma arquitetura pequena porque o objetivo atual é portfólio e de
 ```text
 Planilha fictícia
   └─ src/dados.py ........ leitura e validação pura
-      └─ src/dados_streamlit.py ... cache associado ao mtime
+      └─ src/dados_streamlit.py ... cache por versão da fonte e escopo
           ├─ src/metricas.py ...... KPIs operacionais/financeiros
           ├─ src/parte1_diretoria.py regras dos prompts P001–P010
           ├─ src/parte2_manutencao.py regras dos prompts P011–P020
@@ -23,6 +23,10 @@ Planilha fictícia
           ├─ src/parte9_financas.py resultado, produtividade, cenários e orçamento
           ├─ src/parte9_caixa.py medições, títulos e projeção semanal
           ├─ src/validacao_financas.py conciliação por origem e lançamento
+          ├─ src/consulta_os.py consulta de OS por projeção e escopo
+          ├─ src/importacao_os.py validação de remessas por linha
+          ├─ src/atualizacao_os.py revisões e auditoria SQLite
+          ├─ src/alertas_operacionais.py situação e episódios de alerta
           ├─ src/roadmap_prompts.py registro P001–P100
           ├─ src/tributacao.py .... regras tributárias parametrizadas
           ├─ src/escala_trabalho.py regras de jornada e escala
@@ -75,13 +79,13 @@ Planilha fictícia
 
 ## ADR-007 — cache de dados baseado no arquivo
 
-**Decisão:** `st.cache_data` recebe caminho e `mtime` do Excel.
+**Decisão.** `st.cache_data` recebe caminho canônico, data de modificação e tamanho do Excel. A consulta projetada inclui o escopo, com limites para quantidade de entradas e validade.
 
 **Por quê:** evita releitura a cada interação e invalida o cache quando a planilha é trocada.
 
 ## ADR-008 — catálogo honesto
 
-**Decisão.** P001–P090 são `Implementado` e P091–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
+**Decisão.** P001–P100 são `Implementado`. As análises especializadas têm acesso próprio na navegação.
 
 **Por quê:** diferenciar software executável de backlog evita uma alegação enganosa no portfólio.
 
@@ -111,7 +115,7 @@ Planilha fictícia
 
 ## ADR-009 — nenhum conector externo no MVP
 
-**Decisão:** não há banco, API fiscal, sistema de folha, e-mail, nota ou pagamento.
+**Decisão.** A demonstração pública usa o Excel fictício. As automações locais usam arquivos SQLite separados para remessas e alertas.
 
 **Por quê:** reduz risco e mantém o projeto executável sem credenciais.
 
@@ -138,6 +142,12 @@ Planilha fictícia
 **Decisão.** Cada item de resultado tem uma competência e uma origem. A medição conecta a OS às linhas de nota e ao título. Eventos datados diminuem o saldo aberto ou alteram o vencimento. A projeção semanal parte dos compromissos conhecidos no corte.
 
 **Motivo.** A junção direta entre uma OS, várias notas e várias baixas multiplicaria valores. A agregação por item e título torna a margem, o valor liberado e o saldo de caixa conciliáveis com suas origens.
+
+## ADR-017 — Automação local e consulta por escopo
+
+**Decisão.** As remessas usam origem e OS como chave, com revisão cronológica e auditada em SQLite. Alertas usam um histórico de episódios em outro arquivo SQLite. A política de leitura de OS define a projeção de colunas, os contratos autorizados e a chave de cache. A planilha é a fonte pública da demonstração.
+
+**Motivo.** A mesma remessa pode ser retomada sem alterações duplicadas. O alerta pode ser executado por um processo independente. O CSV usa o mesmo conjunto autorizado da consulta.
 
 ## Evolução para produção
 

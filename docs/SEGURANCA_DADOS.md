@@ -26,6 +26,10 @@ O portfólio é um ambiente de demonstração isolado. A segurança começa pela
 - testes de páginas sem navegador ou servidor externo;
 - parâmetros regulatórios e fontes registrados.
 
+Em P094, o cabeçalho, os domínios sintéticos e os tipos são verificados antes de exibir as linhas aceitas. Fórmulas e erros de célula em arquivos XLSX são rejeitados. Os arquivos locais de estado ficam fora do Git.
+
+P098 aplica projeção e escopo na consulta de demonstração, inclui a política na chave de cache e exporta o mesmo conjunto de linhas e colunas. [Fluxos da Parte 10](PARTE_10_DADOS_AUTOMACOES.md).
+
 ## Controles para uma integração real
 
 ### Identidade e autorização

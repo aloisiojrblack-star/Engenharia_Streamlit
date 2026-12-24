@@ -1,6 +1,6 @@
 # Publicação do Projeto Engenharia no GitHub e no Streamlit
 
-O roteiro publica a demonstração da versão 0.10.0, com as Partes 1 a 9 e o Excel fictício. O GitHub guarda o código e o histórico de versões. O Streamlit Community Cloud hospeda o aplicativo que o visitante abre no navegador.
+O roteiro publica a demonstração da versão 1.0.0, com as Partes 1 a 10 e o Excel fictício. O GitHub guarda o código e o histórico de versões. O Streamlit Community Cloud hospeda o aplicativo que o visitante abre no navegador.
 
 ## 1. Revisão local
 
@@ -16,7 +16,7 @@ Abra a planilha e confirme a aba `Auditoria`. Revise capturas e documentos procu
 1. Abra o GitHub Desktop e entre na conta que será proprietária do repositório.
 2. Use **File → Add local repository → Choose…** e selecione a pasta existente `Projeto_Engenharia`, onde está o arquivo `streamlit_app.py`.
 3. Clique em **Add repository** e confirme que a branch selecionada é `main`.
-4. Em **History**, confira o commit inicial (P001–P040) e os commits separados das Partes 5 a 9. O [CHANGELOG](../CHANGELOG.md) registra a evolução das versões.
+4. Em **History**, confira o commit inicial (P001–P040) e os commits separados das Partes 5 a 10. O [CHANGELOG](../CHANGELOG.md) registra a evolução das versões.
 
 Na revisão do commit, confirme a presença de `requirements.txt`, `.streamlit/config.toml` e `outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.xlsx`. Ambiente virtual, temporários e credenciais devem ficar excluídos pelo [`.gitignore`](../.gitignore). [Como adicionar um repositório local no Windows](https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-a-repository-from-your-local-computer-to-github-desktop?platform=windows)
 
@@ -49,7 +49,7 @@ Para colaboração:
 
 Descrição curta sugerida:
 
-> Produto analítico responsivo em Streamlit para serviços de engenharia com dados sintéticos e noventa etapas implementadas (P001–P090), incluindo obras, gestão comercial, estoque, locação, suporte de TI e finanças.
+> Produto analítico responsivo em Streamlit para serviços de engenharia com dados sintéticos e cem etapas implementadas (P001–P100), incluindo obras, operações, comercial, finanças e automações.
 
 Tópicos sugeridos:
 
@@ -61,7 +61,7 @@ Tópicos sugeridos:
 2. Clique em **Create app** e escolha **Yup, I have an app**.
 3. Em **Repository**, selecione `SUA_CONTA/engenharia-2027-streamlit` ou informe o nome que você publicou. Use a branch `main` e o arquivo principal `streamlit_app.py`.
 4. Em **Advanced settings**, confirme Python **3.12**, a versão validada localmente. O campo **Secrets** fica em branco. As dependências vêm do `requirements.txt`, e os dados vêm do Excel fictício incluído no commit.
-5. Clique em **Deploy**. Quando o link `streamlit.app` abrir, teste em janela anônima. Em **Finanças e rentabilidade**, confira **P085 → Compromissos** e **P089 → Simular** com exportação CSV. Verifique também **P073 → Simular** e **P037 → Escala 7 dias**. Registre versão, URL e resultado conforme o padrão V3. [Guia de deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+5. Clique em **Deploy**. Quando o link `streamlit.app` abrir, teste em janela anônima. Em **Dados e automações**, confira **P093**, **P094 → Rejeitadas**, **P098** com escopo de um contrato e **P100 → Caso R$ 350**. Confira também **P089 → Simular** e **P037 → Escala 7 dias**. Registre versão, URL e resultado conforme o padrão V3. [Guia de deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 Se a implantação falhar, abra **Manage app** para consultar os logs. Ao enviar commits posteriores à branch selecionada, confira a versão e os cenários alterados no endereço público. [Gerenciar o aplicativo](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
 
@@ -74,7 +74,7 @@ Inclua no README ou na descrição:
 - imagem da memória tributária ou da escala;
 - resultado da suíte de testes;
 - diagrama da arquitetura;
-- noventa etapas implementadas nas Partes 1 a 9 e dez planejadas;
+- cem etapas implementadas nas Partes 1 a 10.
 - captura em notebook e celular, sem afirmar validação em dispositivo que não tenha sido realizada.
 
 ## 9. Etapa futura de banco de dados

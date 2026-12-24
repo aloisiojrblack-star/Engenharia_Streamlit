@@ -44,6 +44,7 @@ Uma mudança no gerador precisa preservar ou atualizar conscientemente:
 - saldos por item e depósito, vínculos entre os movimentos de estoque e seus fatos e datas dos ajustes aprovados;
 - datas de reserva, custos de locação, cronologia de vistorias, calendários e apontamentos de suporte;
 - valores executados, aprovados e faturados, baixas dos títulos e reconciliação do realizado por centro.
+- histórico sintético de status, incluindo o caso de reabertura da Parte 10 no semestre de 2028.
 - domínio `example.com`;
 - avisos de dados fictícios;
 - parâmetros regulatórios e fontes;

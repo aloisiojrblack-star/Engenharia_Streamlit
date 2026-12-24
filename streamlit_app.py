@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import streamlit as st
 
+from src.navegacao_engenharia import PAGINAS_PRINCIPAIS
+
 
 st.set_page_config(
     page_title="Engenharia 2027",
@@ -13,54 +15,8 @@ st.set_page_config(
 )
 
 paginas = {
-    "": [
-        st.Page(
-            "app_pages/parte_1_diretoria.py",
-            title="Diretoria e contratos",
-            icon=":material/dashboard:",
-            default=True,
-        ),
-        st.Page(
-            "app_pages/parte_2_manutencao.py",
-            title="OS e manutenção industrial",
-            icon=":material/precision_manufacturing:",
-        ),
-        st.Page(
-            "app_pages/parte_3_instalacoes.py",
-            title="Instalações e comissionamento",
-            icon=":material/electric_bolt:",
-        ),
-        st.Page(
-            "app_pages/parte_4_obras.py",
-            title="Obras, pintura e engenharia",
-            icon=":material/construction:",
-        ),
-        st.Page(
-            "app_pages/parte_5_campo.py",
-            title="Campo, qualidade e limpeza",
-            icon=":material/groups:",
-        ),
-        st.Page(
-            "app_pages/parte_6_comercial.py",
-            title="Comercial e intermediação",
-            icon=":material/handshake:",
-        ),
-        st.Page(
-            "app_pages/parte_7_estoque.py",
-            title="Compras, estoque e varejo",
-            icon=":material/inventory_2:",
-        ),
-        st.Page(
-            "app_pages/parte_8_locacao_ti.py",
-            title="Locação e suporte de TI",
-            icon=":material/construction:",
-        ),
-        st.Page(
-            "app_pages/parte_9_financas.py",
-            title="Finanças e rentabilidade",
-            icon=":material/monitoring:",
-        ),
-    ],
+    "": [st.Page(arquivo, title=titulo, icon=icone, default=i == 0)
+         for i, (arquivo, titulo, icone) in enumerate(PAGINAS_PRINCIPAIS)],
     "Análises atuais": [
         st.Page("app_pages/inicio.py", title="Visão executiva anterior", icon=":material/monitoring:"),
         st.Page("app_pages/ordens_servico.py", title="Ordens de serviço", icon=":material/construction:"),
