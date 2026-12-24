@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Mapping
+from typing import Callable, Mapping
 
 import pandas as pd
 
@@ -22,6 +22,21 @@ CHAVES_OBRAS = {
     "Diario_Obras": "diario_id",
     "Aditivos_Obras": "aditivo_id",
     "Documentos_Obras": "revisao_id",
+}
+
+CHAVES_CAMPO = {
+    "Agenda_Campo": "agenda_id",
+    "Capacidade_Campo": "capacidade_id",
+    "Requisitos_Campo": "requisito_id",
+    "Qualificacoes_Campo": "qualificacao_id",
+    "Horas_Campo": "hora_campo_id",
+    "Seguranca_Campo": "evento_campo_id",
+    "Nao_Conformidades": "nc_id",
+    "Retrabalho_Campo": "retrabalho_id",
+    "Ambientes_Limpeza": "ambiente_id",
+    "Visitas_Limpeza": "visita_id",
+    "Reclamacoes_Limpeza": "reclamacao_id",
+    "Aceites_Campo": "aceite_id",
 }
 
 ABAS_OBRIGATORIAS = {
@@ -51,6 +66,7 @@ ABAS_OBRIGATORIAS = {
     "Escala_Equipes",
     "Catalogo_100",
     *CHAVES_OBRAS,
+    *CHAVES_CAMPO,
 }
 
 COLUNAS_DATA = {
@@ -84,6 +100,16 @@ COLUNAS_DATA = {
     "Diario_Obras": ["data"],
     "Aditivos_Obras": ["data_solicitacao", "data_decisao", "data_execucao"],
     "Documentos_Obras": ["data_emissao", "data_aprovacao", "data_vinculo"],
+    "Agenda_Campo": ["data_inicio", "data_fim"],
+    "Capacidade_Campo": ["mes_referencia"],
+    "Qualificacoes_Campo": ["data_emissao", "data_validade"],
+    "Horas_Campo": ["data_apontamento"],
+    "Seguranca_Campo": ["data_referencia", "data_limite", "data_conclusao"],
+    "Nao_Conformidades": ["data_abertura", "prazo", "data_correcao", "data_verificacao"],
+    "Retrabalho_Campo": ["data_correcao"],
+    "Visitas_Limpeza": ["data_prevista", "data_execucao", "data_inspecao"],
+    "Reclamacoes_Limpeza": ["data_reclamacao"],
+    "Aceites_Campo": ["data_conclusao", "data_vistoria", "data_solicitacao_correcao", "data_correcao", "data_aceite"],
 }
 
 
@@ -142,6 +168,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         "Fornecedores": "fornecedor_id",
         "Compras": "compra_id",
         **CHAVES_OBRAS,
+        **CHAVES_CAMPO,
     }
     for aba, chave in chaves.items():
         quadro = base[aba]
@@ -301,6 +328,8 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
             and conciliado["efetivo_registrado"].between(0, conciliado["pessoas_trabalho"]).all()
         ), "Um registro por obra e dia e efetivo registrado dentro do previsto")
 
+    _validar_campo(base, adicionar)
+
     emails_reais: list[str] = []
     for quadro in base.values():
         for coluna in quadro.select_dtypes(include=["object", "string"]).columns:
@@ -313,6 +342,81 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         "example.com" if not emails_reais else f"Revisar {len(emails_reais)} ocorrência(s)",
     )
     return pd.DataFrame(verificacoes)
+
+
+def _validar_campo(base: Mapping[str, pd.DataFrame], adicionar: Callable[[str, bool, str], None]) -> None:
+    agenda = base["Agenda_Campo"]
+    pessoas = base["Colaboradores"].set_index("colaborador_id")["equipe_id"]
+    os_ids = set(base["Ordens_Servico"]["os_id"])
+    equipes = set(base["Equipes"]["equipe_id"])
+    contratos = set(base["Contratos"]["contrato_id"])
+    agenda_ids = set(agenda["agenda_id"])
+    requisitos = base["Requisitos_Campo"]
+    qualificacoes = base["Qualificacoes_Campo"]
+    atribuidas = agenda.dropna(subset=["colaborador_id"])
+    adicionar("Agenda de campo com vínculos e horários válidos", (
+        set(agenda["os_id"]).issubset(os_ids) and set(agenda["equipe_id"]).issubset(equipes)
+        and set(agenda["servico"]).issubset(set(requisitos["servico"]))
+        and atribuidas["colaborador_id"].map(pessoas).eq(atribuidas["equipe_id"]).all()
+        and agenda["data_fim"].gt(agenda["data_inicio"]).all()
+    ), "OS, serviço, equipe, técnico e intervalo")
+    adicionar("Requisitos e qualificações com vigências", (
+        not requisitos.duplicated(["servico", "competencia"]).any()
+        and set(qualificacoes["colaborador_id"]).issubset(set(pessoas.index))
+        and set(qualificacoes["competencia"]).issubset(set(requisitos["competencia"]))
+        and qualificacoes["data_validade"].ge(qualificacoes["data_emissao"]).all()
+    ), "Requisito por serviço e validade a partir da emissão")
+    capacidade = base["Capacidade_Campo"]
+    horas_descontadas = capacidade[["horas_ferias", "horas_afastamentos", "horas_comprometidas"]]
+    adicionar("Capacidade líquida de campo consistente", (
+        not capacidade.duplicated(["mes_referencia", "equipe_id", "especialidade"]).any()
+        and set(capacidade["equipe_id"]).issubset(equipes)
+        and horas_descontadas.ge(0).all().all()
+        and capacidade["horas_brutas"].ge(horas_descontadas.sum(axis=1)).all()
+        and capacidade["horas_demanda"].ge(0).all()
+    ), "Descontos não se sobrepõem na base e cabem nas horas brutas")
+    horas = base["Horas_Campo"]
+    eventos = base["Seguranca_Campo"]
+    desvios = base["Nao_Conformidades"]
+    adicionar("Apontamentos, segurança e desvios com agenda", (
+        all(set(quadro["agenda_id"]).issubset(agenda_ids) for quadro in (horas, eventos, desvios))
+        and horas[["horas_execucao", "horas_deslocamento", "horas_espera", "horas_retrabalho"]].ge(0).all().all()
+    ), "Horas não negativas e vínculo com atendimento")
+    nc = desvios.assign(servico=desvios["agenda_id"].map(agenda.set_index("agenda_id")["servico"])).set_index("nc_id")
+    reincidentes = nc.dropna(subset=["nc_origem_id"])
+    adicionar("Reincidência remete a desvio anterior", (
+        reincidentes["nc_origem_id"].map(nc["data_abertura"]).lt(reincidentes["data_abertura"]).all()
+        and reincidentes["nc_origem_id"].map(nc["servico"]).eq(reincidentes["servico"]).all()
+        and reincidentes["nc_origem_id"].map(nc["causa"]).eq(reincidentes["causa"]).all()
+    ), "Mesmo serviço e causa")
+    retrabalho = base["Retrabalho_Campo"]
+    adicionar("Custos de retrabalho ligados à correção", (
+        retrabalho["nc_id"].map(nc["data_correcao"]).eq(retrabalho["data_correcao"]).all()
+        and retrabalho[["horas_correcao", "custo_hora", "custo_material", "custo_deslocamento"]].ge(0).all().all()
+    ), "Referência à não conformidade e data de correção")
+    ambientes = base["Ambientes_Limpeza"]
+    visitas = base["Visitas_Limpeza"]
+    reclamacoes = base["Reclamacoes_Limpeza"]
+    inspecoes = visitas.dropna(subset=["data_inspecao"])
+    adicionar("Visitas e inspeções de limpeza conciliadas", (
+        set(ambientes["contrato_id"]).issubset(contratos) and set(ambientes["equipe_id"]).issubset(equipes)
+        and set(visitas["ambiente_id"]).issubset(set(ambientes["ambiente_id"]))
+        and not visitas.duplicated(["ambiente_id", "data_prevista"]).any()
+        and visitas["tarefas_executadas"].between(0, visitas["tarefas_previstas"]).all()
+        and inspecoes["tarefas_inspecionadas"].between(0, inspecoes["tarefas_executadas"]).all()
+        and inspecoes["tarefas_aprovadas"].between(0, inspecoes["tarefas_inspecionadas"]).all()
+        and visitas.loc[visitas["data_inspecao"].isna(), "tarefas_aprovadas"].isna().all()
+        and set(reclamacoes["visita_id"]).issubset(set(visitas["visita_id"]))
+    ), "Ambiente, frequência, tarefas, inspeção e reclamação")
+    aceites = base["Aceites_Campo"]
+    ordens = base["Ordens_Servico"].set_index("os_id")
+    confirmados = aceites.dropna(subset=["data_aceite"])
+    adicionar("Aceites de campo vinculados a OS concluídas", (
+        aceites["os_id"].is_unique and aceites["os_id"].map(ordens["data_conclusao"]).eq(aceites["data_conclusao"]).all()
+        and aceites["os_id"].map(ordens["equipe_id"]).eq(aceites["equipe_id"]).all()
+        and aceites["os_id"].map(ordens["receita_os"]).eq(aceites["valor_faturavel"]).all()
+        and confirmados["data_aceite"].ge(confirmados["data_conclusao"]).all()
+    ), "Uma posição de aceite por OS e valor reconciliado")
 
 
 def base_valida(base: Mapping[str, pd.DataFrame]) -> bool:

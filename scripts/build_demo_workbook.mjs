@@ -3,6 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { FileBlob, SpreadsheetFile, Workbook } from "@oai/artifact-tool";
 import { gerarDadosObras } from "./dados_obras.mjs";
+import { gerarDadosCampo } from "./dados_campo.mjs";
 
 const projectRoot = process.cwd();
 const outputDir = path.join(projectRoot, "outputs", "projeto_engenharia_v1");
@@ -761,6 +762,7 @@ while (week <= periodEnd) {
 
 const dadosObras = gerarDadosObras({ contratos, addDays, monthEnd, round2 });
 equipes.push(...dadosObras.equipes);
+const dadosCampo = gerarDadosCampo({ ordens, colaboradores, contratos, addDays, monthStart, round2, periodEnd });
 
 const parametros = [
   ["projeto", "Projeto Engenharia 2027", "Identificação do portfólio", "interno"],
@@ -825,7 +827,10 @@ function addDataSheet(name, tableName, headers, rows, tabColor = teal) {
     const header = headers[columnIndex];
     const letter = columnLetter(columnIndex);
     const range = sheet.getRange(`${letter}2:${letter}${lastRow}`);
-    if (datePattern.test(header)) range.format.numberFormat = "dd/mm/yyyy";
+    if (datePattern.test(header)) {
+      const horaAgendada = name === "Agenda_Campo" && ["data_inicio", "data_fim"].includes(header);
+      range.format.numberFormat = horaAgendada ? "dd/mm/yyyy hh:mm" : "dd/mm/yyyy";
+    }
     if (moneyPattern.test(header)) range.format.numberFormat = 'R$ #,##0.00;[Red]-R$ #,##0.00';
     if (percentPattern.test(header)) range.format.numberFormat = "0.0%";
     const sampleValues = [header, ...rows.slice(0, 80).map((row) => row[columnIndex])];
@@ -856,13 +861,13 @@ readme.getRange("A4:B13").values = [
   ["Finalidade", "Simulação, testes, ensino e portfólio em Python/Streamlit"],
   ["Período", "01/01/2027 a 30/06/2028"],
   ["Natureza", "100% fictícia; pessoas, clientes, fornecedores e documentos são demonstrações"],
-  ["Abas", "Operação, manutenção, instalações, obras, escalas, contratos, fiscal e catálogo"],
+  ["Abas", "Operação, manutenção, instalações, obras, campo, limpeza, contratos e fiscal"],
   ["CBS/IBS", "A base usa 01/03/2027 como corte excepcional e parâmetros gerais explícitos"],
   ["Jornada", "5x2 com 42h até 15/12/2027 e 40h desde 16/12/2027"],
   ["Segurança", "Não colar CPF, CNPJ, e-mail, salário ou documentos reais nesta cópia pública"],
   ["Validação", "Consulte a aba Auditoria e execute a suíte pytest do projeto"],
   ["Limite", "Não substitui orientação jurídica, tributária, contábil ou trabalhista"],
-  ["Versão", "1.4.0 — Administração de obras, pintura e engenharia"],
+  ["Versão", "1.5.0 — Equipes de campo, qualidade, segurança e limpeza"],
 ];
 readme.getRange("A4:A13").format = { fill: pale, font: { bold: true, color: navy } };
 readme.getRange("A4:B13").format.wrapText = true;
@@ -902,7 +907,7 @@ addDataSheet("Compras", "TbCompras", Object.keys(compras[0]), toRows(compras, Ob
 addDataSheet("Folha", "TbFolha", Object.keys(folha[0]), toRows(folha, Object.keys(folha[0])), amber);
 addDataSheet("Escala_Equipes", "TbEscalaEquipes", Object.keys(escalaEquipes[0]), toRows(escalaEquipes, Object.keys(escalaEquipes[0])), amber);
 addDataSheet("Catalogo_100", "TbCatalogo100", Object.keys(catalog[0]), toRows(catalog, Object.keys(catalog[0])), navy);
-for (const [aba, registros] of Object.entries(dadosObras.abas)) {
+for (const [aba, registros] of Object.entries({ ...dadosObras.abas, ...dadosCampo })) {
   const cabecalhos = Object.keys(registros[0]);
   addDataSheet(aba, `Tb${aba.replaceAll("_", "")}`, cabecalhos, toRows(registros, cabecalhos), navy);
 }
@@ -949,12 +954,12 @@ audit.getRange("B2:B21").formulas = [
   [`=IF(COUNTA('Entregas_Tecnicas'!A2:A97)=96,"OK","REVISAR")`],
   [`=IF('Parametros'!B5="SIM","OK","REVISAR")`],
 ];
-const volumesObras = Object.entries(dadosObras.abas).map(([aba, registros]) => [aba, registros.length]);
+const volumesIncrementos = Object.entries({ ...dadosObras.abas, ...dadosCampo }).map(([aba, registros]) => [aba, registros.length]);
 const linhasExtras = [
-  ...volumesObras.map(([aba, total]) => [aba.replaceAll("_", " "), `${total} registros`,
+  ...volumesIncrementos.map(([aba, total]) => [aba.replaceAll("_", " "), `${total} registros`,
     `=IF(COUNTA('${aba}'!A2:A${total + 1})=${total},"OK","REVISAR")`]),
   ["Equipes dedicadas às obras", "2 equipes", '=IF(COUNTA(Equipes!A10:A11)=2,"OK","REVISAR")'],
-  ["Etapas implementadas", "40 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=40,"OK","REVISAR")'],
+  ["Etapas implementadas", "50 de 100", '=IF(COUNTIF(Catalogo_100!G2:G101,"Implementado")=50,"OK","REVISAR")'],
 ];
 const ultimaLinhaAuditoria = 21 + linhasExtras.length;
 audit.getRange(`A22:A${ultimaLinhaAuditoria}`).values = linhasExtras.map(([rotulo]) => [rotulo]);
@@ -1024,7 +1029,7 @@ for (const sheet of reloaded.worksheets.items) {
   const bytes = new Uint8Array(await preview.arrayBuffer());
   previews.push({ sheet: sheet.name, bytes: bytes.byteLength });
   if (["LEIA-ME", "Ativos", "Eventos_Manutencao", "Instalacoes", "Prontidao_Instalacoes", "Inspecoes_Eletricas", "Ordens_Servico",
-    "Obras", "Ciclos_Obra", "Diario_Obras", "Auditoria"].includes(sheet.name)) {
+    "Obras", "Ciclos_Obra", "Diario_Obras", "Agenda_Campo", "Capacidade_Campo", "Visitas_Limpeza", "Auditoria"].includes(sheet.name)) {
     await fs.writeFile(path.join(previewDir, `${sheet.name}.png`), bytes);
   }
 }

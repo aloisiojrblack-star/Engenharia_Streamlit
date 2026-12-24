@@ -225,13 +225,32 @@ Utilização = horas trabalhadas / horas disponíveis. Faturabilidade = horas fa
 
 Os registros mensais pós-corte têm valores planejados e deixam o realizado vazio. O plano semanal é calculado com `Obras`, `Membros_Obras` e `Ciclos_Obra`.
 
+### Equipes de campo, segurança e limpeza
+
+| Aba | Chave | Campos e vínculos principais |
+|---|---|---|
+| `Agenda_Campo` | `agenda_id` | OS, equipe, técnico opcional, início e fim com horário, serviço, especialidade, local e região |
+| `Capacidade_Campo` | `capacidade_id` | Equipe, competência, especialidade, horas brutas, férias, afastamentos, compromissos e demanda |
+| `Requisitos_Campo` | `requisito_id` | Serviço e competência exigida |
+| `Qualificacoes_Campo` | `qualificacao_id` | Colaborador, competência, emissão, validade e evidência fictícia |
+| `Horas_Campo` | `hora_campo_id` | Agenda, data, execução, deslocamento, espera e retrabalho em horas |
+| `Seguranca_Campo` | `evento_campo_id` | Agenda, tipo, referência, prazo, conclusão e responsável |
+| `Nao_Conformidades` | `nc_id` | Agenda, desvio anterior, causa, gravidade, prazo, correção e eficácia |
+| `Retrabalho_Campo` | `retrabalho_id` | Desvio, data da correção, horas, custo-hora, materiais e deslocamento |
+| `Ambientes_Limpeza` | `ambiente_id` | Contrato, equipe, ambiente, frequência, turno e área |
+| `Visitas_Limpeza` | `visita_id` | Ambiente, datas planejada, executada e de inspeção, tarefas e reserva |
+| `Reclamacoes_Limpeza` | `reclamacao_id` | Visita, data e motivo |
+| `Aceites_Campo` | `aceite_id` | OS concluída, equipe, vistoria, correção, assinatura e valor faturável |
+
+Os resultados de inspeção ficam vazios quando não houve inspeção. Horas de exposição e custos agregados são calculados no painel sobre suas respectivas tabelas de origem.
+
 ### Catalogo_100
 
 Chave: `codigo`, de P001 a P100.
 
 Campos: `titulo`, `categoria`, `decisao_apoiada`, `indicadores_chave`, `prioridade`, `status`, `rota`.
 
-P001–P040 têm status `Implementado` e P041–P100 têm status `Planejado`.
+P001–P050 têm status `Implementado` e P051–P100 têm status `Planejado`.
 
 ### Auditoria
 
@@ -262,13 +281,14 @@ Equipes ──< Colaboradores
 
 ## Regras automáticas de qualidade
 
-- presença das 35 abas de dados obrigatórias;
+- presença das 47 abas de dados obrigatórias;
 - unicidade e preenchimento das chaves principais;
 - período exatamente entre janeiro/2027 e junho/2028;
 - referências de OS para equipes, contratos e apontamentos válidas;
 - referências entre ativos, OS, eventos e leituras válidas;
 - referências entre instalações, ativos elétricos, inspeções, equipes e contratos válidas;
 - obras com etapas e orçamento reconciliados, medições em ordem e cobertura planejada 5x2 com domingos alternados;
+- equipes, OS, requisitos, visita, desvio e custo de correção com vínculos válidos;
 - catálogo com 100 códigos únicos;
 - e-mails restritos a `example.com`.
 

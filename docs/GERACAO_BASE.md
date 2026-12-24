@@ -6,7 +6,7 @@ O arquivo Excel entregue foi construído por `scripts/build_demo_workbook.mjs` c
 
 1. lê o roadmap P001–P100 do módulo Python;
 2. gera equipes, pessoas, contratos, ativos, eventos de manutenção, leituras, ordens, apontamentos, faturamento, fornecedores, compras, folha e escala;
-3. gera instalações, prontidão, janelas, montagem, inspeções, testes e entregas, além de obras, equipes dedicadas, ciclos, medições, pintura, diários e revisões;
+3. gera instalações, obras e escalas. O módulo de campo gera agenda, capacidade, qualificação, horas, segurança, desvios, limpeza e aceites sem alterar a sequência determinística dos incrementos anteriores;
 4. escreve tabelas e formatos no Excel;
 5. inclui parâmetros, fontes e aviso de demonstração;
 6. adiciona fórmulas da aba Auditoria;

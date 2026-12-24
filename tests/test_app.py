@@ -144,3 +144,26 @@ def test_guia_de_escala_tambem_mostra_as_duas_obras():
     assert not app.exception
     app.selectbox(key="escala_obra").select("OB001").run(timeout=25)
     assert app.dataframe[0].value["canteiro"].eq("Vale do Cedro").all()
+
+
+def test_parte5_renderiza_todas_as_etapas_e_os_detalhamentos():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
+    app.switch_page("app_pages/parte_5_campo.py").run(timeout=30)
+    assert app.title[0].value == "Parte 5 · Campo, qualidade e limpeza"
+    assert len(app.selectbox(key="parte5_etapa").options) == 10
+    for numero in range(41, 51):
+        codigo = f"P{numero:03d}"
+        app.selectbox(key="parte5_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [e.value for e in app.exception]
+        assert app.metric and app.get("vega_lite_chart"), codigo
+
+    app.segmented_control(key="parte5_exibicao").select("Registros").run(timeout=30)
+    assert app.dataframe and app.download_button
+    for codigo, opcao, campo in [
+        ("P045", "Eventos", "evento_campo_id"), ("P047", "Por contrato", "margem_consumida_pct"),
+        ("P049", "Reclamações", "reclamacao_id"),
+    ]:
+        app.selectbox(key="parte5_etapa").select(codigo).run(timeout=30)
+        app.segmented_control(key=f"parte5_exibicao_{codigo}").select(opcao).run(timeout=30)
+        assert not app.exception and app.download_button
+        assert campo in app.dataframe[0].value

@@ -189,6 +189,19 @@ _OBJETIVOS_PARTE_4 = (
     "Projetar custo final por etapa e explicar a variação das estimativas.",
 )
 
+_OBJETIVOS_PARTE_5 = (
+    "Conferir agenda por técnico, cliente e local, incluindo conflitos, deslocamento e lacunas de alocação.",
+    "Comparar demanda mensal com capacidade líquida por especialidade, descontando indisponibilidades.",
+    "Cruzar requisitos e qualificações existentes e válidas na data de cada serviço.",
+    "Quantificar execução, deslocamento, espera e retrabalho por cliente e região.",
+    "Acompanhar inspeções, ocorrências e ações vencidas com horas de exposição.",
+    "Priorizar desvios por causa, gravidade, reincidência, prazo e verificação de eficácia.",
+    "Medir custos de correção associados à OS original e seu peso na margem de referência do contrato.",
+    "Acompanhar visitas por ambiente e turno, incluindo áreas atendidas, faltas e coberturas.",
+    "Comparar execução, inspeção, aprovação e reclamações repetidas com a frequência contratada.",
+    "Acompanhar vistoria, assinatura e correção e medir faturamento condicionado ao aceite.",
+)
+
 
 def _parte(numero: int) -> tuple[int, str]:
     for parte, inicio, fim, categoria in PARTES:
@@ -214,9 +227,11 @@ PROMPTS_ENGENHARIA: tuple[PromptEngenharia, ...] = tuple(
             if numero <= 30
             else _OBJETIVOS_PARTE_4[numero - 31]
             if numero <= 40
+            else _OBJETIVOS_PARTE_5[numero - 41]
+            if numero <= 50
             else f"Desenvolver a etapa {titulo.lower()} com definições e dados reconciliáveis."
         ),
-        status="Implementado" if numero <= 40 else "Planejado",
+        status="Implementado" if numero <= 50 else "Planejado",
     )
     for numero, (rota, titulo) in enumerate(_ITENS, start=1)
 )

@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes deste projeto serão registradas aqui.
 
+## [0.6.0]
+
+- Entregue a Parte 5 com P041–P050 em uma tela compacta, com dados fictícios e CSVs filtrados.
+- Adicionadas análises de agenda, capacidade, competências, segurança, não conformidades, limpeza e aceite.
+- Incluída a conciliação do custo de retrabalho com a margem de referência e do faturamento condicionado ao aceite.
+- Base ampliada para 49 abas e catálogo atualizado para 50 etapas implementadas.
+
 ## [0.5.0]
 
 - Entregue a Parte 4 com P031–P040, do Gantt à previsão de custo final.

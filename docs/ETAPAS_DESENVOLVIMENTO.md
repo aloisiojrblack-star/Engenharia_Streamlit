@@ -165,7 +165,11 @@ Critério de saída: outra pessoa consegue clonar, instalar, executar e compreen
 
 P031–P040 entregam o planejamento, as medições, a produtividade, o diário, as mudanças de escopo e a projeção de custos. O aceite inclui cobertura de 77 domingos por canteiro, alternância de folga e testes de referência para compras apropriadas e rendimento de tinta. [Parte 4](PARTE_4_OBRAS_PINTURA_ENGENHARIA.md)
 
+## Parte 5 — Equipes de campo, segurança, qualidade e limpeza
+
+P041–P050 entregam agenda, capacidade, competências, horas de campo, segurança, não conformidades, retrabalho, limpeza e aceite. A validação cruza os eventos por data, os custos por contrato e as reclamações com a frequência cumprida. [Parte 5](PARTE_5_CAMPO_QUALIDADE_LIMPEZA.md)
+
 ## Próximo incremento recomendado
 
-A Parte 5 cobre P041–P050, com equipes de campo, qualidade, segurança e limpeza.
+A Parte 6 cobre P051–P060, com indicadores comerciais, representação e intermediação.
 

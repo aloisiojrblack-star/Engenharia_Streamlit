@@ -35,6 +35,11 @@ paginas = {
             title="Obras, pintura e engenharia",
             icon=":material/construction:",
         ),
+        st.Page(
+            "app_pages/parte_5_campo.py",
+            title="Campo, qualidade e limpeza",
+            icon=":material/groups:",
+        ),
     ],
     "Análises atuais": [
         st.Page("app_pages/inicio.py", title="Visão executiva anterior", icon=":material/monitoring:"),

@@ -13,6 +13,7 @@ Planilha fictícia
           ├─ src/parte2_manutencao.py regras dos prompts P011–P020
           ├─ src/parte3_instalacoes.py regras dos prompts P021–P030
           ├─ src/parte4_obras.py regras dos prompts P031–P040 e revezamento
+          ├─ src/parte5_campo.py regras dos prompts P041–P050
           ├─ src/roadmap_prompts.py registro P001–P100
           ├─ src/tributacao.py .... regras tributárias parametrizadas
           ├─ src/escala_trabalho.py regras de jornada e escala
@@ -71,7 +72,7 @@ Planilha fictícia
 
 ## ADR-008 — catálogo honesto
 
-**Decisão.** P001–P040 são `Implementado` e P041–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
+**Decisão.** P001–P050 são `Implementado` e P051–P100 são `Planejado`. As análises especializadas preexistentes têm acesso próprio na navegação.
 
 **Por quê:** diferenciar software executável de backlog evita uma alegação enganosa no portfólio.
 
