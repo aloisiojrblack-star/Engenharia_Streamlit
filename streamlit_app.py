@@ -45,6 +45,11 @@ paginas = {
             title="Comercial e intermediação",
             icon=":material/handshake:",
         ),
+        st.Page(
+            "app_pages/parte_7_estoque.py",
+            title="Compras, estoque e varejo",
+            icon=":material/inventory_2:",
+        ),
     ],
     "Análises atuais": [
         st.Page("app_pages/inicio.py", title="Visão executiva anterior", icon=":material/monitoring:"),

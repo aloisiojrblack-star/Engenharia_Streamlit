@@ -10,13 +10,14 @@ Executar:
 
 Cobertura funcional atual:
 
-- roadmap: exatamente 100 códigos P001–P100, 60 implementados e 40 planejados;
+- roadmap: exatamente 100 códigos P001–P100, 70 implementados e 30 planejados;
 - Parte 1: regras, integridade das junções e as dez etapas executivas;
 - Parte 2: ativos, intervalos de parada, MTBF, MTTR, disponibilidade e reincidência;
 - Parte 3: prontidão, janelas, avanço ponderado, elétrica, testes, pendências, horas e entrega;
 - Parte 4: Gantt, Curva S, pedidos sem dupla contagem, medições, rendimento de tinta, revisões e duas escalas 7 dias;
 - Parte 5: conflito e deslocamento na agenda, validade de competência, reconciliação de exposição, custo de retrabalho, qualidade da limpeza e data de corte de aceite;
 - Parte 6: conversão de propostas decididas, arredondamento de orçamento, conciliação das comissões, aquisição e pagamento no corte, honorários pendentes, histórico de renovação, evidências de venda cruzada e separação das séries da previsão. AppTest percorre P051–P060 e recalcula uma proposta no formulário;
+- Parte 7: devolução por data de ocorrência, saldo e reserva no corte, ruptura antes da entrega, giro, ciclo de custódia, custo por contrato, embalagens e frete, OTIF e registro de ajuste aprovado. AppTest percorre P061–P070 e calcula uma contagem simulada;
 - tributação: corte em 01/03/2027, taxas, cálculo por fora, créditos e entradas inválidas;
 - jornada: datas de corte, divisores, salário-hora e escala 5x2;
 - dados: abas, chaves, período, e-mails fictícios e integridade referencial;
@@ -46,6 +47,7 @@ A aba `Auditoria` deve mostrar `OK` para:
 - 450 agendamentos, 320 apontamentos, 782 visitas de limpeza e 159 posições de aceite;
 - 216 oportunidades, 72 orçamentos, 432 itens e 26 medições de propostas;
 - 67 parcelas de comissão, 36 intermediações, 12 ciclos de renovação, 25 coberturas e 164 parcelas contratadas;
+- 24 itens, 36 posições e 1.355 movimentos de estoque, 469 pedidos, 54 cotações e 180 contagens;
 - marcador de base fictícia.
 
 A validação Python adiciona chaves únicas, relações e domínio de e-mail.

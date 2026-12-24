@@ -10,6 +10,7 @@ import pandas as pd
 from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
 from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
 from src.parte6_comercial import ETAPAS_ABERTAS, MODALIDADES, apurar_comissoes, calcular_orcamento
+from src.validacao_estoque import CHAVES_ESTOQUE, validar_estoque
 
 
 CHAVES_OBRAS = {
@@ -84,6 +85,7 @@ ABAS_OBRIGATORIAS = {
     *CHAVES_OBRAS,
     *CHAVES_CAMPO,
     *CHAVES_COMERCIAIS,
+    *CHAVES_ESTOQUE,
 }
 
 COLUNAS_DATA = {
@@ -136,6 +138,14 @@ COLUNAS_DATA = {
     "Ciclos_Renovacao": ["data_vencimento_ciclo", "data_contato"],
     "Coberturas_Comerciais": ["data_inicio", "data_fim"],
     "Carteira_Comercial": ["data_programada", "data_faturamento"],
+    "Movimentos_Estoque": ["data_movimento"],
+    "Vendas_Varejo": ["data_venda", "data_devolucao"],
+    "Reservas_Estoque": ["data_reserva", "data_liberacao", "data_necessidade"],
+    "Pedidos_Estoque": ["data_pedido", "data_prometida", "data_recebimento", "data_devolucao"],
+    "Requisicoes_OS": ["data_solicitacao", "data_separacao", "data_consumo", "data_devolucao"],
+    "Custodia_Ferramentas": ["data_retirada", "data_retorno_previsto", "data_devolucao", "data_liberacao_tecnica"],
+    "Cotacoes_Compra": ["data_cotacao"],
+    "Contagens_Estoque": ["data_contagem", "data_decisao"],
 }
 
 
@@ -196,6 +206,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         **CHAVES_OBRAS,
         **CHAVES_CAMPO,
         **CHAVES_COMERCIAIS,
+        **CHAVES_ESTOQUE,
     }
     for aba, chave in chaves.items():
         quadro = base[aba]
@@ -357,6 +368,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
 
     _validar_campo(base, adicionar)
     _validar_comercial(base, adicionar)
+    validar_estoque(base, adicionar)
 
     emails_reais: list[str] = []
     for quadro in base.values():

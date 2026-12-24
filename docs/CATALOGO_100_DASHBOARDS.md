@@ -6,8 +6,8 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 
 ## Situação atual
 
-- **Implementado:** P001–P060, reunidos nos dashboards compactos das Partes 1 a 6.
-- **Planejado:** P061–P100, com rota, título, parte e objetivo registrados.
+- **Implementado:** P001–P070, reunidos nos dashboards compactos das Partes 1 a 7.
+- **Planejado:** P071–P100, com rota, título, parte e objetivo registrados.
 - “Planejado” não significa tela concluída, validada ou pronta para produção.
 
 ## Organização em partes
@@ -20,7 +20,7 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 | 4 | P031–P040 | Administração de obras, pintura e engenharia | Implementado |
 | 5 | P041–P050 | Equipes de campo, qualidade, segurança e limpeza | Implementado |
 | 6 | P051–P060 | Comercial, representação e intermediação | Implementado |
-| 7 | P061–P070 | Compras, estoque, ferramentas e varejo | Planejado |
+| 7 | P061–P070 | Compras, estoque, ferramentas e varejo | Implementado |
 | 8 | P071–P080 | Locação de equipamentos e suporte de TI | Planejado |
 | 9 | P081–P090 | Finanças, rentabilidade e tomada de decisão | Planejado |
 | 10 | P091–P100 | Dados, automações e Python/Streamlit | Planejado |
@@ -126,6 +126,23 @@ As fórmulas, fontes e datas de referência estão na [documentação da Parte 5
 | P060 | `/PREVISAO_COMERCIAL` | Previsão comercial |
 
 As fórmulas, fontes e datas de referência estão na [documentação da Parte 6](PARTE_6_COMERCIAL_REPRESENTACAO.md).
+
+## Parte 7 implementada
+
+| Código | Rota do prompt | Etapa |
+|---|---|---|
+| P061 | `/PAINEL_DE_VAREJO` | Painel de varejo |
+| P062 | `/ESTOQUE_DISPONIVEL` | Estoque disponível |
+| P063 | `/RUPTURA_E_REPOSICAO` | Ruptura e reposição |
+| P064 | `/CURVA_ABC` | Curva ABC |
+| P065 | `/GIRO_E_ESTOQUE_PARADO` | Giro e estoque parado |
+| P066 | `/FERRAMENTAS_EM_CUSTODIA` | Ferramentas em custódia |
+| P067 | `/REQUISICOES_POR_OS` | Requisições por OS |
+| P068 | `/COMPARAR_COTACOES_COMPRA` | Comparar cotações de compra |
+| P069 | `/DESEMPENHO_FORNECEDORES` | Desempenho de fornecedores |
+| P070 | `/CONTAGEM_E_DIVERGENCIAS` | Contagem e divergências |
+
+As fórmulas, fontes e datas de referência estão na [documentação da Parte 7](PARTE_7_COMPRAS_ESTOQUE_VAREJO.md).
 
 ## Critério para promover uma etapa
 

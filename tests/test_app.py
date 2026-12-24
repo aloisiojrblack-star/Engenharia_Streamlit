@@ -12,6 +12,23 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
 
 
+def test_parte_7_percorre_etapas_e_simula_ajuste():
+    app = AppTest.from_file(RAIZ / "app_pages" / "parte_7_estoque.py").run(timeout=30)
+    for codigo in [f"P{i:03d}" for i in range(61, 71)]:
+        app.selectbox(key="parte7_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [excecao.value for excecao in app.exception]
+        assert len(app.metric) >= 3
+
+    app.segmented_control(key="parte7_modo_P070").select("Ajustes").run(timeout=30)
+    assert app.dataframe and not app.exception
+    app.segmented_control(key="parte7_modo_P070").select("Simular").run(timeout=30)
+    app.number_input[0].set_value(0)
+    next(botao for botao in app.button if "Calcular ajuste" in botao.label).click().run(timeout=30)
+    assert not app.exception
+    medidas = {m.label: m.value for m in app.metric}
+    assert medidas["Ajuste em unidades"] == f"{-int(medidas['Saldo do sistema']):+d}"
+
+
 @pytest.mark.parametrize("arquivo", ARQUIVOS, ids=lambda arquivo: arquivo.stem)
 def test_pagina_streamlit_executa_sem_excecao(arquivo):
     app = AppTest.from_file(str(arquivo))

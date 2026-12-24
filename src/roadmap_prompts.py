@@ -215,6 +215,19 @@ _OBJETIVOS_PARTE_6 = (
     "Projetar fechamentos ponderados por etapa e distingui-los da carteira assinada.",
 )
 
+_OBJETIVOS_PARTE_7 = (
+    "Medir vendas, descontos, devoluções e margem por loja e família.",
+    "Conciliar saldo físico, reservado e disponível por depósito e finalidade.",
+    "Priorizar reposições pelo consumo, estoque de segurança e entregas previstas.",
+    "Classificar o valor anual de saídas e destacar itens críticos de baixo valor.",
+    "Medir giro, estoque parado e capital imobilizado por família.",
+    "Conferir custódia e a disponibilidade das ferramentas para o serviço seguinte.",
+    "Apurar consumo líquido e custo de materiais por OS e contrato.",
+    "Comparar cotações em unidades equivalentes e pelo custo posto no depósito.",
+    "Medir entregas no prazo e completas e identificar devoluções por qualidade.",
+    "Conciliar contagem física e estoque do sistema, com histórico de ajustes aprovados.",
+)
+
 
 def _parte(numero: int) -> tuple[int, str]:
     for parte, inicio, fim, categoria in PARTES:
@@ -244,9 +257,11 @@ PROMPTS_ENGENHARIA: tuple[PromptEngenharia, ...] = tuple(
             if numero <= 50
             else _OBJETIVOS_PARTE_6[numero - 51]
             if numero <= 60
+            else _OBJETIVOS_PARTE_7[numero - 61]
+            if numero <= 70
             else f"Desenvolver a etapa {titulo.lower()} com definições e dados reconciliáveis."
         ),
-        status="Implementado" if numero <= 60 else "Planejado",
+        status="Implementado" if numero <= 70 else "Planejado",
     )
     for numero, (rota, titulo) in enumerate(_ITENS, start=1)
 )

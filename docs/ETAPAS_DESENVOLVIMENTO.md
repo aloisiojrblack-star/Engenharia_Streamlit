@@ -173,7 +173,11 @@ P041–P050 entregam agenda, capacidade, competências, horas de campo, seguran�
 
 P051–P060 entregam o funil, a simulação de orçamento e as análises de conversão, execução, comissões, honorários, renovações, venda cruzada e previsão. O aceite confere a posição no corte e a reconciliação do valor do negócio com a receita própria. [Parte 6](PARTE_6_COMERCIAL_REPRESENTACAO.md)
 
+## Parte 7 — Compras, estoque, ferramentas e varejo
+
+P061–P070 entregam análises de varejo, reposição, giro, custos de materiais, custódia, cotações, OTIF e inventário. O aceite confere o saldo por data, os movimentos de origem e o registro de ajuste aprovado. [Parte 7](PARTE_7_COMPRAS_ESTOQUE_VAREJO.md)
+
 ## Próximo incremento
 
-A Parte 7 cobre P061–P070, com compras, estoque, ferramentas e varejo.
+A Parte 8 cobre P071–P080, com locação de equipamentos e suporte de TI.
 

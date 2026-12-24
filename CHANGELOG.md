@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes deste projeto serão registradas aqui.
 
+## [0.8.0]
+
+- Implementadas as etapas P061–P070 no painel compacto **Compras, estoque e varejo**, com filtros, gráficos e registros exportáveis.
+- Adicionados diário de estoque por depósito, projeção de ruptura, curva ABC com criticidade, custódia de ferramentas e custos de requisições por contrato.
+- Incluídas cotações normalizadas, desempenho OTIF, histórico de ajustes de inventário e simulador de divergências.
+- Acrescentadas 11 tabelas fictícias, com 72 abas no Excel e 70 etapas implementadas no catálogo.
+
 ## [0.7.0]
 
 - Adicionado o painel compacto **Comercial e intermediação** com as etapas P051–P060, filtros, gráficos e exportação CSV.

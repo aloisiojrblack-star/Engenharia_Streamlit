@@ -263,13 +263,31 @@ Os resultados de inspeção ficam vazios quando não houve inspeção. Horas de 
 
 Taxas e percentuais são armazenados como frações. Datas em branco representam eventos sem registro. As projeções de fechamento e parcelas podem ter datas futuras além do período histórico. Os clientes comerciais são ligados às instalações e às OS pelo contrato de referência.
 
+### Compras, estoque, ferramentas e varejo
+
+| Aba | Chave | Campos e vínculos principais |
+|---|---|---|
+| `Itens_Estoque` | `item_id` | Descrição, família, unidade, finalidade, custo padrão e criticidade |
+| `Depositos` | `deposito_id` | Nome fictício e tipo de local |
+| `Posicoes_Estoque` | `posicao_id` | Par item e depósito, saldo de abertura, segurança e prazo de reposição |
+| `Movimentos_Estoque` | `movimento_id` | Posição, dia, tipo, quantidade com sinal e referência ao fato |
+| `Vendas_Varejo` | `venda_estoque_id` | Posição, data e quantidade da venda, preço unitário, desconto, devolução e data |
+| `Reservas_Estoque` | `reserva_id` | Posição, quantidade, início, liberação, referência e data de necessidade quando vinculada ao próximo serviço |
+| `Pedidos_Estoque` | `pedido_estoque_id` | Posição, fornecedor, datas de pedido, promessa, recebimento e devolução, quantidades e preço unitário |
+| `Requisicoes_OS` | `requisicao_id` | Posição, OS, quantidades e datas de solicitação, separação, consumo e devolução |
+| `Custodia_Ferramentas` | `custodia_id` | Posição, pessoa, obra, OS, retirada, retorno previsto, devolução, condição e liberação técnica |
+| `Cotacoes_Compra` | `cotacao_id` | Solicitação agrupadora, item via posição, fornecedor, demanda, embalagem, mínimo, preço, frete, entrega e pagamento |
+| `Contagens_Estoque` | `contagem_id` | Posição, quantidade física contada, data de contagem, referência de pessoa, decisão e data da decisão |
+
+A quantidade positiva no diário representa entrada e a negativa representa saída. Cada ajuste aprovado usa o ID da contagem como referência no diário. Reservas e bloqueios reduzem o disponível na data de posição. Os custos das saídas usam o custo padrão do cadastro.
+
 ### Catalogo_100
 
 Chave: `codigo`, de P001 a P100.
 
 Campos: `titulo`, `categoria`, `decisao_apoiada`, `indicadores_chave`, `prioridade`, `status`, `rota`.
 
-P001–P060 têm status `Implementado` e P061–P100 têm status `Planejado`.
+P001–P070 têm status `Implementado` e P071–P100 têm status `Planejado`.
 
 ### Auditoria
 
@@ -309,7 +327,7 @@ Contratos ──< Ciclos_Renovacao
 
 ## Regras automáticas de qualidade
 
-- presença das 59 abas de dados obrigatórias;
+- presença das 70 abas de dados obrigatórias;
 - unicidade e preenchimento das chaves principais;
 - período exatamente entre janeiro/2027 e junho/2028;
 - referências de OS para equipes, contratos e apontamentos válidas;
@@ -318,6 +336,7 @@ Contratos ──< Ciclos_Renovacao
 - obras com etapas e orçamento reconciliados, medições em ordem e cobertura planejada 5x2 com domingos alternados;
 - equipes, OS, requisitos, visita, desvio e custo de correção com vínculos válidos;
 - datas de avanço comercial em ordem, vínculos de propostas e conciliação dos valores de comissões, honorários e carteira assinada;
+- unicidade por item e depósito, saldo físico diário válido e conciliação dos movimentos com vendas, compras, custódia, OS e contagens aprovadas;
 - catálogo com 100 códigos únicos;
 - e-mails restritos a `example.com`.
 
