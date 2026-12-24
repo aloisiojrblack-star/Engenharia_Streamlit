@@ -9,6 +9,7 @@ import pandas as pd
 
 from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
 from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
+from src.parte6_comercial import ETAPAS_ABERTAS, MODALIDADES, apurar_comissoes, calcular_orcamento
 
 
 CHAVES_OBRAS = {
@@ -39,6 +40,21 @@ CHAVES_CAMPO = {
     "Aceites_Campo": "aceite_id",
 }
 
+CHAVES_COMERCIAIS = {
+    "Clientes_Comerciais": "cliente_id",
+    "Representadas": "representada_id",
+    "Probabilidades_Funil": "etapa",
+    "Oportunidades_Comerciais": "oportunidade_id",
+    "Orcamentos_Comerciais": "orcamento_id",
+    "Itens_Orcamentos": "item_orcamento_id",
+    "Execucao_Propostas": "execucao_proposta_id",
+    "Parcelas_Comissao": "parcela_comissao_id",
+    "Negocios_Intermediados": "intermediacao_id",
+    "Ciclos_Renovacao": "renovacao_id",
+    "Coberturas_Comerciais": "cobertura_id",
+    "Carteira_Comercial": "carteira_id",
+}
+
 ABAS_OBRIGATORIAS = {
     "Parametros",
     "Equipes",
@@ -67,6 +83,7 @@ ABAS_OBRIGATORIAS = {
     "Catalogo_100",
     *CHAVES_OBRAS,
     *CHAVES_CAMPO,
+    *CHAVES_COMERCIAIS,
 }
 
 COLUNAS_DATA = {
@@ -110,6 +127,15 @@ COLUNAS_DATA = {
     "Visitas_Limpeza": ["data_prevista", "data_execucao", "data_inspecao"],
     "Reclamacoes_Limpeza": ["data_reclamacao"],
     "Aceites_Campo": ["data_conclusao", "data_vistoria", "data_solicitacao_correcao", "data_correcao", "data_aceite"],
+    "Oportunidades_Comerciais": ["data_abertura", "data_qualificacao", "data_envio_proposta", "data_negociacao",
+                                "data_fechamento_previsto", "data_decisao"],
+    "Orcamentos_Comerciais": ["data_orcamento"],
+    "Execucao_Propostas": ["data_medicao"],
+    "Parcelas_Comissao": ["data_prevista", "data_faturamento", "data_recebimento", "data_pagamento_comissao"],
+    "Negocios_Intermediados": ["data_conclusao", "data_recebimento"],
+    "Ciclos_Renovacao": ["data_vencimento_ciclo", "data_contato"],
+    "Coberturas_Comerciais": ["data_inicio", "data_fim"],
+    "Carteira_Comercial": ["data_programada", "data_faturamento"],
 }
 
 
@@ -169,6 +195,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         "Compras": "compra_id",
         **CHAVES_OBRAS,
         **CHAVES_CAMPO,
+        **CHAVES_COMERCIAIS,
     }
     for aba, chave in chaves.items():
         quadro = base[aba]
@@ -329,6 +356,7 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         ), "Um registro por obra e dia e efetivo registrado dentro do previsto")
 
     _validar_campo(base, adicionar)
+    _validar_comercial(base, adicionar)
 
     emails_reais: list[str] = []
     for quadro in base.values():
@@ -417,6 +445,109 @@ def _validar_campo(base: Mapping[str, pd.DataFrame], adicionar: Callable[[str, b
         and aceites["os_id"].map(ordens["receita_os"]).eq(aceites["valor_faturavel"]).all()
         and confirmados["data_aceite"].ge(confirmados["data_conclusao"]).all()
     ), "Uma posição de aceite por OS e valor reconciliado")
+
+
+def _validar_comercial(base: Mapping[str, pd.DataFrame], adicionar: Callable[[str, bool, str], None]) -> None:
+    clientes = base["Clientes_Comerciais"]
+    contratos = set(base["Contratos"]["contrato_id"])
+    representadas = base["Representadas"]
+    oportunidades = base["Oportunidades_Comerciais"]
+    por_id = oportunidades.set_index("oportunidade_id")
+    representacao = oportunidades["modalidade"].eq("Representação")
+    ganho = por_id[por_id["resultado"].eq("Ganha")]
+    adicionar("Clientes, modalidades e representação conciliados", (
+        clientes["contrato_referencia_id"].is_unique
+        and set(clientes["contrato_referencia_id"]).issubset(contratos)
+        and set(oportunidades["cliente_id"]).issubset(set(clientes["cliente_id"]))
+        and oportunidades["modalidade"].isin(MODALIDADES).all()
+        and set(oportunidades.loc[representacao, "representada_id"]).issubset(set(representadas["representada_id"]))
+        and oportunidades.loc[representacao, "taxa_comissao_pct"].between(0, 1, inclusive="right").all()
+        and oportunidades.loc[~representacao, "representada_id"].isna().all()
+        and representadas["evento_comissao"].isin(["Faturamento", "Recebimento"]).all()
+    ), "Vínculos, modalidades e eventos pactuados")
+    fases = ["data_abertura", "data_qualificacao", "data_envio_proposta", "data_negociacao", "data_decisao"]
+    probabilidades = base["Probabilidades_Funil"]
+    adicionar("Transições e probabilidades do funil", (
+        all((oportunidades[b].isna() | oportunidades[b].ge(oportunidades[a])).all() for a, b in zip(fases, fases[1:]))
+        and oportunidades["resultado"].notna().eq(oportunidades["data_decisao"].notna()).all()
+        and oportunidades["motivo_perda"].notna().eq(oportunidades["resultado"].eq("Perdida")).all()
+        and set(probabilidades["etapa"]) == set(ETAPAS_ABERTAS)
+        and probabilidades["probabilidade_pct"].between(0, 1, inclusive="neither").all()
+    ), "Sequência cronológica e taxas de etapas abertas")
+    orcamentos = base["Orcamentos_Comerciais"]
+    itens = base["Itens_Orcamentos"]
+    execucoes = base["Execucao_Propostas"]
+    orcamentos_ids = set(orcamentos["orcamento_id"])
+    grupos = {k: g for k, g in itens.groupby("orcamento_id")}
+    proposta_execucao = execucoes["orcamento_id"].map(orcamentos.set_index("orcamento_id")["oportunidade_id"])
+    reconciliado = (
+        orcamentos_ids == set(grupos)
+        and orcamentos["oportunidade_id"].is_unique
+        and orcamentos["oportunidade_id"].map(por_id["modalidade"]).eq("Serviços").all()
+    )
+    if reconciliado:
+        try:
+            reconciliado = all(
+                float(calcular_orcamento(grupos[linha.orcamento_id], linha.valor_bruto, linha.desconto_pct, linha.parcelas).preco_liquido)
+                == por_id.at[linha.oportunidade_id, "valor_receita_empresa"]
+                for linha in orcamentos.itertuples(index=False)
+            )
+        except ValueError:
+            reconciliado = False
+    adicionar("Preço dos orçamentos e execução reconciliados", (
+        reconciliado and proposta_execucao.isin(ganho.index).all()
+        and execucoes["data_medicao"].ge(proposta_execucao.map(ganho["data_decisao"])).all()
+    ), "Preço líquido do orçamento igual à receita da oportunidade de serviços")
+
+    parcelas = base["Parcelas_Comissao"]
+    ref_comissao = por_id.loc[representacao.to_numpy(), ["representada_id", "taxa_comissao_pct", "resultado"]].join(
+        representadas.set_index("representada_id")["evento_comissao"], on="representada_id",
+    )
+    parcelas = parcelas.join(ref_comissao, on="oportunidade_id")
+    datas_comissao = parcelas["data_faturamento"].where(
+        parcelas["evento_comissao"].eq("Faturamento"), parcelas["data_recebimento"],
+    )
+    comissao_valida = (
+        parcelas["resultado"].eq("Ganha").all()
+        and parcelas["valor_base"].ge(0).all() and parcelas["valor_pago"].ge(0).all()
+        and not parcelas.duplicated(["oportunidade_id", "parcela"]).any()
+        and (parcelas["data_pagamento_comissao"].isna() | parcelas["data_pagamento_comissao"].ge(datas_comissao)).all()
+    )
+    if comissao_valida:
+        apuradas = apurar_comissoes(parcelas, PERIODO_FIM)
+        comissao_valida = (
+            parcelas.groupby("oportunidade_id")["valor_base"].sum().round(2).eq(
+                por_id["valor_negocio"].reindex(parcelas["oportunidade_id"].unique()),
+            ).all()
+            and apuradas.groupby("oportunidade_id")["valor_previsto"].sum().round(2).eq(
+                por_id["valor_receita_empresa"].reindex(parcelas["oportunidade_id"].unique()),
+            ).all()
+            and apuradas["valor_a_receber"].ge(0).all()
+        )
+    adicionar("Parcelas e comissões reconciliadas", comissao_valida, "Base parcelada, evento de aquisição e receita total")
+
+    intermediados = base["Negocios_Intermediados"]
+    adicionar("Honorários da intermediação reconciliados", (
+        intermediados["oportunidade_id"].map(por_id["modalidade"]).eq("Intermediação").all()
+        and intermediados["oportunidade_id"].map(por_id["valor_receita_empresa"]).eq(intermediados["valor_honorario"]).all()
+        and intermediados["valor_recebido"].between(0, intermediados["valor_honorario"]).all()
+        and (intermediados["data_recebimento"].isna() | intermediados["data_recebimento"].ge(intermediados["data_conclusao"])).all()
+    ), "Negócio intermediado, conclusão, honorários e recebimento")
+    renovacoes = base["Ciclos_Renovacao"]
+    coberturas = base["Coberturas_Comerciais"]
+    adicionar("Ciclos e coberturas com vínculos válidos", (
+        set(renovacoes["contrato_id"]).issubset(contratos) and renovacoes["dias_aviso"].gt(0).all()
+        and set(coberturas["cliente_id"]).issubset(set(clientes["cliente_id"]))
+        and set(coberturas["ativo_id"].dropna()).issubset(set(base["Ativos"]["ativo_id"]))
+        and coberturas["data_fim"].ge(coberturas["data_inicio"]).all()
+    ), "Contratos, clientes, ativos e vigências")
+    carteira = base["Carteira_Comercial"]
+    adicionar("Carteira somente de negócios assinados", (
+        not carteira.duplicated(["oportunidade_id", "parcela"]).any()
+        and set(carteira["oportunidade_id"]) == set(ganho.index)
+        and carteira["data_programada"].ge(carteira["oportunidade_id"].map(ganho["data_decisao"])).all()
+        and carteira.groupby("oportunidade_id")["valor_carteira"].sum().round(2).eq(ganho["valor_receita_empresa"]).all()
+    ), "Parcelas compatíveis com a receita da empresa")
 
 
 def base_valida(base: Mapping[str, pd.DataFrame]) -> bool:

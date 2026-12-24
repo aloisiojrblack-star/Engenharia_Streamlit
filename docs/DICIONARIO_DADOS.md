@@ -244,13 +244,32 @@ Os registros mensais pós-corte têm valores planejados e deixam o realizado vaz
 
 Os resultados de inspeção ficam vazios quando não houve inspeção. Horas de exposição e custos agregados são calculados no painel sobre suas respectivas tabelas de origem.
 
+### Comercial, representação e intermediação
+
+| Aba | Chave | Campos e vínculos principais |
+|---|---|---|
+| `Clientes_Comerciais` | `cliente_id` | Nome fictício, segmento e contrato de referência |
+| `Representadas` | `representada_id` | Fabricante fictício, categoria do bem e evento de aquisição da comissão |
+| `Probabilidades_Funil` | `etapa` | Probabilidade de fechamento de cada etapa aberta |
+| `Oportunidades_Comerciais` | `oportunidade_id` | Cliente, representada quando aplicável, modalidade, datas, resultado, valor do negócio, receita da empresa, taxa e evento de comissão |
+| `Orcamentos_Comerciais` | `orcamento_id` | Oportunidade, emissão, preço bruto, desconto, parcelas e prazo da primeira parcela |
+| `Itens_Orcamentos` | `item_orcamento_id` | Orçamento, categoria de custo, insumo ou especialidade, unidade, quantidade e custo unitário |
+| `Execucao_Propostas` | `execucao_proposta_id` | Orçamento ganho, data de medição, horas, material em kg, viagens e custo real |
+| `Parcelas_Comissao` | `parcela_comissao_id` | Oportunidade ganha, número da parcela, base, previsão, faturamento, recebimento e pagamento de comissão |
+| `Negocios_Intermediados` | `intermediacao_id` | Oportunidade, prestador, objeto, conclusão, honorário e recebimento |
+| `Ciclos_Renovacao` | `renovacao_id` | Contrato, serviço, vencimento, dias de aviso, contato, receita e margem mensal de referência |
+| `Coberturas_Comerciais` | `cobertura_id` | Cliente, ativo quando aplicável, tipo de cobertura, vigência e referência |
+| `Carteira_Comercial` | `carteira_id` | Oportunidade ganha, número da parcela, receita contratada, data programada e faturamento |
+
+Taxas e percentuais são armazenados como frações. Datas em branco representam eventos sem registro. As projeções de fechamento e parcelas podem ter datas futuras além do período histórico. Os clientes comerciais são ligados às instalações e às OS pelo contrato de referência.
+
 ### Catalogo_100
 
 Chave: `codigo`, de P001 a P100.
 
 Campos: `titulo`, `categoria`, `decisao_apoiada`, `indicadores_chave`, `prioridade`, `status`, `rota`.
 
-P001–P050 têm status `Implementado` e P051–P100 têm status `Planejado`.
+P001–P060 têm status `Implementado` e P061–P100 têm status `Planejado`.
 
 ### Auditoria
 
@@ -277,11 +296,20 @@ Equipes ──< Colaboradores
    ├──────< Ordens_Servico
    ├──────< Escala_Equipes
    └──────< Folha
+
+Contratos ──< Ciclos_Renovacao
+  └── Clientes_Comerciais ──< Coberturas_Comerciais >── Ativos
+            └──< Oportunidades_Comerciais >── Representadas
+                    ├── Orcamentos_Comerciais ──< Itens_Orcamentos
+                    │        └── Execucao_Propostas
+                    ├──< Parcelas_Comissao
+                    ├── Negocios_Intermediados
+                    └──< Carteira_Comercial
 ```
 
 ## Regras automáticas de qualidade
 
-- presença das 47 abas de dados obrigatórias;
+- presença das 59 abas de dados obrigatórias;
 - unicidade e preenchimento das chaves principais;
 - período exatamente entre janeiro/2027 e junho/2028;
 - referências de OS para equipes, contratos e apontamentos válidas;
@@ -289,6 +317,7 @@ Equipes ──< Colaboradores
 - referências entre instalações, ativos elétricos, inspeções, equipes e contratos válidas;
 - obras com etapas e orçamento reconciliados, medições em ordem e cobertura planejada 5x2 com domingos alternados;
 - equipes, OS, requisitos, visita, desvio e custo de correção com vínculos válidos;
+- datas de avanço comercial em ordem, vínculos de propostas e conciliação dos valores de comissões, honorários e carteira assinada;
 - catálogo com 100 códigos únicos;
 - e-mails restritos a `example.com`.
 

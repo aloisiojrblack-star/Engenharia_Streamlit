@@ -7,12 +7,13 @@ O arquivo Excel entregue foi construído por `scripts/build_demo_workbook.mjs` c
 1. lê o roadmap P001–P100 do módulo Python;
 2. gera equipes, pessoas, contratos, ativos, eventos de manutenção, leituras, ordens, apontamentos, faturamento, fornecedores, compras, folha e escala;
 3. gera instalações, obras e escalas. O módulo de campo gera agenda, capacidade, qualificação, horas, segurança, desvios, limpeza e aceites sem alterar a sequência determinística dos incrementos anteriores;
-4. escreve tabelas e formatos no Excel;
-5. inclui parâmetros, fontes e aviso de demonstração;
-6. adiciona fórmulas da aba Auditoria;
-7. recalcula e exporta o XLSX;
-8. reabre o arquivo, inspeciona estrutura e fórmulas;
-9. renderiza uma amostra de todas as abas para verificação visual.
+4. gera as tabelas comerciais com `scripts/dados_comerciais.mjs`, preservando os dados históricos dos módulos anteriores;
+5. escreve tabelas e formatos no Excel;
+6. inclui parâmetros, fontes e aviso de demonstração;
+7. adiciona fórmulas da aba Auditoria;
+8. recalcula e exporta o XLSX;
+9. reabre o arquivo, inspeciona estrutura e fórmulas;
+10. renderiza amostras das abas para verificação visual.
 
 ## Reprodutibilidade
 
@@ -39,6 +40,7 @@ Uma mudança no gerador precisa preservar ou atualizar conscientemente:
 - relações entre fatos e dimensões;
 - limites `aceita ≤ instalada ≤ prevista` e pesos de montagem iguais a 100%;
 - coerência entre janela, duração, materiais, autorização e situação;
+- sequência dos eventos comerciais e reconciliação de orçamento, comissões e parcelas contratadas;
 - domínio `example.com`;
 - avisos de dados fictícios;
 - parâmetros regulatórios e fontes;

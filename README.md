@@ -2,7 +2,7 @@
 
 Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 18 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
 
-> Versão 0.6.0. Cinquenta etapas em cinco dashboards compactos, seis análises especializadas e uma base Excel auditada.
+> Versão 0.7.0. Sessenta etapas em seis dashboards compactos, seis análises especializadas e uma base Excel auditada.
 
 ## O problema de negócio
 
@@ -66,9 +66,13 @@ A Parte 3 implementa P021–P030 com dados próprios de instalações e comissio
 
 A Parte 4 implementa P031–P040 em **Obras, pintura e engenharia**, com Gantt, Curva S, orçamento, medições, pintura, diário, aditivos, revisões e previsão de custo final. [Escopo e regras da Parte 4](docs/PARTE_4_OBRAS_PINTURA_ENGENHARIA.md).
 
-A Parte 5 implementa P041–P050 em **Campo, qualidade e limpeza**, com agenda, capacidade por especialidade, competências, horas, segurança, desvios, retrabalho, limpeza e aceite. O catálogo registra P001–P050 como implementados e P051–P100 como planejados. [Escopo e regras da Parte 5](docs/PARTE_5_CAMPO_QUALIDADE_LIMPEZA.md) · [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md).
+A Parte 5 implementa P041–P050 em **Campo, qualidade e limpeza**, com agenda, capacidade por especialidade, competências, horas, segurança, desvios, retrabalho, limpeza e aceite. [Escopo e regras da Parte 5](docs/PARTE_5_CAMPO_QUALIDADE_LIMPEZA.md).
 
 Para demonstrar a Parte 5, abra **P041 · Agenda de campo → Registros** e localize atendimentos em conflito. Depois, use **P049 · Qualidade da limpeza** para conferir a reincidência com frequência cumprida e **P050 · Aceite do cliente** para localizar o faturamento condicionado.
+
+A Parte 6 implementa P051–P060 em **Comercial e intermediação**, com funil, conversão, orçamento editável, precisão da execução, representação, comissões, honorários, renovações, venda cruzada e previsão. Em **P053 → Simular**, altere os custos ou o desconto e recalcule a margem. Em **P060 → Carteira assinada**, confira as parcelas contratadas do horizonte. [Escopo e regras da Parte 6](docs/PARTE_6_COMERCIAL_REPRESENTACAO.md).
+
+O [catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md) registra 60 etapas implementadas e 40 planejadas.
 
 O relacionamento entre o catálogo e as 16 atividades empresariais informadas está em [docs/COBERTURA_ATIVIDADES.md](docs/COBERTURA_ATIVIDADES.md).
 
@@ -87,8 +91,9 @@ Arquivo entregue: `outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.
 - faturamento, compras, apontamentos, folha e capacidade semanal;
 - 2 obras grandes com 77 semanas de cobertura planejada por canteiro, incluindo domingos;
 - 450 agendamentos de campo, 320 apontamentos, 782 visitas de limpeza e 159 posições de aceite;
-- 100 prompts organizados em dez partes, com P001–P050 implementados;
-- 49 abas no total, sendo 47 tabelas obrigatórias para a aplicação;
+- 216 oportunidades, 72 orçamentos, 67 parcelas de comissão, 36 intermediações e 12 ciclos de renovação fictícios;
+- 100 prompts organizados em dez partes, com P001–P060 implementados;
+- 61 abas no total, sendo 59 tabelas de dados;
 - aba de parâmetros com fontes e premissas;
 - aba de auditoria com verificações automáticas;
 - nomes de pessoas, clientes, projetos e unidades inventados para a demonstração, descrições de tipos de equipamentos e e-mails no domínio reservado `example.com`.
@@ -210,9 +215,10 @@ Leia [SECURITY.md](SECURITY.md) e [docs/SEGURANCA_DADOS.md](docs/SEGURANCA_DADOS
 5. **Parte 3** — P021–P030 com instalações, elétrica e comissionamento.
 6. **Parte 4** — P031–P040 com obras, pintura, engenharia e escala de canteiro.
 7. **Parte 5** — P041–P050 com equipes de campo, segurança, qualidade, limpeza e aceite.
-8. **Próximas partes** — P051–P100 conforme prioridade, dados e validação do negócio.
-9. **Integração controlada** — somente depois de autenticação, perfis e contratos de dados.
-10. **Publicação do portfólio** — base fictícia, testes verdes, capturas revisadas e histórico limpo.
+8. **Parte 6** — P051–P060 com comercial, representação e intermediação.
+9. **Próximas partes** — P061–P100 conforme prioridade, dados e validação do negócio.
+10. **Integração controlada** — somente depois de autenticação, perfis e contratos de dados.
+11. **Publicação do portfólio** — base fictícia, testes verdes, capturas revisadas e histórico limpo.
 
 O detalhamento, critérios de saída e riscos estão em [docs/ETAPAS_DESENVOLVIMENTO.md](docs/ETAPAS_DESENVOLVIMENTO.md).
 
@@ -241,7 +247,7 @@ O repositório remoto não é criado automaticamente: nome, conta, visibilidade 
 
 Sugestão de apresentação:
 
-> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 18 meses de dados sintéticos, cinquenta etapas compactas de gestão, manutenção, instalações, obras e equipes de campo, simulações regulatórias e escala de canteiros com cobertura aos domingos.
+> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 18 meses de dados sintéticos e sessenta etapas. A demonstração cobre manutenção, instalações, obras, equipes de campo, propostas comerciais, comissões e acompanhamento da carteira contratada, além de simulações regulatórias e escala de canteiros com cobertura aos domingos.
 
 Para contribuições, consulte [CONTRIBUTING.md](CONTRIBUTING.md). Alterações relevantes são registradas em [CHANGELOG.md](CHANGELOG.md).
 

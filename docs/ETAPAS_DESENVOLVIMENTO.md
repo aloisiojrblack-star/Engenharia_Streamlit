@@ -169,7 +169,11 @@ P031–P040 entregam o planejamento, as medições, a produtividade, o diário, 
 
 P041–P050 entregam agenda, capacidade, competências, horas de campo, segurança, não conformidades, retrabalho, limpeza e aceite. A validação cruza os eventos por data, os custos por contrato e as reclamações com a frequência cumprida. [Parte 5](PARTE_5_CAMPO_QUALIDADE_LIMPEZA.md)
 
-## Próximo incremento recomendado
+## Parte 6 — Comercial, representação e intermediação
 
-A Parte 6 cobre P051–P060, com indicadores comerciais, representação e intermediação.
+P051–P060 entregam o funil, a simulação de orçamento e as análises de conversão, execução, comissões, honorários, renovações, venda cruzada e previsão. O aceite confere a posição no corte e a reconciliação do valor do negócio com a receita própria. [Parte 6](PARTE_6_COMERCIAL_REPRESENTACAO.md)
+
+## Próximo incremento
+
+A Parte 7 cobre P061–P070, com compras, estoque, ferramentas e varejo.
 

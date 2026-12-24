@@ -9,7 +9,7 @@ st.set_page_config(
     page_title="Engenharia 2027",
     page_icon=":material/engineering:",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 paginas = {
@@ -39,6 +39,11 @@ paginas = {
             "app_pages/parte_5_campo.py",
             title="Campo, qualidade e limpeza",
             icon=":material/groups:",
+        ),
+        st.Page(
+            "app_pages/parte_6_comercial.py",
+            title="Comercial e intermediação",
+            icon=":material/handshake:",
         ),
     ],
     "Análises atuais": [

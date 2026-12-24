@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes deste projeto serão registradas aqui.
 
+## [0.7.0]
+
+- Adicionado o painel compacto **Comercial e intermediação** com as etapas P051–P060, filtros, gráficos e exportação CSV.
+- Incluído simulador de propostas com itens, preço, desconto, parcelas e margem, além da comparação com consumos executados.
+- Adicionada a posição por data para o funil, as comissões, os honorários e as renovações. A previsão acompanha separadamente o fechamento ponderado e a carteira assinada.
+- Base ampliada para 61 abas fictícias, com 12 tabelas comerciais e validações de vínculos e valores. Catálogo atualizado para 60 etapas implementadas.
+
 ## [0.6.0]
 
 - Entregue a Parte 5 com P041–P050 em uma tela compacta, com dados fictícios e CSVs filtrados.

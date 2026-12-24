@@ -6,8 +6,8 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 
 ## Situação atual
 
-- **Implementado:** P001–P050, reunidos nos dashboards compactos das Partes 1 a 5.
-- **Planejado:** P051–P100, com rota, título, parte e objetivo registrados.
+- **Implementado:** P001–P060, reunidos nos dashboards compactos das Partes 1 a 6.
+- **Planejado:** P061–P100, com rota, título, parte e objetivo registrados.
 - “Planejado” não significa tela concluída, validada ou pronta para produção.
 
 ## Organização em partes
@@ -19,7 +19,7 @@ O catálogo é consultado neste documento e no Excel. A navegação do aplicativ
 | 3 | P021–P030 | Instalação de máquinas, elétrica e comissionamento | Implementado |
 | 4 | P031–P040 | Administração de obras, pintura e engenharia | Implementado |
 | 5 | P041–P050 | Equipes de campo, qualidade, segurança e limpeza | Implementado |
-| 6 | P051–P060 | Comercial, representação e intermediação | Planejado |
+| 6 | P051–P060 | Comercial, representação e intermediação | Implementado |
 | 7 | P061–P070 | Compras, estoque, ferramentas e varejo | Planejado |
 | 8 | P071–P080 | Locação de equipamentos e suporte de TI | Planejado |
 | 9 | P081–P090 | Finanças, rentabilidade e tomada de decisão | Planejado |
@@ -109,6 +109,23 @@ As regras e o revezamento das duas equipes de obra estão na [documentação da 
 | P050 | `/ACEITE_DO_CLIENTE` | Aceite do cliente |
 
 As fórmulas, fontes e datas de referência estão na [documentação da Parte 5](PARTE_5_CAMPO_QUALIDADE_LIMPEZA.md).
+
+## Parte 6 implementada
+
+| Código | Rota do prompt | Etapa |
+|---|---|---|
+| P051 | `/FUNIL_COMERCIAL` | Funil comercial |
+| P052 | `/CONVERSAO_DE_PROPOSTAS` | Conversão de propostas |
+| P053 | `/ORCAMENTO_DE_SERVICOS` | Orçamento de serviços |
+| P054 | `/PRECISAO_DOS_ORCAMENTOS` | Precisão dos orçamentos |
+| P055 | `/REPRESENTACAO_COMERCIAL` | Representação comercial |
+| P056 | `/COMISSOES_A_RECEBER` | Comissões a receber |
+| P057 | `/INTERMEDIACAO_DE_NEGOCIOS` | Intermediação de negócios |
+| P058 | `/RENOVACAO_DE_CONTRATOS` | Renovação de contratos |
+| P059 | `/VENDA_CRUZADA` | Venda cruzada |
+| P060 | `/PREVISAO_COMERCIAL` | Previsão comercial |
+
+As fórmulas, fontes e datas de referência estão na [documentação da Parte 6](PARTE_6_COMERCIAL_REPRESENTACAO.md).
 
 ## Critério para promover uma etapa
 

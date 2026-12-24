@@ -167,3 +167,26 @@ def test_parte5_renderiza_todas_as_etapas_e_os_detalhamentos():
         app.segmented_control(key=f"parte5_exibicao_{codigo}").select(opcao).run(timeout=30)
         assert not app.exception and app.download_button
         assert campo in app.dataframe[0].value
+
+
+def test_parte6_comercial_renderiza_etapas_e_simula_proposta():
+    app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
+    app.switch_page("app_pages/parte_6_comercial.py").run(timeout=30)
+    assert app.title[0].value == "Parte 6 · Comercial e intermediação"
+    assert len(app.selectbox(key="parte6_etapa").options) == 10
+    for numero in range(51, 61):
+        codigo = f"P{numero:03d}"
+        app.selectbox(key="parte6_etapa").select(codigo).run(timeout=30)
+        assert not app.exception, [e.value for e in app.exception]
+        assert app.metric and app.get("vega_lite_chart"), codigo
+    app.segmented_control(key="parte6_exibicao_P060").select("Carteira assinada").run(timeout=30)
+    assert app.download_button and "valor_carteira" in app.dataframe[0].value
+
+    app.selectbox(key="parte6_etapa").select("P053").run(timeout=30)
+    app.segmented_control(key="parte6_exibicao_P053").select("Simular").run(timeout=30)
+    assert not app.exception and app.download_button
+    next(campo for campo in app.number_input if campo.label == "Preço bruto (R$)").set_value(10_000.0)
+    next(campo for campo in app.number_input if campo.label == "Desconto (%)").set_value(10.0)
+    next(botao for botao in app.button if "Recalcular orçamento" in botao.label).click().run(timeout=30)
+    assert not app.exception
+    assert next(metrica.value for metrica in app.metric if metrica.label == "Preço após desconto") == "R$ 9.000,00"
