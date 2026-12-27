@@ -13,7 +13,7 @@ from src.formatadores import moeda_br
 from src.importacao_os import exemplo_remessa, validar_remessa_os
 from src.navegacao_engenharia import PAGINAS_PRINCIPAIS
 from src.parte10_dados import (
-    ETAPAS_PARTE_10, INICIO_SEMESTRE, MODELO, carregar_dicionario_indicadores,
+    ETAPAS_PARTE_10, FIM_SEMESTRE, INICIO_SEMESTRE, MODELO, carregar_dicionario_indicadores,
     caso_controle, casos_semestre, exemplo_incremental,
 )
 from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
@@ -77,7 +77,7 @@ elif codigo == "P093":
     indicadores = [("Casos localizados", int(exibido["referencia"].notna().sum()))]
     st.caption("Janeiro a junho de 2028 · evidências extraídas do Excel fictício.")
     ordens = consultar_ordens_aplicacao(ESCOPO_PUBLICO)
-    semestre = filtrar_ordens(ordens, "data_abertura", INICIO_SEMESTRE, PERIODO_FIM)
+    semestre = filtrar_ordens(ordens, "data_abertura", INICIO_SEMESTRE, FIM_SEMESTRE)
     st.download_button("Baixar OS do semestre", csv_para_download(semestre), "p093_os_jan_jun_2028.csv", "text/csv",
                        on_click="ignore")
 elif codigo == "P094":

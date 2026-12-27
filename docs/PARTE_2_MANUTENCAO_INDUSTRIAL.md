@@ -7,8 +7,8 @@ A Parte 2 implementa P011–P020 em uma única tela responsiva. Cada etapa reuti
 Para evitar indicadores de confiabilidade sem sustentação, a versão 0.3.0 acrescenta três entidades à planilha:
 
 - `Ativos`: 36 equipamentos fictícios, seus critérios de criticidade e agenda preventiva;
-- `Eventos_Manutencao`: 360 eventos vinculados a OS, com falha, parada, reparo, esperas e custos;
-- `Leituras_Ativos`: 648 leituras mensais de horas programadas e operadas, incluindo ausências intencionais para testar qualidade.
+- `Eventos_Manutencao`: 480 eventos vinculados a OS, com falha, parada, reparo, esperas e custos;
+- `Leituras_Ativos`: 864 leituras mensais de horas programadas e operadas, incluindo ausências intencionais para testar qualidade.
 
 ## Etapas
 

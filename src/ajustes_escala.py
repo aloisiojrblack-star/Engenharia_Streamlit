@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from calendar import monthrange
 from datetime import date, timedelta
 from itertools import product
 
@@ -41,8 +42,11 @@ def saldo_mensal(grade: pd.DataFrame, mes: date) -> pd.DataFrame:
 
 
 def semanas_do_mes(grade: pd.DataFrame, mes: date) -> list[date]:
-    return sorted({dia - timedelta(days=dia.weekday()) for dia in grade.index
-                   if (dia.year, dia.month) == (mes.year, mes.month)})
+    return semanas_do_periodo(grade, mes.replace(day=1), mes.replace(day=monthrange(mes.year, mes.month)[1]))
+
+
+def semanas_do_periodo(grade: pd.DataFrame, inicio: date, fim: date) -> list[date]:
+    return sorted({dia - timedelta(days=dia.weekday()) for dia in grade.index if inicio <= dia <= fim})
 
 
 def _compensacoes(grade: pd.DataFrame, titular: str, substituto: str, dia: date,
@@ -62,7 +66,7 @@ def _excede_sequencia(grade: pd.DataFrame, dia: date, pessoas: list[str], limite
     return bool(janela.rolling(limite + 1).sum().gt(limite).any().any())
 
 
-def _limite_dominical(pessoa: str, limite: int) -> int:
+def limite_dominical(pessoa: str, limite: int) -> int:
     return 1 if pessoa in REPOUSO_QUINZENAL else limite
 
 
@@ -99,7 +103,7 @@ def propor_troca(
             if cotas.gt(cota).any():
                 return {}, f"Cota mensal excedida em {data:%m/%Y} com a troca."
             for pessoa in pessoas:
-                limite = _limite_dominical(pessoa, max_domingos_seguidos)
+                limite = limite_dominical(pessoa, max_domingos_seguidos)
                 if _excede_sequencia(domingos, data, [pessoa], limite, 7):
                     return {}, "A troca ultrapassa o limite de domingos seguidos do perfil."
 
@@ -118,8 +122,17 @@ def propor_mes(
     grade: pd.DataFrame, mes: date, folgas: dict[ChaveDia, tuple[int, int]], nomes: dict[str, str],
     *, cota: int, max_domingos_seguidos: int, minimo: dict[int, int], funcoes: dict[str, str] | None = None,
 ) -> tuple[Ajustes, list[str]]:
-    """Monta um calendário mensal e valida também as semanas nas bordas."""
-    semanas = semanas_do_mes(grade, mes)
+    return propor_periodo(grade, mes.replace(day=1), mes.replace(day=monthrange(mes.year, mes.month)[1]),
+                          folgas, nomes, cota=cota, max_domingos_seguidos=max_domingos_seguidos,
+                          minimo=minimo, funcoes=funcoes)
+
+
+def propor_periodo(
+    grade: pd.DataFrame, inicio: date, fim: date, folgas: dict[ChaveDia, tuple[int, int]], nomes: dict[str, str],
+    *, cota: int, max_domingos_seguidos: int, minimo: dict[int, int], funcoes: dict[str, str] | None = None,
+) -> tuple[Ajustes, list[str]]:
+    """Valida o calendário completo, inclusive as semanas nas bordas do recorte."""
+    semanas = semanas_do_periodo(grade, inicio, fim)
     proposta = grade.copy()
     erros = []
     for segunda in semanas:
@@ -127,24 +140,26 @@ def propor_mes(
         if not all(dia in grade.index for dia in semana):
             erros.append(f"A semana de {segunda:%d/%m} precisa de sete dias de referência.")
             continue
-        dias_no_mes = [dia for dia in semana if (dia.year, dia.month) == (mes.year, mes.month)]
+        dias_no_periodo = [dia for dia in semana if inicio <= dia <= fim]
         for pessoa in grade.columns:
             dias_folga = folgas.get((pessoa, segunda), ())
             if len(set(dias_folga)) != 2 or not set(dias_folga).issubset(range(7)):
                 erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: escolha duas folgas diferentes.")
                 continue
-            proposta.loc[dias_no_mes, pessoa] = [dia.weekday() not in dias_folga for dia in dias_no_mes]
+            proposta.loc[dias_no_periodo, pessoa] = [dia.weekday() not in dias_folga for dia in dias_no_periodo]
             if proposta.loc[semana, pessoa].sum() != 5:
-                erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: ajuste as folgas considerando os dias do mês vizinho.")
+                erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: ajuste as folgas considerando os dias fora do período.")
     if erros:
         return {}, erros
 
-    dias = [dia for dia in grade.index if (dia.year, dia.month) == (mes.year, mes.month)]
-    resumo = saldo_mensal(proposta, mes)
+    dias = [dia for dia in grade.index if inicio <= dia <= fim]
+    meses = sorted({dia.replace(day=1) for dia in dias})
+    for mes in meses:
+        domingos = saldo_mensal(proposta, mes)["Domingos de trabalho"]
+        erros.extend(f"{nomes[pessoa]} excede a cota de {cota} domingos em {mes:%m/%Y}."
+                     for pessoa in grade.columns if domingos[pessoa] > cota)
     for pessoa in grade.columns:
-        if resumo.at[pessoa, "Domingos de trabalho"] > cota:
-            erros.append(f"{nomes[pessoa]} excede a cota de {cota} domingos em {mes:%m/%Y}.")
-        limite = _limite_dominical(pessoa, max_domingos_seguidos)
+        limite = limite_dominical(pessoa, max_domingos_seguidos)
         if any(_excede_sequencia(proposta, dia, [pessoa], limite, 7) for dia in dias if dia.weekday() == 6):
             erros.append(f"{nomes[pessoa]} excede {limite} domingo(s) de trabalho seguido(s).")
         if any(_excede_sequencia(proposta, dia, [pessoa], 6, 1) for dia in dias):

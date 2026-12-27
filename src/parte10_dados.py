@@ -8,7 +8,7 @@ import sqlite3
 import pandas as pd
 
 from src.atualizacao_os import aplicar_remessa, posicao_importada
-from src.configuracao import PERIODO_FIM, RAIZ_PROJETO
+from src.configuracao import RAIZ_PROJETO
 from src.importacao_os import exemplo_remessa, validar_remessa_os
 from src.painel_etapas import Base
 from src.parte8_locacao import construir_etapa_locacao
@@ -16,6 +16,7 @@ from src.roadmap_prompts import PROMPTS_ENGENHARIA
 
 ETAPAS_PARTE_10 = {p.codigo: p for p in PROMPTS_ENGENHARIA if p.parte == 10}
 INICIO_SEMESTRE = date(2028, 1, 1)
+FIM_SEMESTRE = date(2028, 6, 30)
 MODELO = (
     ("Clientes_Comerciais", "cliente_id", "Um cliente comercial", "contrato_referencia_id"),
     ("Contratos", "contrato_id", "Um contrato", "Referência de cliente e OS"),
@@ -72,7 +73,7 @@ def caso_controle() -> pd.DataFrame:
 
 
 def casos_semestre(base: Base) -> pd.DataFrame:
-    inicio, fim = pd.Timestamp(INICIO_SEMESTRE), pd.Timestamp(PERIODO_FIM)
+    inicio, fim = pd.Timestamp(INICIO_SEMESTRE), pd.Timestamp(FIM_SEMESTRE)
     paradas = base["Eventos_Manutencao"].loc[lambda d: d["data_inicio"].ge(inicio)
         & d["data_fim"].le(fim + pd.Timedelta(days=1))
         & d["data_inicio"].dt.to_period("M").ne(d["data_fim"].dt.to_period("M"))]
@@ -80,7 +81,7 @@ def casos_semestre(base: Base) -> pd.DataFrame:
     medicoes = base["Medicoes_Fin"].loc[lambda d: d["data_execucao"].between(inicio, fim)
         & d["data_aprovacao"].le(fim) & d["valor_aprovado"].gt(0) & d["valor_aprovado"].lt(d["valor_executado"])]
     materiais = base["Requisicoes_OS"].loc[lambda d: d["data_devolucao"].between(inicio, fim) & d["quantidade_devolvida"].gt(0)]
-    conflitos = construir_etapa_locacao(base, "P073", INICIO_SEMESTRE, PERIODO_FIM).detalhe
+    conflitos = construir_etapa_locacao(base, "P073", INICIO_SEMESTRE, FIM_SEMESTRE).detalhe
     conjuntos = [
         ("Parada em dois meses", paradas, "evento_id", "data_inicio"),
         ("OS reaberta", reaberturas, "os_id", "data_status"),

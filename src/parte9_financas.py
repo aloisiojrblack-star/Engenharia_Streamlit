@@ -6,7 +6,7 @@ from math import isfinite
 
 import pandas as pd
 
-from src.configuracao import PERIODO_INICIO
+from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.formatadores import moeda_br, numero_br, percentual_br
 from src.painel_etapas import Base, PainelOperacao, janela, series, taxa
 from src.parte9_caixa import contas_a_receber, executado_a_faturar, fluxo_de_caixa, caixa_realizado, UM_DIA
@@ -17,6 +17,12 @@ CUSTOS_VARIAVEIS = ["custo_materiais", "custo_mao_obra", "custo_terceiros", "cus
 VALORES_RESULTADO = ["valor_receita_bruta", "valor_deducoes", "valor_receita_liquida",
                      *CUSTOS_VARIAVEIS, "valor_custos_variaveis", "valor_contribuicao"]
 ATIVIDADES_MIX = ("Serviços e comissões", "Comércio", "Locação")
+INDICADORES_ANUAIS = {
+    "valor_receita_liquida": "Receita líquida",
+    "valor_custos_variaveis": "Custos e despesas variáveis",
+    "valor_contribuicao": "Margem de contribuição (R$)",
+    "margem_pct": "Margem de contribuição (%)",
+}
 
 
 @dataclass(frozen=True)
@@ -40,9 +46,43 @@ def resultado_itens(base: Base, inicio: pd.Timestamp, corte: pd.Timestamp) -> pd
     return dados.merge(clientes, on="cliente_referencia_id", validate="many_to_one")
 
 
-def _margem_contrato(dados: pd.DataFrame) -> PainelOperacao:
+def comparar_anos_financeiros(
+    base: Base, contrato_id: str | None = None, segmentos: list[str] | None = None,
+) -> pd.DataFrame:
+    """Compara os mesmos meses por competência e calcula a margem sobre o total mensal."""
+    dados = resultado_itens(base, pd.Timestamp(PERIODO_INICIO), pd.Timestamp(PERIODO_FIM))
+    if contrato_id:
+        dados = dados.loc[dados["cliente_referencia_id"].eq(contrato_id)]
+    if segmentos:
+        cadastro = base["Contratos"].set_index("contrato_id")["segmento"]
+        dados = dados.loc[dados["cliente_referencia_id"].map(cadastro).isin(segmentos)]
+    meses = pd.period_range(PERIODO_INICIO, PERIODO_FIM, freq="M")
+    medidas = list(INDICADORES_ANUAIS)[:-1]
+    totais = dados.groupby(dados["data_competencia"].dt.to_period("M"))[medidas].sum().reindex(meses, fill_value=0).round(2)
+    totais["margem_pct"] = totais["valor_contribuicao"].div(totais["valor_receita_liquida"].where(totais["valor_receita_liquida"].gt(0)))
+    totais = totais.assign(ano=meses.year, mes=meses.month)
+
+    quadros = []
+    for medida in INDICADORES_ANUAIS:
+        quadro = totais.pivot(index="mes", columns="ano", values=medida).rename(columns={2027: "valor_2027", 2028: "valor_2028"})
+        anterior, atual = quadro["valor_2027"], quadro["valor_2028"]
+        diferenca = atual - anterior
+        em_pontos = medida == "margem_pct"
+        quadro["variacao"] = ((100 * diferenca) if em_pontos else diferenca).round(2)
+        quadro["variacao_pct"] = float("nan") if em_pontos else diferenca.div(anterior.where(anterior.gt(0)))
+        efeito = -quadro["variacao"] if medida == "valor_custos_variaveis" else quadro["variacao"]
+        quadro["situacao"] = "Estável"
+        quadro.loc[efeito.gt(0), "situacao"] = "Melhorou"
+        quadro.loc[efeito.lt(0), "situacao"] = "Piorou"
+        quadro.loc[efeito.isna(), "situacao"] = "Sem base"
+        quadros.append(quadro.assign(indicador=medida).reset_index())
+    return pd.concat(quadros, ignore_index=True)
+
+
+def _margem_contrato(dados: pd.DataFrame, segmentos: pd.Series) -> PainelOperacao:
     contratos = dados.dropna(subset=["contrato_id"])
     resumo = contratos.groupby(["contrato_id", "cliente_ficticio"], as_index=False)[VALORES_RESULTADO].sum().round(2)
+    resumo["segmento"] = resumo["contrato_id"].map(segmentos)
     resumo["margem_pct"] = resumo["valor_contribuicao"] / resumo["valor_receita_liquida"].where(resumo["valor_receita_liquida"].ne(0))
     receita, custos, margem = [resumo[c].sum() for c in ("valor_receita_liquida", "valor_custos_variaveis", "valor_contribuicao")]
     topo = resumo.nlargest(10, "valor_receita_liquida")
@@ -292,6 +332,7 @@ def construir_etapa_financas(
     base: Base, codigo: str, inicio: date, fim: date, *, contrato_id: str | None = None,
     equipe: str | None = None, centro: str | None = None, semanas: int = 8, agrupamento: float = 1,
     pesos: dict[str, float] | None = None, cenario: PremissasCenario | None = None,
+    segmentos: list[str] | None = None,
 ) -> PainelOperacao:
     de, ate = pd.Timestamp(inicio), pd.Timestamp(fim)
     if de > ate:
@@ -314,7 +355,10 @@ def construir_etapa_financas(
     if contrato_id:
         dados = dados.loc[dados["cliente_referencia_id"].eq(contrato_id)]
     if codigo == "P081":
-        return _margem_contrato(dados)
+        por_contrato = base["Contratos"].set_index("contrato_id")["segmento"]
+        if segmentos:
+            dados = dados[dados["contrato_id"].isin(por_contrato[por_contrato.isin(segmentos)].index)]
+        return _margem_contrato(dados, por_contrato)
     if codigo == "P082":
         return _resultado_cliente(base, dados, de, ate, contrato_id)
     if codigo == "P086":

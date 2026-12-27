@@ -21,12 +21,12 @@ Abra **Compras, Estoque e Varejo** no menu lateral. Escolha uma etapa e use **Gr
 - Os custos dos itens são padrões fictícios do cadastro. Cotações e pedidos guardam seus próprios preços. P067 usa uma visão própria de conciliação de materiais por contrato.
 - Cada pedido do cenário tem até um registro de recebimento e um de devolução. Quantidades ainda não recebidas permanecem em aberto. Uma devolução não reabre automaticamente o pedido.
 - Os ajustes aprovados do Excel têm data posterior à contagem e movimentam somente na data da decisão. A simulação no navegador gera uma memória em CSV da sessão.
-- A base cobre janeiro de 2027 a junho de 2028. Entregas prometidas e reservas de OS podem avançar além do último dia observado.
-- São 11 tabelas, com 24 itens, 4 depósitos, 36 posições, 1.355 movimentos, 432 vendas, 376 reservas, 469 pedidos, 144 requisições, 60 registros de custódia, 54 cotações e 180 contagens.
+- A base cobre janeiro de 2027 a dezembro de 2028. Entregas prometidas e reservas de OS podem avançar além do último dia observado.
+- São 11 tabelas, com 24 itens, 4 depósitos, 36 posições, 576 vendas e os registros de movimentos, reservas, compras, requisições, ferramentas, cotações e contagens.
 
 ## Demonstração
 
-1. Em **P063 → Registros**, use a posição de **30/06/2028**. Localize **Parafuso M8 inox** na **Loja Horizonte** e compare a data de ruptura com a próxima entrega.
+1. Em **P063 → Registros**, use a posição de **31/12/2028**. Localize **Parafuso M8 inox** na **Loja Horizonte** e compare a data de ruptura com a próxima entrega.
 2. Em **P066 → Próximas OS**, confira quais serviços dependem da devolução ou da liberação técnica.
 3. Em **P068**, selecione uma solicitação e abra **Registros**. Compare a compra por peça, caixa e kit, incluindo frete, excedente e prazo.
 4. Em **P070 → Ajustes**, confira uma divergência aprovada. Em **Simular**, altere a quantidade e baixe o resultado da conferência.

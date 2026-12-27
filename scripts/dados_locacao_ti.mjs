@@ -1,5 +1,5 @@
 // Cenários determinísticos de frota sem operador e suporte de TI.
-export function gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, round2, periodEnd }) {
+export function gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, round2, periodEnd, mesesBase }) {
   const codigo = (prefixo, linhas) => `${prefixo}${String(linhas.length + 1).padStart(5, "0")}`;
   const fimObservado = addDays(periodEnd, 1);
   const observado = (data) => data && data < fimObservado ? data : null;
@@ -48,7 +48,7 @@ export function gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, 
   }
 
   for (const [i, equipamento] of frota.entries()) {
-    for (let m = i >= 10 ? 2 : 0; m < 18; m++) {
+    for (let m = i >= 10 ? 2 : 0; m < mesesBase; m++) {
       const mes = monthStart(m);
       const prolongada = (m + i * 3) % 23 === 11;
       if (prolongada || (m + i) % 3 === 0) {
@@ -91,16 +91,16 @@ export function gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, 
       });
     }
   }
-  // Situações diferentes no último dia histórico, com compromissos planejados para julho.
+  // Situações diferentes no último dia histórico, com compromissos planejados para o próximo mês.
   for (const [i, inicioRelativo] of [[1, 4], [2, -1], [3, 1]]) {
     const inicio = addDays(periodEnd, inicioRelativo);
     reservar(frota[i], contratos[i + 2], addDays(periodEnd, -8), addDays(periodEnd, -5),
       addDays(periodEnd, i === 2 ? -3 : -1), addDays(inicio, -1), inicio,
       addDays(inicio, 7), addDays(inicio, 9), i + 44);
   }
-  const julho = monthStart(18);
+  const proximoMes = monthStart(mesesBase);
   reservar(frota[0], contratos[6], addDays(periodEnd, -4), addDays(periodEnd, -2),
-    addDays(julho, 8), addDays(julho, 10), addDays(julho, 11), addDays(julho, 19), addDays(julho, 21), 51);
+    addDays(proximoMes, 8), addDays(proximoMes, 10), addDays(proximoMes, 11), addDays(proximoMes, 19), addDays(proximoMes, 21), 51);
   paradas.push({
     parada_frota_id: codigo("PF", paradas), frota_id: frota[4].frota_id,
     data_registro: addDays(periodEnd, -5), data_inicio: addDays(periodEnd, -2), data_fim: addDays(periodEnd, 6),
@@ -140,7 +140,7 @@ export function gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, 
       ativo_ti_id: `AT${String(c * 4 + i + 1).padStart(5, "0")}`, sla_ti_id: regra.sla_ti_id, ativo, sistema, unidade,
     }));
     ativos.push(...ativosContrato);
-    for (let m = 0; m < 18; m++) {
+    for (let m = 0; m < mesesBase; m++) {
       const mes = monthStart(m);
       let saldoMes = 0;
       const franquia = {
@@ -151,7 +151,7 @@ export function gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, 
       for (let q = 0; q < 9; q++) {
         const v = m * 3 + c * 5 + q;
         const dia = q === 8 ? monthEnd(m) : addDays(mes, 1 + q * 3);
-        const alertaNoFechamento = c === 0 && m === 17 && q === 8;
+        const alertaNoFechamento = c === 0 && (m === 17 || m === mesesBase - 1) && q === 8;
         const abertura = alertaNoFechamento ? comHorario(dia, 22, 15)
           : comHorario(dia, 8 + (q * 2 + c) % 13, (m + q) % 2 * 30);
         const incidente = q % 3 !== 2;

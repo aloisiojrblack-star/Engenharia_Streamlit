@@ -35,7 +35,7 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
     ) if previsao else PERIODO_FIM
     intervalo = st.date_input(
         "Horizonte" if previsao else "Período",
-        value=(date(2028, 4, 1), PERIODO_FIM) if previsao else (PERIODO_INICIO, PERIODO_FIM),
+        value=(date(2028, 4, 1), date(2028, 6, 30)) if previsao else (PERIODO_INICIO, PERIODO_FIM),
         min_value=PERIODO_INICIO, max_value=maximo, format="DD/MM/YYYY",
         key="parte6_horizonte" if previsao else "parte6_periodo", width=LARGURA_FILTRO_PRINCIPAL,
     )

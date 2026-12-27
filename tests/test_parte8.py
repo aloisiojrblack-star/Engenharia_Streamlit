@@ -40,9 +40,9 @@ def test_ocupacao_separa_do_total_de_dias_em_manutencao(base_demo):
 
 
 def test_reserva_contigua_sem_conflito_ate_incluir_retorno(base_demo):
-    data = date(2028, 7, 8)
+    data = date(2029, 1, 8)
     de, livre, janela = simular_reserva(base_demo, "FL001", data, data, 0, 0)
-    assert (de.date(), livre.date()) == (data, date(2028, 7, 9))
+    assert (de.date(), livre.date()) == (data, date(2029, 1, 9))
     assert janela.empty
     _, _, conflitos = simular_reserva(base_demo, "FL001", data, data, 0, 1)
     assert conflitos["situacao"].tolist() == ["Confirmada"]
@@ -68,7 +68,7 @@ def test_margem_e_historico_reconciliam_equipamento_e_mes(base_demo):
     custos = dados[["valor_manutencao", "valor_logistica", "valor_depreciacao"]].sum(axis=1)
     assert dados["valor_margem"].tolist() == pytest.approx((dados["valor_receita"] - custos).round(2).tolist())
     assert painel.detalhe["valor_margem"].sum() == pytest.approx(dados["valor_margem"].sum())
-    assert dados["mes"].nunique() == 18
+    assert dados["mes"].nunique() == 24
 
 
 def test_sla_cruza_fim_de_semana_excecao_e_pausas_sobrepostas():

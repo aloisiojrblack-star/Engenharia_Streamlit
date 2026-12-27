@@ -8,7 +8,9 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src.ajustes_escala import aplicar_ajustes, grade_de_trabalho, propor_mes, propor_troca, saldo_mensal, semanas_do_mes
+from src.calendario_escala import classificar_dia, rotulo_data
 from src.armazenamento_escala import RevisaoDesatualizada, carregar_ajustes, salvar_ajustes
+from src.escala_automatica import gerar_folgas
 from src.escala_trabalho import gerar_escala_semanal
 from src.parte4_obras import gerar_escala_obras
 
@@ -99,3 +101,68 @@ def test_interface_escala_mensal_geral_abre_grade_em_branco_e_valida_pendencias(
     app.button(key="escala_revisar_mes").click().run(timeout=30)
     assert not app.exception
     assert app.button(key="escala_salvar_ajuste").label == "Confirmar e salvar"
+
+
+def test_feriado_em_sabado_tem_prioridade_e_mantem_o_dia_da_semana():
+    dia = date(2027, 5, 1)
+    assert classificar_dia(dia, {}) == ("feriado", "Sábado · Feriado nacional · Dia do Trabalho")
+    assert rotulo_data(dia, {}) == "Sáb 01/05 · Feriado"
+    sexta = date(2028, 4, 14)
+    assert classificar_dia(sexta, {})[0] == "a confirmar"
+    assert classificar_dia(sexta, {sexta: "Sexta-feira da Paixão"})[0] == "feriado"
+
+
+def test_feriado_estadual_sp_automatico_em_2027_e_2028():
+    assert classificar_dia(date(2027, 7, 9), {}) == (
+        "feriado", "Feriado estadual de São Paulo · Revolução Constitucionalista de 1932",
+    )
+    dia = date(2028, 7, 9)
+    assert classificar_dia(dia, {dia: "Cadastro antigo"})[1].startswith("Domingo · Feriado estadual de São Paulo")
+
+
+def test_aniversario_de_sao_paulo_e_feriado_municipal_em_2027_e_2028():
+    for ano, semana in ((2027, "Seg"), (2028, "Ter")):
+        dia = date(ano, 1, 25)
+        assert classificar_dia(dia, {}) == ("feriado", "Feriado municipal · Aniversário da cidade de São Paulo")
+        assert rotulo_data(dia, {}) == f"{semana} 25/01 · Feriado"
+
+
+def test_carnaval_de_2027_e_2028_entra_no_calendario_como_facultativo():
+    for dia in (date(2027, 2, 8), date(2027, 2, 9), date(2028, 2, 28), date(2028, 2, 29)):
+        assert classificar_dia(dia, {}) == ("facultativo", "Carnaval · Ponto facultativo")
+        assert rotulo_data(dia, {}).endswith("Ponto facultativo")
+        assert classificar_dia(dia, {dia: "Carnaval municipal"})[0] == "feriado"
+
+
+def test_interface_aceita_feriado_municipal_e_bloqueia_data_automatica():
+    pagina = Path(__file__).resolve().parents[1] / "app_pages" / "escala_5x2.py"
+    app = AppTest.from_file(pagina).run(timeout=30)
+    assert any("Baixar feriados 2027–2028" in botao.proto.label for botao in app.download_button)
+    aniversario = date(2027, 12, 8)
+    assert classificar_dia(aniversario, app.session_state["escala_feriados_locais"]) == ("", "")
+    app.text_input(key="escala_nome_feriado").set_value("Aniversário de Guarulhos")
+    for automatico in (date(2027, 1, 25), date(2027, 5, 1), date(2027, 7, 9)):
+        app.date_input(key="escala_data_feriado").set_value(automatico).run(timeout=30)
+        assert app.button(key="escala_incluir_feriado").disabled
+    app.date_input(key="escala_data_feriado").set_value(aniversario).run(timeout=30)
+    app.button(key="escala_incluir_feriado").click().run(timeout=30)
+    assert app.session_state["escala_feriados_locais"] == {aniversario: "Aniversário de Guarulhos"}
+    assert app.button(key="escala_remover_feriado").label == "Remover feriado municipal"
+
+
+def test_geracao_automatica_aceita_cenario_viavel_sem_alterar_a_grade(grade_obras):
+    nomes = dict.fromkeys(grade_obras.columns, "Pessoa fictícia")
+    funcoes = {pessoa: str(i % 4) for i, pessoa in enumerate(grade_obras.columns)}
+    inicio, fim = date(2027, 2, 1), date(2027, 2, 28)
+    minimo = dict.fromkeys(range(7), 4)
+    antes = grade_obras.copy()
+    folgas, erro = gerar_folgas(grade_obras, inicio, fim, nomes, expediente=set(range(7)), minimo=minimo,
+                               cota=2, max_domingos_seguidos=2, funcoes=funcoes, semente=121)
+    assert folgas and not erro
+    alteracoes, erros = propor_mes(grade_obras, inicio, folgas, nomes, cota=2, max_domingos_seguidos=2,
+                                   minimo=minimo, funcoes=funcoes)
+    assert not erros and all(inicio <= dia <= fim for _, dia in alteracoes)
+    pd.testing.assert_frame_equal(grade_obras, antes)
+    folgas, erro = gerar_folgas(grade_obras, inicio, fim, nomes, expediente=set(range(7)), minimo=minimo,
+                              cota=1, max_domingos_seguidos=2, funcoes=funcoes, semente=121)
+    assert not folgas and "não admitem" in erro

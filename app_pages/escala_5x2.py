@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
+from src.calendario_escala import classificar_dia
 from src.escala_trabalho import (
     DIAS_SEMANA,
     MODELOS_ESCALA,
@@ -17,23 +18,34 @@ from src.escala_trabalho import (
     gerar_escala_semanal,
     obter_regra_jornada,
 )
-from src.configuracao import FONTES_OFICIAIS, PERIODO_FIM, PERIODO_INICIO
+from src.configuracao import CALENDARIO_ESCALA_PDF, FONTES_OFICIAIS, MANUAL_ESCALA_PDF, PERIODO_FIM, PERIODO_INICIO
 from src.formatadores import moeda_br, numero_br
 from src.ui import cabecalho_pagina, carregar_base_ou_parar, csv_para_download
 from src.ui_ajustes_escala import aplicar_na_visualizacao, exibir_ajustes_escala
+from src.ui_calendario_escala import calendario_local, destacar_linhas, exibir_orientacao, legenda_dias
 from src.ui_obras import exibir_escala_obras
 
 
 cabecalho_pagina(
     "Escala de trabalho 5x2",
     "Cobertura semanal, folgas e mudança dos divisores 220 → 210 → 200",
-    "JORNADA 2027",
+    "JORNADA 2027–2028",
 )
+with st.container(horizontal=True, wrap=True):
+    if MANUAL_ESCALA_PDF.is_file():
+        st.download_button("Baixar manual da Escala 5x2 (PDF)", MANUAL_ESCALA_PDF.read_bytes(),
+                           MANUAL_ESCALA_PDF.name, "application/pdf", icon=":material/download:", on_click="ignore")
+    if CALENDARIO_ESCALA_PDF.is_file():
+        st.download_button("Baixar feriados 2027–2028 (PDF)", CALENDARIO_ESCALA_PDF.read_bytes(),
+                           CALENDARIO_ESCALA_PDF.name, "application/pdf", icon=":material/event:", on_click="ignore")
+    locais = calendario_local()
 st.warning(
     "Planejamento demonstrativo. Convenções coletivas, turnos especiais, intervalos, feriados, "
     "banco de horas e situações individuais exigem validação trabalhista.",
     icon="⚖️",
 )
+exibir_orientacao()
+legenda_dias()
 base = carregar_base_ou_parar()
 colaboradores = base["Colaboradores"].copy()
 equipes = base["Equipes"]
@@ -45,7 +57,7 @@ with st.container(border=True):
         abas = ["Cobertura", "Escala individual", "Salário-hora"]
         if "Obras" in base:
             abas.append("Obras 7 dias")
-        abas.append("Ajustar escala")
+        abas.extend(["Consultar escala", "Ajustar escala"])
         modo = st.segmented_control(
             "Veja", abas,
             default="Cobertura", required=True, key="exibicao_escala",
@@ -69,11 +81,11 @@ with st.container(border=True):
             obra = st.selectbox("Canteiro", ["Todas", *obras], format_func=lambda c: obras.get(c, "As duas obras"),
                                key="escala_obra", width=285)
 
-if modo == "Ajustar escala":
-    exibir_ajustes_escala(base)
+if modo in {"Ajustar escala", "Consultar escala"}:
+    exibir_ajustes_escala(base, locais, consulta=modo == "Consultar escala")
 elif modo == "Obras 7 dias":
     exibir_escala_obras(base, semana, PERIODO_INICIO, PERIODO_FIM,
-                       None if obra == "Todas" else obra, chave="guia_obras")
+                       None if obra == "Todas" else obra, chave="guia_obras", feriados_locais=locais)
 elif modo == "Salário-hora":
     with st.container(horizontal=True, wrap=True):
         with st.container(width=220):
@@ -126,12 +138,18 @@ else:
         turmas = turmas.rename(columns=lambda turma: turma if turma == "Histórica" else f"Turma {turma}")
         grade = turmas.join(por_dia.rename(columns={"Trabalho": "Trabalham", "Folga remunerada": "Folgam"}))
         grade.index.name = "Dia"
-        st.dataframe(grade.reset_index(), hide_index=True, alt="Dias de trabalho, folgas e cobertura por turma")
+        grade = grade.reset_index()
+        datas = [inicio + timedelta(days=i) for i in range(7)]
+        grade.insert(0, "Data", [dia.strftime("%d/%m/%Y") for dia in datas])
+        grade.insert(2, "Tipo de dia", [classificar_dia(dia, locais)[1] for dia in datas])
+        st.dataframe(destacar_linhas(grade, datas, locais), hide_index=True,
+                     alt="Dias de trabalho, folgas e cobertura por turma")
     else:
         escala["equipe"] = escala["equipe_id"].map(mapa_equipes)
-        detalhe = escala[["data", "dia_semana", "nome_ficticio", "equipe", "turma", "situacao", "horas_planejadas"]]
+        detalhe = escala[["data", "dia_semana", "nome_ficticio", "equipe", "turma", "situacao", "horas_planejadas"]].copy()
+        detalhe.insert(2, "Tipo de dia", [classificar_dia(dia.date(), locais)[1] for dia in detalhe["data"]])
         st.dataframe(
-            detalhe, hide_index=True, height=355,
+            destacar_linhas(detalhe, detalhe["data"], locais), hide_index=True, height=355,
             column_config={
                 "data": st.column_config.DateColumn("Data", format="DD/MM/YYYY"),
                 "dia_semana": "Dia",

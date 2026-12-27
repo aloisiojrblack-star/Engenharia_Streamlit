@@ -1,7 +1,7 @@
 // Fatos financeiros sintéticos. Competência, faturamento e caixa têm chaves próprias.
 export function gerarDadosFinancas({
   ordens, contratos, compras, folha, dadosComerciais, dadosEstoque, dadosLocacaoTI,
-  addDays, monthStart, monthEnd, periodEnd, round2,
+  addDays, monthStart, monthEnd, periodEnd, mesesBase, round2,
 }) {
   const id = (prefixo, linhas) => `${prefixo}${String(linhas.length + 1).padStart(5, "0")}`;
   const observada = (data) => data && data <= periodEnd ? data : null;
@@ -17,7 +17,7 @@ export function gerarDadosFinancas({
   const orcamentos = [];
   const porContrato = new Map(contratos.map((c) => [c.contrato_id, c.cliente_ficticio]));
   const concluidas = ordens.filter((os) => os.data_conclusao && os.data_conclusao <= periodEnd);
-  const saldoInicial = 2220000;
+  const saldoInicial = 3700000;
 
   const registrarResultado = (registro) => {
     const item = {
@@ -215,16 +215,16 @@ export function gerarDadosFinancas({
     registrarSaida("Fornecedores", compra.compra_id, compra.data_compra, compra.data_pagamento,
       compra.data_pagamento, compra.valor_base);
   }
-  for (let m = 0; m < 18; m++) {
+  for (let m = 0; m < mesesBase; m++) {
     const mes = monthStart(m);
     const sequenciaFolha = folha.filter((p) => p.competencia.getTime() === mes.getTime());
     const vencimento = addDays(monthEnd(m), 5);
-    registrarSaida("Folha", `Folha ${m + 1}/18`, monthEnd(m), vencimento,
+    registrarSaida("Folha", `Folha ${m + 1}/${mesesBase}`, monthEnd(m), vencimento,
       vencimento, sequenciaFolha.reduce((s, f) => s + f.liquido_demonstrativo, 0));
     const dia = addDays(mes, 5 + m % 4);
-    registrarSaida("Despesas fixas", `Base fixa ${m + 1}/18`, mes, dia, dia, 44000 + (m % 5) * 2300 + m * 225);
+    registrarSaida("Despesas fixas", `Base fixa ${m + 1}/${mesesBase}`, mes, dia, dia, 44000 + (m % 5) * 2300 + m * 225);
     const entrega = addDays(monthEnd(m), 13 + m % 5);
-    registrarSaida("Compras comprometidas", `Insumos por encomenda ${m + 1}/18`, addDays(mes, 19), entrega,
+    registrarSaida("Compras comprometidas", `Insumos por encomenda ${m + 1}/${mesesBase}`, addDays(mes, 19), entrega,
       entrega, 26500 + m % 7 * 4500);
   }
   const baixado = new Map();
@@ -233,7 +233,7 @@ export function gerarDadosFinancas({
     if (evento.tipo === "Renegociação") vencimento.set(evento.titulo_id, evento.data_novo_vencimento);
     else baixado.set(evento.titulo_id, (baixado.get(evento.titulo_id) ?? 0) + evento.valor_evento);
   }
-  const primeiraSemana = addDays(periodEnd, 2); // 01 e 02/07/2028, primeiro intervalo de caixa
+  const primeiraSemana = addDays(periodEnd, 7 - periodEnd.getDay());
   const entradasSemana = titulos.filter((t) => vencimento.get(t.titulo_id) <= primeiraSemana)
     .reduce((s, t) => s + Math.max(0, t.valor_titulo - (baixado.get(t.titulo_id) ?? 0)), 0);
   const saldoCorte = saldoInicial + eventos.filter((e) => e.tipo === "Pagamento").reduce((s, e) => s + e.valor_evento, 0)

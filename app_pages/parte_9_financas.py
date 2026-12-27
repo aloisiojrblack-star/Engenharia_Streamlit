@@ -12,6 +12,7 @@ from src.formatadores import moeda_br
 from src.parte9_caixa import parametro_fin
 from src.parte9_financas import ATIVIDADES_MIX, ETAPAS_PARTE_9, PremissasCenario, construir_etapa_financas
 from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui_comparacao_financeira import exibir_comparacao_financeira
 
 
 st.title("Finanças e Rentabilidade", icon=":material/monitoring:")
@@ -22,38 +23,50 @@ detalhes = {
     "P081": "Lançamentos", "P082": "Origens", "P083": "Notas", "P084": "Baixas",
     "P085": "Compromissos", "P086": "Ordens", "P087": "Rotas", "P089": "Por origem", "P090": "Desvios",
 }
+COMPARACAO_ANUAL = "2027 × 2028"
+RECORTES_DEMO = {
+    "P082": (date(2028, 7, 1), date(2028, 9, 30)),
+    "P088": (date(2028, 4, 1), date(2028, 6, 30)),
+    "P089": (date(2028, 4, 1), date(2028, 6, 30)),
+}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_9), format_func=lambda c: f"{c} · {ETAPAS_PARTE_9[c].titulo}",
         key="parte9_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     por_posicao = codigo in {"P084", "P085"}
+    periodo = st.empty()
+    modos = ["Gráfico", "Registros"]
+    if codigo in detalhes:
+        modos.append(detalhes[codigo])
+    if codigo == "P081":
+        modos.append(COMPARACAO_ANUAL)
+    if codigo in {"P088", "P089"}:
+        modos.append("Simular")
+    modo = st.segmented_control("Exibição", modos, default="Gráfico", required=True, key=f"parte9_modo_{codigo}")
     if por_posicao:
         inicio = PERIODO_INICIO
-        fim = st.date_input("Posição em", PERIODO_FIM, min_value=PERIODO_INICIO, max_value=PERIODO_FIM,
-                            format="DD/MM/YYYY", key="parte9_corte", width=165)
-    else:
-        padrao = date(2028, 4, 1) if codigo in {"P082", "P088", "P089"} else PERIODO_INICIO
-        intervalo = st.date_input(
-            "Período", (padrao, PERIODO_FIM), min_value=PERIODO_INICIO, max_value=PERIODO_FIM, format="DD/MM/YYYY",
-            key="parte9_janela_recente" if codigo in {"P082", "P088", "P089"} else "parte9_janela",
-            width=LARGURA_FILTRO_PRINCIPAL,
+        fim = periodo.date_input("Posição em", PERIODO_FIM, min_value=PERIODO_INICIO, max_value=PERIODO_FIM,
+                                 format="DD/MM/YYYY", key="parte9_corte", width=165)
+    elif modo != COMPARACAO_ANUAL:
+        padrao = RECORTES_DEMO.get(codigo, (PERIODO_INICIO, PERIODO_FIM))
+        intervalo = periodo.date_input(
+            "Período", padrao, min_value=PERIODO_INICIO, max_value=PERIODO_FIM, format="DD/MM/YYYY",
+            key=f"parte9_janela_{codigo}" if codigo in RECORTES_DEMO else "parte9_janela", width=LARGURA_FILTRO_PRINCIPAL,
         )
         if len(intervalo) != 2:
             st.info("Selecione o início e o fim do período.")
             st.stop()
         inicio, fim = intervalo
-    modos = ["Gráfico", "Registros"]
-    if codigo in detalhes:
-        modos.append(detalhes[codigo])
-    if codigo in {"P088", "P089"}:
-        modos.append("Simular")
-    modo = st.segmented_control("Exibição", modos, default="Gráfico", required=True, key=f"parte9_modo_{codigo}")
 
 filtros = {}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     if codigo not in {"P085", "P088", "P089"}:
         with st.popover("Filtros", icon=":material/filter_list:"):
+            if codigo == "P081":
+                segmentos = sorted(base["Contratos"]["segmento"].dropna().unique())
+                filtros["segmentos"] = st.multiselect("Segmentos", segmentos, placeholder="Todos os segmentos",
+                                                      key="parte9_segmentos")
             if codigo in {"P081", "P082", "P083", "P084", "P087"}:
                 clientes = base["Contratos"].set_index("contrato_id")["cliente_ficticio"].to_dict()
                 filtros["contrato_id"] = st.selectbox(
@@ -77,6 +90,15 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         filtros["agrupamento"] = st.slider("Parcela do ganho com agrupamento", 0, 100, 100, format="%d%%",
                                           key="parte9_agrupamento", width=240) / 100
     ajuda = st.popover("Como ler", icon=":material/info:")
+
+if modo == COMPARACAO_ANUAL:
+    with ajuda:
+        st.write("Compara doze pares de meses de 2027 e 2028, incluindo serviços, vendas, locação e comissões. "
+                 "A margem percentual usa a contribuição dividida pela receita líquida de cada mês. "
+                 "A diferença entre margens percentuais é mostrada em pontos percentuais. "
+                 "A variação relativa em reais requer valor positivo em 2027.")
+    exibir_comparacao_financeira(base, **filtros)
+    st.stop()
 
 if codigo == "P088":
     filtros["pesos"] = st.session_state.get("parte9_mix_atual")

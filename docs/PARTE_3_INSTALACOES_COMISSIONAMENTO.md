@@ -87,7 +87,7 @@ Uma instalação é completa apenas quando todos os itens previstos — document
 
 A base adiciona 24 instalações, 144 requisitos de prontidão, 48 janelas, 96 registros de avanço, 72 ativos elétricos, 108 inspeções, 96 testes, 72 pendências, 96 registros de horas e 96 itens de entrega.
 
-As chaves são únicas e as relações com contratos, ativos, equipes e instalações são validadas antes da renderização. Datas permanecem dentro do intervalo de 01/01/2027 a 30/06/2028. Os testes verificam fórmulas, limites, relações e as dez etapas no `AppTest` do Streamlit.
+As chaves são únicas e as relações com contratos, ativos, equipes e instalações são validadas antes da renderização. A base operacional cobre de 01/01/2027 a 31/12/2028. Os testes verificam fórmulas, limites, relações e as dez etapas no `AppTest` do Streamlit.
 
 ## Limitações de segurança e uso
 

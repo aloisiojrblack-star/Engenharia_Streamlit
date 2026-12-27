@@ -11,6 +11,7 @@ from src.parte9_financas import (
     ATIVIDADES_MIX,
     ETAPAS_PARTE_9,
     PremissasCenario,
+    comparar_anos_financeiros,
     construir_etapa_financas,
     decompor_orcamento,
     resultado_itens,
@@ -38,8 +39,39 @@ def test_margem_contrato_reconcilia_receita_e_custos_permanecendo_aditiva(base_d
     assert d["valor_contribuicao"].sum() == pytest.approx(painel.detalhe["valor_contribuicao"].sum())
 
 
+def test_margem_por_segmento_filtra_resultado_e_lancamentos_juntos(base_demo):
+    contratos = base_demo["Contratos"].set_index("contrato_id")
+    segmento = contratos["segmento"].iloc[0]
+    painel = _painel(base_demo, "P081", segmentos=[segmento])
+    assert not painel.registros.empty
+    assert painel.registros["segmento"].eq(segmento).all()
+    assert painel.detalhe["contrato_id"].map(contratos["segmento"]).eq(segmento).all()
+
+
+def test_comparacao_pareia_os_12_meses_e_concilia_margem_percentual(base_demo):
+    quadro = comparar_anos_financeiros(base_demo).set_index(["indicador", "mes"])
+    assert quadro.groupby(level="indicador").size().eq(12).all()
+    dezembros = quadro.xs(12, level="mes")
+    for ano in (2027, 2028):
+        esperado = resultado_itens(base_demo, pd.Timestamp(ano, 12, 1), pd.Timestamp(ano, 12, 31))
+        receita = esperado["valor_receita_liquida"].sum()
+        margem = esperado["valor_contribuicao"].sum()
+        valores = dezembros[f"valor_{ano}"]
+        assert receita > 0
+        assert valores["valor_receita_liquida"] == pytest.approx(receita)
+        assert valores["margem_pct"] == pytest.approx(margem / receita)
+    margem = dezembros.loc["margem_pct"]
+    assert margem["variacao"] == pytest.approx(round(100 * (margem["valor_2028"] - margem["valor_2027"]), 2))
+    custos = quadro.loc["valor_custos_variaveis"]
+    assert custos.loc[custos["variacao"].gt(0), "situacao"].eq("Piorou").all()
+    assert custos.loc[custos["variacao"].lt(0), "situacao"].eq("Melhorou").all()
+    vazio = comparar_anos_financeiros(base_demo, contrato_id="Inexistente")
+    assert vazio["variacao_pct"].isna().all()
+    assert vazio.loc[vazio["indicador"].eq("margem_pct"), "situacao"].eq("Sem base").all()
+
+
 def test_cliente_cresce_em_receita_com_queda_de_contribuicao(base_demo):
-    painel = _painel(base_demo, "P082", inicio=date(2028, 4, 1))
+    painel = _painel(base_demo, "P082", inicio=date(2028, 7, 1), fim=date(2028, 9, 30))
     dados = painel.registros
     assert dados["alerta"].any()
     assert dados["alerta"].eq(dados["valor_variacao_receita"].gt(0) & dados["valor_variacao_contribuicao"].lt(0)).all()

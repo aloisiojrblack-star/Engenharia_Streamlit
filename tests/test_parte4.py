@@ -30,9 +30,9 @@ def test_dois_canteiros_cobertos_inclusive_no_domingo_e_folgas_alternadas(base_d
     escala = gerar_escala_obras(base_demo, PERIODO_INICIO, PERIODO_FIM)
     cobertura = cobertura_diaria_obras(escala)
     assert cobertura["equipe_id"].nunique() == 2
-    assert cobertura.groupby("obra_id").size().eq(539).all()
+    assert cobertura.groupby("obra_id").size().eq(728).all()
     domingos = cobertura[cobertura["dia"].eq("Domingo")]
-    assert domingos.groupby("obra_id").size().eq(77).all()
+    assert domingos.groupby("obra_id").size().eq(104).all()
     assert domingos["pessoas_trabalho"].eq(4).all()
     assert cobertura["pessoas_trabalho"].ge(4).all()
 

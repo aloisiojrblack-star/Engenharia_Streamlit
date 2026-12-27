@@ -41,7 +41,8 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
                             format="DD/MM/YYYY", key=f"parte8_corte_{inicio:%Y%m}", width=165)
     else:
         agenda = codigo == "P073"
-        valor = (date(2028, 6, 1), date(2028, 7, 31)) if agenda else (PERIODO_INICIO, PERIODO_FIM)
+        mes_seguinte = (pd.Timestamp(PERIODO_FIM) + pd.offsets.MonthEnd()).date()
+        valor = (PERIODO_FIM.replace(day=1), mes_seguinte) if agenda else (PERIODO_INICIO, PERIODO_FIM)
         intervalo = st.date_input(
             "Janela da agenda" if agenda else "Período", valor, min_value=PERIODO_INICIO,
             max_value=horizonte if agenda else PERIODO_FIM, format="DD/MM/YYYY",

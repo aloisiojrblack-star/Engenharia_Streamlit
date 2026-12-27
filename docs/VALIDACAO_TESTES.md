@@ -26,6 +26,7 @@ Cobertura funcional atual:
 - dados: abas, chaves, período, e-mails fictícios e integridade referencial;
 - métricas: coerência de OS, margem, capacidade e visão executiva;
 - interface: entrada, execução de todas as páginas e correspondência dos dez títulos com o menu em `streamlit.testing.v1.AppTest`.
+- consolidação financeira: filtro por segmento em P081 reflete o mesmo conjunto de contratos nos totais e nos lançamentos.
 
 Na versão 0.4.1, o aceite inclui formato em reais nos registros, comparação tributária com base anterior zero e cobertura de sábado sem um sexto dia de trabalho por pessoa.
 
@@ -33,27 +34,24 @@ Na versão 0.4.1, o aceite inclui formato em reais nos registros, comparação t
 
 A aba `Auditoria` deve mostrar `OK` para:
 
-- 720 ordens;
+- 960 ordens em 24 competências mensais;
 - 100 dashboards;
 - primeira data em 01/01/2027;
-- última data em 30/06/2028;
+- última data em 31/12/2028;
 - 40 pessoas;
 - 18 contratos;
 - 36 ativos industriais;
-- 360 eventos de manutenção;
-- 648 leituras mensais de ativos;
+- 480 eventos de manutenção;
+- 864 leituras mensais de ativos;
 - 24 instalações e 144 requisitos de prontidão;
 - 48 janelas de parada e 96 registros de avanço;
 - 72 ativos elétricos e 108 inspeções;
 - 96 testes, 72 pendências, 96 registros de horas e 96 itens de entrega;
-- 2 obras e equipes dedicadas, 16 membros, 966 diários e 216 posições mensais de obra;
-- 450 agendamentos, 320 apontamentos, 782 visitas de limpeza e 159 posições de aceite;
-- 216 oportunidades, 72 orçamentos, 432 itens e 26 medições de propostas;
-- 67 parcelas de comissão, 36 intermediações, 12 ciclos de renovação, 25 coberturas e 164 parcelas contratadas;
-- 24 itens, 36 posições e 1.355 movimentos de estoque, 469 pedidos, 54 cotações e 180 contagens;
-- 12 equipamentos de locação, 188 reservas e propostas, 175 vistorias de devolução, 7 calendários de SLA, 28 ativos de TI e 1.134 chamados;
-- 1.220 itens de resultado, 614 medições, 1.143 títulos, 1.299 eventos de recebimento e 303 linhas de orçamento.
-- 1.417 eventos de status de OS e 100 etapas implementadas.
+- 2 obras e equipes dedicadas, 16 membros e volumes das tabelas operacionais calculados pelo gerador;
+- 288 oportunidades e 576 vendas fictícias;
+- 12 equipamentos de locação, 7 calendários de SLA, 28 ativos de TI e 1.512 chamados;
+- 1.596 itens de resultado, 1.491 títulos, 399 linhas de orçamento e conciliações financeiras;
+- histórico de status de OS e 100 etapas implementadas;
 - marcador de base fictícia.
 
 A validação Python adiciona chaves únicas, relações e domínio de e-mail.
@@ -78,6 +76,14 @@ A validação local da navegação lateral em Chrome percorreu os dez painéis e
 
 Na escala 5x2, a validação local em Chrome conferiu a troca dominical com cancelamento e salvamento. Também montou fevereiro de 2027 em branco, preencheu as folgas em lote e confirmou a revisão. Em perfil de iPhone 13 emulado, conferiu seleção, prévia e cancelamento em largura de 390 px. A persistência local foi verificada por testes de revisão em SQLite com dados fictícios.
 
+Na revisão do calendário 5x2, a suíte passou com 149 testes. Em Chrome, a consulta e o CSV sinalizaram 01/05/2027 como feriado em um sábado. O teste confirmou geração mensal, salvamento e consulta da revisão, além de geração semanal seguida de cancelamento da prévia. O manual de 11 páginas foi renderizado e o arquivo baixado correspondeu ao PDF revisado. A consulta semanal e o botão do manual foram conferidos em iPhone emulado.
+
+Na inclusão do calendário paulista, a suíte passou com 151 testes. Em Chrome, foram conferidas as cores no cabeçalho e nas células da consulta para sábado, domingo, 1º de maio e 9 de julho, além da inclusão de 8 de dezembro como feriado municipal de Guarulhos na sessão. A consulta semanal com rolagem interna foi verificada em perfil emulado de iPhone 13.
+
+Na ampliação para 2027 e 2028 completos, a planilha foi reaberta com 93 abas e 90 verificações `OK` na aba Auditoria. A validação Python da base passou em 157 verificações e a suíte teve 154 testes aprovados. O notebook foi executado do início ao fim. Em Chrome, foram conferidos o PDF de duas páginas, o Carnaval em 29/02/2028, a consulta até 31/12/2028, os gráficos e o CSV financeiro. A comparação foi aberta também em perfil emulado de iPhone 13. A validação ocorreu no ambiente local.
+
+Na inclusão do aniversário da capital, 15 testes da Escala 5x2 passaram. Em Chrome, foram conferidos o destaque verde e o rótulo municipal em 25/01/2027 e 25/01/2028, além do download dos dois PDFs atualizados.
+
 ## Antes de publicar
 
 Execute `VALIDAR_ANTES_PUBLICAR.cmd`. Depois, revise o diff:
@@ -85,7 +91,7 @@ Execute `VALIDAR_ANTES_PUBLICAR.cmd`. Depois, revise o diff:
 ```powershell
 git status --short
 git diff --check
-git diff -- . ':!outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.xlsx'
+git diff -- . ':!outputs/projeto_engenharia_v1/*.xlsx'
 ```
 
 Pesquise padrões sensíveis sem exibir valores:

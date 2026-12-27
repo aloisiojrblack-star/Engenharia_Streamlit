@@ -18,7 +18,7 @@ Abra a planilha e confirme a aba `Auditoria`. Revise capturas e documentos procu
 3. Clique em **Add repository** e confirme que a branch selecionada é `main`.
 4. Em **History**, confira o commit inicial (P001–P040) e os commits separados das Partes 5 a 10. O [CHANGELOG](../CHANGELOG.md) registra a evolução das versões.
 
-Na revisão do commit, confirme a presença de `requirements.txt`, `.streamlit/config.toml` e `outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.xlsx`. Ambiente virtual, temporários e credenciais devem ficar excluídos pelo [`.gitignore`](../.gitignore). [Como adicionar um repositório local no Windows](https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-a-repository-from-your-local-computer-to-github-desktop?platform=windows)
+Na revisão do commit, confirme a presença de `requirements.txt`, `.streamlit/config.toml`, `outputs/projeto_engenharia_v1/base_dados_engenharia_24_meses.xlsx` e dos PDFs em `output/pdf`. Ambiente virtual, temporários e credenciais devem ficar excluídos pelo [`.gitignore`](../.gitignore). [Como adicionar um repositório local no Windows](https://docs.github.com/en/desktop/adding-and-cloning-repositories/adding-a-repository-from-your-local-computer-to-github-desktop?platform=windows)
 
 ## 3. Publicar o repositório público
 

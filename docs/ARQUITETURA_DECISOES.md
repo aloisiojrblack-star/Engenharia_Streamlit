@@ -37,7 +37,7 @@ Planilha fictícia
 
 **Decisão:** a primeira versão lê uma única planilha versionada.
 
-**Por quê:** é portátil, revisável por pessoas não técnicas e suficiente para 18 meses sintéticos.
+**Por quê:** é portátil, revisável por pessoas não técnicas e suficiente para os 24 meses sintéticos.
 
 **Limite:** Excel não é banco transacional. Para produção, substituir a origem por uma camada de repositório, sem alterar funções de domínio e páginas.
 

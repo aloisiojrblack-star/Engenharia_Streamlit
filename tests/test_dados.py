@@ -12,12 +12,12 @@ def test_base_contem_abas_obrigatorias_e_passou_na_auditoria(base_demo):
     assert auditoria["status"].eq("OK").all(), auditoria.to_dict("records")
 
 
-def test_base_cobre_dezoito_meses_e_usa_identidades_ficticias(base_demo):
+def test_base_cobre_dois_anos_completos_e_usa_identidades_ficticias(base_demo):
     ordens = base_demo["Ordens_Servico"]
     meses = pd.to_datetime(ordens["data_abertura"]).dt.to_period("M").nunique()
-    assert meses == 18
+    assert meses == 24
     assert ordens["data_abertura"].min() == pd.Timestamp("2027-01-01")
-    assert ordens["data_abertura"].max() == pd.Timestamp("2028-06-30")
+    assert ordens["data_abertura"].max() == pd.Timestamp("2028-12-31")
     assert base_demo["Colaboradores"]["email_ficticio"].str.endswith("@example.com").all()
     assert base_demo["Fornecedores"]["email_ficticio"].str.endswith("@example.com").all()
 

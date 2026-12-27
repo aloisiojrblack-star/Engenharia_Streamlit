@@ -12,7 +12,7 @@ import { gerarDadosFinancas } from "./dados_financas.mjs";
 const projectRoot = process.cwd();
 const outputDir = path.join(projectRoot, "outputs", "projeto_engenharia_v1");
 const previewDir = path.join(projectRoot, "tmp", "workbook_previews");
-const outputPath = path.join(outputDir, "base_dados_engenharia_18_meses.xlsx");
+const outputPath = path.join(outputDir, "base_dados_engenharia_24_meses.xlsx");
 const pythonPath = path.join(projectRoot, ".venv", "Scripts", "python.exe");
 
 await fs.mkdir(outputDir, { recursive: true });
@@ -53,7 +53,8 @@ const randomDateInMonth = (offset) => {
 };
 const maxDate = (a, b) => (a > b ? a : b);
 const minDate = (a, b) => (a < b ? a : b);
-const periodEnd = new Date(2028, 5, 30);
+const mesesBase = 24;
+const periodEnd = monthEnd(mesesBase - 1);
 const isoDate = (date) => date.toISOString().slice(0, 10);
 
 const catalogJson = execFileSync(
@@ -207,14 +208,14 @@ const atividades = [
 ];
 const priorities = ["Baixa", "Média", "Alta", "Crítica"];
 const ordens = [];
-for (let month = 0; month < 18; month += 1) {
+for (let month = 0; month < mesesBase; month += 1) {
   for (let sequence = 0; sequence < 40; sequence += 1) {
     const orderNumber = month * 40 + sequence + 1;
     let opened = randomDateInMonth(month);
     if (orderNumber === 1) opened = new Date(2027, 0, 1);
-    if (month === 17 && sequence === 39) opened = new Date(2028, 5, 30);
+    if ((month === 17 || month === mesesBase - 1) && sequence === 39) opened = monthEnd(month);
     const due = addDays(opened, rng.int(5, 32));
-    const recent = opened >= new Date(2028, 3, 1);
+    const recent = (month >= 15 && month <= 17) || month >= mesesBase - 3;
     const status = recent
       ? rng.pick(["Concluída", "Em execução", "Aberta", "Planejada", "Aguardando material"])
       : rng.pick(["Concluída", "Concluída", "Concluída", "Concluída", "Em execução"]);
@@ -350,7 +351,7 @@ for (let index = 0; index < ordensComAtivo.length; index += 1) {
 }
 
 const leiturasAtivos = [];
-for (let month = 0; month < 18; month += 1) {
+for (let month = 0; month < mesesBase; month += 1) {
   for (let index = 0; index < ativos.length; index += 1) {
     const ativo = ativos[index];
     const horasProgramadas = ativo.horas_programadas_dia * monthEnd(month).getDate();
@@ -686,7 +687,7 @@ for (let index = 0; index < 24; index += 1) {
 }
 
 const compras = [];
-for (let month = 0; month < 18; month += 1) {
+for (let month = 0; month < mesesBase; month += 1) {
   for (let sequence = 0; sequence < 15; sequence += 1) {
     const purchaseDate = randomDateInMonth(month);
     const base = rng.int(450, 28000);
@@ -711,7 +712,7 @@ for (let month = 0; month < 18; month += 1) {
 }
 
 const folha = [];
-for (let month = 0; month < 18; month += 1) {
+for (let month = 0; month < mesesBase; month += 1) {
   const competence = monthStart(month);
   const reference = monthEnd(month);
   const divisor = reference >= new Date(2027, 11, 16) ? 200 : 210;
@@ -764,13 +765,13 @@ while (week <= periodEnd) {
   week = addDays(week, 7);
 }
 
-const dadosObras = gerarDadosObras({ contratos, addDays, monthEnd, round2 });
+const dadosObras = gerarDadosObras({ contratos, addDays, monthEnd, round2, periodEnd, mesesBase });
 equipes.push(...dadosObras.equipes);
-const dadosCampo = gerarDadosCampo({ ordens, colaboradores, contratos, addDays, monthStart, round2, periodEnd });
-const dadosComerciais = gerarDadosComerciais({ contratos, instalacoes, addDays, monthStart, round2, periodEnd });
+const dadosCampo = gerarDadosCampo({ ordens, colaboradores, contratos, addDays, monthStart, round2, periodEnd, mesesBase });
+const dadosComerciais = gerarDadosComerciais({ contratos, instalacoes, addDays, monthStart, round2, periodEnd, mesesBase });
 const dadosEstoque = gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras: dadosObras.abas.Obras,
-  addDays, monthStart, round2, periodEnd });
-const dadosLocacaoTI = gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, round2, periodEnd });
+  addDays, monthStart, round2, periodEnd, mesesBase });
+const dadosLocacaoTI = gerarDadosLocacaoTI({ contratos, addDays, monthStart, monthEnd, round2, periodEnd, mesesBase });
 const eventosStatusOS = [];
 const reaberta = ordens.find((os) => os.data_abertura >= monthStart(12) &&
   os.data_conclusao && os.data_conclusao >= addDays(os.data_abertura, 8));
@@ -792,13 +793,13 @@ for (const os of ordens) {
 }
 const dadosFinancas = gerarDadosFinancas({
   ordens, contratos, compras, folha, dadosComerciais, dadosEstoque, dadosLocacaoTI,
-  addDays, monthStart, monthEnd, periodEnd, round2,
+  addDays, monthStart, monthEnd, periodEnd, mesesBase, round2,
 });
 
 const parametros = [
   ["projeto", "Projeto Engenharia 2027", "Identificação do portfólio", "interno"],
   ["periodo_inicio", "2027-01-01", "Início da base fictícia", "projeto"],
-  ["periodo_fim", "2028-06-30", "Fim dos 18 meses", "projeto"],
+  ["periodo_fim", isoDate(periodEnd), `Fim dos ${mesesBase} meses`, "projeto"],
   ["dados_ficticios", "SIM", "Não contém dados pessoais ou empresariais reais", "segurança"],
   ["corte_cbs_ibs", "2027-03-01", "Data aplicada após acordo homologado em 21/12/2026", "fonte oficial"],
   ["aliquota_cbs_padrao_2027", 0.104, "Parâmetro padrão geral; validar exceções", "Ministério da Fazenda"],
@@ -883,7 +884,7 @@ const readme = workbook.worksheets.add("LEIA-ME");
 readme.showGridLines = false;
 readme.tabColor = navy;
 readme.mergeCells("A1:H2");
-readme.getRange("A1").values = [["BASE FICTÍCIA — SERVIÇOS DE ENGENHARIA | 18 MESES"]];
+readme.getRange("A1").values = [[`BASE FICTÍCIA — SERVIÇOS DE ENGENHARIA | ${mesesBase} MESES`]];
 readme.getRange("A1:H2").format = {
   fill: navy,
   font: { name: "Aptos Display", bold: true, color: "#FFFFFF", size: 18 },
@@ -891,7 +892,7 @@ readme.getRange("A1:H2").format = {
 };
 readme.getRange("A4:B13").values = [
   ["Finalidade", "Simulação, testes, ensino e portfólio em Python/Streamlit"],
-  ["Período", "01/01/2027 a 30/06/2028"],
+  ["Período", `01/01/2027 a ${periodEnd.toLocaleDateString("pt-BR")}`],
   ["Natureza", "100% fictícia; pessoas, clientes, fornecedores e documentos são demonstrações"],
   ["Abas", "Engenharia, operação, comercial, estoque, locação, suporte de TI e finanças"],
   ["CBS/IBS", "A base usa 01/03/2027 como corte excepcional e parâmetros gerais explícitos"],
@@ -962,23 +963,23 @@ audit.getRange("A2:A21").values = [
   ["Horas de instalação"], ["Entregas técnicas"], ["Marcador de dados fictícios"],
 ];
 audit.getRange("C2:C21").values = [
-  ["720 registros"], ["100 códigos únicos"], ["01/01/2027"], ["30/06/2028"],
+  [`${ordens.length} registros`], ["100 códigos únicos"], ["01/01/2027"], [periodEnd.toLocaleDateString("pt-BR")],
   ["40 pessoas fictícias"], ["18 contratos fictícios"], ["36 ativos fictícios"],
-  [`${eventosManutencao.length} eventos fictícios`], ["648 leituras mensais"],
+  [`${eventosManutencao.length} eventos fictícios`], [`${leiturasAtivos.length} leituras mensais`],
   ["24 instalações fictícias"], ["144 requisitos"], ["48 janelas"], ["96 registros"],
   ["72 ativos elétricos"], ["108 inspeções"], ["96 testes"], ["72 pendências"],
   ["96 registros de horas"], ["96 itens de entrega"], ["SIM"],
 ];
 audit.getRange("B2:B21").formulas = [
-  [`=IF(COUNTA('Ordens_Servico'!A2:A721)=720,"OK","REVISAR")`],
+  [`=IF(COUNTA('Ordens_Servico'!A2:A${ordens.length + 1})=${ordens.length},"OK","REVISAR")`],
   [`=IF(COUNTA('Catalogo_100'!A2:A101)=100,"OK","REVISAR")`],
-  [`=IF(MIN('Ordens_Servico'!G2:G721)=DATE(2027,1,1),"OK","REVISAR")`],
-  [`=IF(MONTH(MAX('Ordens_Servico'!G2:G721))=6,"OK","REVISAR")`],
+  [`=IF(MIN('Ordens_Servico'!G2:G${ordens.length + 1})=DATE(2027,1,1),"OK","REVISAR")`],
+  [`=IF(MAX('Ordens_Servico'!G2:G${ordens.length + 1})=DATE(2028,12,31),"OK","REVISAR")`],
   [`=IF(COUNTA('Colaboradores'!A2:A41)=40,"OK","REVISAR")`],
   [`=IF(COUNTA('Contratos'!A2:A19)=18,"OK","REVISAR")`],
   [`=IF(COUNTA('Ativos'!A2:A37)=36,"OK","REVISAR")`],
   [`=IF(COUNTA('Eventos_Manutencao'!A2:A${eventosManutencao.length + 1})=${eventosManutencao.length},"OK","REVISAR")`],
-  [`=IF(COUNTA('Leituras_Ativos'!A2:A649)=648,"OK","REVISAR")`],
+  [`=IF(COUNTA('Leituras_Ativos'!A2:A${leiturasAtivos.length + 1})=${leiturasAtivos.length},"OK","REVISAR")`],
   [`=IF(COUNTA('Instalacoes'!A2:A25)=24,"OK","REVISAR")`],
   [`=IF(COUNTA('Prontidao_Instalacoes'!A2:A145)=144,"OK","REVISAR")`],
   [`=IF(COUNTA('Janelas_Parada'!A2:A49)=48,"OK","REVISAR")`],

@@ -22,17 +22,17 @@ Abra **Locação e Suporte de TI** no menu lateral. Selecione uma etapa, ajuste 
 - Para prazo aberto, a faixa de alerta vai de 80% até o limite contratado. No limite, o chamado aberto é vencido. Uma resposta ou resolução concluída exatamente no limite cumpre a meta.
 - Usuários afetados em P079 são somados por ocorrência. O indicador representa episódios de impacto. Indisponibilidade conta uma vez por intervalo sobreposto dentro do mesmo grupo.
 - A projeção de P080 multiplica o consumo até a posição pela razão entre dias do mês e dias decorridos. Os lançamentos de suporte têm duração registrada. A aprovação de excedente é tratada pela data informada no atendimento.
-- A base cobre 01/01/2027 a 30/06/2028. As reservas podem incluir entregas futuras em julho. A simulação de agenda é temporária, e as evidências de vistoria são descrições sintéticas dentro da planilha.
+- A base cobre 01/01/2027 a 31/12/2028. As reservas podem incluir entregas futuras em janeiro de 2029. A simulação de agenda é temporária, e as evidências de vistoria são descrições sintéticas dentro da planilha.
 
 ## Roteiro de demonstração
 
-1. Em **P071 → Registros**, use **30/06/2028** e compare a condição dos equipamentos com a próxima data livre.
-2. Em **P073 → Simular**, escolha **Plataforma tesoura de 10 m**. Use **08/07/2028** como primeiro e último dia locado, com zero dias de preparo e ida. Teste primeiro com zero dias de retirada e retorno e depois com um dia. A segunda simulação mostra a sobreposição.
+1. Em **P071 → Registros**, use **31/12/2028** e compare a condição dos equipamentos com a próxima data livre.
+2. Em **P073 → Simular**, escolha **Plataforma tesoura de 10 m**. Use **08/01/2029** como primeiro e último dia locado, com zero dias de preparo e ida. Teste primeiro com zero dias de retirada e retorno e depois com um dia. A segunda simulação mostra a sobreposição.
 3. Em **P077 → Alertas**, use o período até **30/06/2028** e compare os minutos consumidos com a meta. Em **P078 → Por cliente**, confira numerador, denominador e reaberturas.
 4. Em **P080**, selecione **06/2028**, antecipe a data de posição para observar o saldo projetado e volte para **30/06/2028 → Excedentes** para ver os atendimentos a aprovar.
 
 ## Base e verificação
 
-A Parte 8 acrescenta 11 tabelas. A frota tem 12 equipamentos e o suporte de TI tem sete contratos de demonstração, 28 ativos e 1.134 chamados. As regras ficam em `src/parte8_locacao.py` e `src/parte8_suporte.py`. O notebook reproduz ocupação e os tempos de SLA. [Dicionário de dados](DICIONARIO_DADOS.md) · [Protocolo de validação](VALIDACAO_TESTES.md).
+A Parte 8 acrescenta 11 tabelas. A frota tem 12 equipamentos e o suporte de TI tem sete contratos de demonstração, 28 ativos e 1.512 chamados. As regras ficam em `src/parte8_locacao.py` e `src/parte8_suporte.py`. O notebook reproduz ocupação e os tempos de SLA. [Dicionário de dados](DICIONARIO_DADOS.md) · [Protocolo de validação](VALIDACAO_TESTES.md).
 
 No Windows, o Chromium conferiu o gráfico da frota, os registros, a simulação de reservas, a exportação CSV e os alertas de SLA em 390, 768 e 1366 px. A largura de celular foi emulada. A conferência em Safari e em aparelhos físicos fica para a homologação.

@@ -8,7 +8,7 @@ Abra **Dados e Automações** no menu lateral. Use o seletor de etapa, as visõe
 |---|---|---|
 | P091 · Modelo de dados | Dicionário, chaves de OS, ativos, materiais, horas, medições e finanças | Histórico de status de OS, visão do grão de cada entidade e exemplo de junção agregada |
 | P092 · Dicionário de indicadores | Premissas nas páginas e documentos temáticos das Partes 1–9 | Consulta estruturada com um indicador de referência para cada etapa, fórmula, fonte, data, unidade, exclusões, responsável e tratamento de ausentes ou zero |
-| P093 · Base demonstrativa | Excel determinístico de 18 meses com parada entre meses, medição parcial, devolução de material e conflito de reserva | Evento explícito de reabertura de OS e recorte de seis meses com referências aos cinco casos |
+| P093 · Base demonstrativa | Excel determinístico de 24 meses com parada entre meses, medição parcial, devolução de material e conflito de reserva | Evento explícito de reabertura de OS e recorte de janeiro a junho de 2028 com referências aos cinco casos |
 | P094 · Importar e validar | Leitura do Excel oficial e auditoria de integridade em Python | Importação de remessas de OS em CSV e XLSX com validação e motivo de rejeição por linha |
 | P095 · Atualização incremental | Base gerada em lote | Atualização por origem, OS e revisão em SQLite, com auditoria e reprocessamento idempotente |
 | P096 · App multipáginas | Navegação Streamlit e cálculos em `src/` | Consulta à configuração compartilhada do menu, com a Parte 10 incluída |

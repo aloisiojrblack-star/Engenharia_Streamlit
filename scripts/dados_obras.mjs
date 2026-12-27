@@ -1,7 +1,6 @@
 // Cenários determinísticos da Parte 4. O construtor principal escreve e audita o Excel.
-export function gerarDadosObras({ contratos, addDays, monthEnd, round2 }) {
+export function gerarDadosObras({ contratos, addDays, monthEnd, round2, periodEnd, mesesBase }) {
   const inicio = new Date(2027, 0, 4);
-  const fim = addDays(inicio, 77 * 7 - 1);
   const corte = new Date(2028, 3, 30);
   const dias = (a, b) => Math.round((a - b) / 86_400_000);
   const fracao = (data, de, ate) => Math.max(0, Math.min(1, (dias(data, de) + 1) / (dias(ate, de) + 1)));
@@ -15,7 +14,7 @@ export function gerarDadosObras({ contratos, addDays, monthEnd, round2 }) {
   ].map(([obraId, nome, unidade, contrato, equipe]) => ({
     obra_id: obraId, obra: nome, unidade, contrato_id: contrato.contrato_id,
     equipe_id: equipe.equipe_id, responsavel: equipe.gestor_ficticio, porte: "Grande",
-    data_inicio: inicio, data_fim: fim, data_corte: corte,
+    data_inicio: inicio, data_fim: periodEnd, data_corte: corte,
     valor_orcamento: contrato.valor_referencia, efetivo_minimo: 4,
   }));
   const ciclos = [
@@ -67,7 +66,7 @@ export function gerarDadosObras({ contratos, addDays, monthEnd, round2 }) {
         data_inicio_real: inicioPrevisto <= corte ? inicioPrevisto : null, data_fim_real: fimExecutado,
         peso_pct: peso, valor_orcado: orcamento,
       });
-      for (let m = 0; m < 18; m++) {
+      for (let m = 0; m < mesesBase; m++) {
         const data = monthEnd(m);
         const plano = fracao(data, addDays(inicio, de), addDays(inicio, ate));
         const fisico = fracao(data, inicioPrevisto, fimExecutado ?? fimPrevisto);

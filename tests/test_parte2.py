@@ -27,8 +27,8 @@ def test_parte_2_tem_os_dez_prompts_em_ordem():
 
 def test_base_de_manutencao_tem_chaves_e_vinculos_validos(base_demo):
     assert len(base_demo["Ativos"]) == 36
-    assert len(base_demo["Eventos_Manutencao"]) == 360
-    assert len(base_demo["Leituras_Ativos"]) == 648
+    assert len(base_demo["Eventos_Manutencao"]) == 480
+    assert len(base_demo["Leituras_Ativos"]) == 864
     assert ordens_manutencao(base_demo)["os_id"].is_unique
     assert eventos_manutencao(base_demo)["evento_id"].is_unique
     assert set(base_demo["Eventos_Manutencao"]["ativo_id"]).issubset(

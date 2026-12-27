@@ -14,7 +14,6 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
 TITULOS_PRINCIPAIS = {RAIZ / arquivo: titulo for arquivo, titulo, _ in PAGINAS_PRINCIPAIS}
 
-
 def test_parte_10_expoe_etapas_rejeicoes_e_mantem_recorte():
     app = AppTest.from_file(RAIZ / "app_pages" / "parte_10_dados.py").run(timeout=40)
     for codigo in [f"P{i:03d}" for i in range(91, 101)]:
@@ -58,6 +57,20 @@ def test_parte_9_percorre_etapas_e_recalcula_cenario():
     app.button(key="parte9_limpar_cenario").click().run(timeout=30)
     assert not app.exception
     assert {m.label: m.value for m in app.metric}["Variação na contribuição"] == "R$ 0,00"
+
+
+def test_parte_9_comparacao_anual_exibe_graficos_e_tabela_dos_12_meses():
+    app = AppTest.from_file(RAIZ / "app_pages" / "parte_9_financas.py").run(timeout=30)
+    app.segmented_control(key="parte9_modo_P081").select("2027 × 2028").run(timeout=30)
+    assert not app.exception and app.get("vega_lite_chart")
+    app.selectbox(key="parte9_indicador_anual").select("margem_pct").run(timeout=30)
+    app.segmented_control(key="parte9_vista_anual").select("Variações").run(timeout=30)
+    assert not app.exception and app.get("vega_lite_chart")
+    app.segmented_control(key="parte9_vista_anual").select("Registros").run(timeout=30)
+    assert not app.exception and app.download_button
+    tabela = app.dataframe[0].value
+    assert len(tabela) == 12 and tabela.iloc[-1]["Mês"] == "Dez"
+    assert "Variação (p.p.)" in tabela
 
 
 def test_parte_8_percorre_etapas_e_simula_conflito_de_reserva():
@@ -226,7 +239,9 @@ def test_guia_de_escala_tambem_mostra_as_duas_obras():
     app.segmented_control(key="exibicao_escala").select("Obras 7 dias").run(timeout=25)
     assert not app.exception
     app.selectbox(key="escala_obra").select("OB001").run(timeout=25)
-    assert app.dataframe[0].value["canteiro"].eq("Vale do Cedro").all()
+    grade = next(grade.proto.body for grade in app.get("html") if "Trabalho e folgas nas obras" in grade.proto.body)
+    assert grade.count(">Vale do Cedro</td>") == 2
+    assert "Sáb 09/01" in grade and "Dom 10/01" in grade
 
 
 def test_parte5_renderiza_todas_as_etapas_e_os_detalhamentos():

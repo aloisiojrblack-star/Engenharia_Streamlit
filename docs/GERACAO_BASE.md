@@ -35,7 +35,7 @@ VALIDAR_ANTES_PUBLICAR.cmd
 
 Uma mudança no gerador precisa preservar ou atualizar conscientemente:
 
-- intervalo de 18 meses;
+- 24 competências mensais completas, de janeiro de 2027 a dezembro de 2028;
 - quantidade e unicidade das chaves;
 - relações entre fatos e dimensões;
 - limites `aceita ≤ instalada ≤ prevista` e pesos de montagem iguais a 100%;

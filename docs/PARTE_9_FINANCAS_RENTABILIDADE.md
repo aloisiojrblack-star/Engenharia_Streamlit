@@ -17,7 +17,7 @@ Abra **Finanças e Rentabilidade** no menu lateral. Selecione a etapa e alterne 
 
 ## Premissas financeiras
 
-- A base cobre **01/01/2027 a 30/06/2028**. Os valores futuros da agenda de caixa são compromissos já conhecidos no corte. As semanas terminam no domingo. O cabeçalho do alerta mostra a data de fechamento da semana.
+- A base cobre **01/01/2027 a 31/12/2028**. Os valores futuros da agenda de caixa são compromissos já conhecidos no corte. As semanas terminam no domingo. O cabeçalho do alerta mostra a data de fechamento da semana.
 - A receita dos serviços é reconhecida na conclusão para análise gerencial. A Parte 9 tem títulos, medições e notas analíticas próprios. O módulo tributário usa a sua memória fiscal demonstrativa.
 - A representação usa a comissão adquirida, conforme o evento contratual da Parte 6. O valor do bem representado fica na análise comercial. A locação usa a diária e logística contratadas, com deduções e custos diretos demonstrativos. P075 detalha a manutenção e a depreciação da frota.
 - Na mobilização agrupada, a rota conjunta usa o maior custo de transporte e de tempo de trajeto do grupo. Diárias e hospedagem continuam por atendimento. O controle de agrupamento informa a parcela realizável dessa economia estimada.
@@ -27,14 +27,16 @@ Abra **Finanças e Rentabilidade** no menu lateral. Selecione a etapa e alterne 
 
 ## Roteiro para o portfólio
 
-1. Abra **P082 → Registros** e mantenha **01/04/2028 a 30/06/2028**. Confira os clientes com aumento da receita e queda da contribuição.
+1. Abra **P081 → 2027 × 2028**, selecione um indicador e alterne entre **Valores dos anos**, **Variações** e **Registros**. Compare dezembro em ambos os anos. Em **P082 → Registros**, confira os clientes no terceiro trimestre de 2028.
 2. Em **P083 → Notas**, identifique um item faturado em parcelas. Use **P084 → Baixas** para conferir pagamentos e créditos de um título com saldo aberto.
-3. Em **P085**, selecione **30/06/2028**. Compare o saldo de posição com o primeiro fechamento projetado abaixo do piso e abra **Compromissos** para conferir os vencimentos.
+3. Em **P085**, selecione **31/12/2028**. Compare o saldo de posição com o primeiro fechamento projetado abaixo do piso e abra **Compromissos** para conferir os vencimentos de janeiro de 2029.
 4. Em **P089 → Simular**, aumente o preço em **10%**, em seguida altere o custo de materiais. Compare os impactos na contribuição e no caixa e baixe o CSV.
 5. Em **P090 → Desvios**, examine um item com mudança de escopo e a reconciliação das demais parcelas.
 
 ## Base e verificação
 
-São nove tabelas financeiras com 1.220 itens de resultado, 614 medições, 483 itens de nota, 1.143 títulos, 1.299 eventos de recebimento, 394 saídas, 491 mobilizações, 303 linhas de orçamento e quatro parâmetros. O Excel contém controles de reconciliação entre serviços e medições e entre notas e títulos. O notebook reproduz o fluxo semanal e a simulação de cenário. [Dicionário de dados](DICIONARIO_DADOS.md) · [Protocolo de validação](VALIDACAO_TESTES.md).
+São nove tabelas financeiras, com 1.596 itens de resultado, 1.491 títulos e 399 linhas de orçamento. O Excel contém controles de reconciliação entre serviços e medições e entre notas e títulos. O notebook reproduz a comparação mensal, o fluxo semanal e a simulação de cenário. [Dicionário de dados](DICIONARIO_DADOS.md) · [Protocolo de validação](VALIDACAO_TESTES.md).
+
+O comparativo usa a competência dos lançamentos de serviços, comércio, locação e comissões, incluindo operações vinculadas ao cliente de referência. Segmento e cliente são aplicados aos dois anos. A margem mensal é a contribuição total dividida pela receita líquida total quando positiva. A diferença entre margens é dada em pontos percentuais. Para os valores monetários, a variação relativa exige uma base positiva em 2027. Uma redução de custos recebe a classificação **Melhorou**.
 
 No Windows, o Chromium conferiu gráfico e tabela em 360, 390, 768, 1024, 1366 e 1920 px. O alerta de caixa, o formulário e o CSV recalculado foram conferidos em 390, 768 e 1366 px. As larguras de celular foram emuladas. Safari e aparelhos físicos ficam para a homologação.

@@ -22,7 +22,7 @@ Abra **Obras, pintura e engenharia** no menu. Escolha a etapa P031–P040, a obr
 | Ampliação do Centro Logístico Vale do Cedro | Obras Horizonte | Turmas A e B, quatro pessoas em cada |
 | Modernização da Planta Industrial Serra Clara | Obras Serra | Turmas A e B, quatro pessoas em cada |
 
-O planejamento cobre 77 semanas por canteiro, de 04/01/2027 a 25/06/2028. A data de corte dos dados realizados é 30/04/2028. O modelo simula um turno diário, com pelo menos quatro pessoas em cada obra em todos os dias. Cada pessoa trabalha cinco dias de oito horas líquidas por semana e folga dois dias. O cenário adota 40 horas semanais durante todo o período.
+O planejamento cobre 104 semanas por canteiro, de 04/01/2027 a 31/12/2028. A data de corte dos dados realizados das obras é 30/04/2028. O modelo simula um turno diário, com pelo menos quatro pessoas em cada obra em todos os dias. Cada pessoa trabalha cinco dias de oito horas líquidas por semana e folga dois dias. O cenário adota 40 horas semanais durante todo o período.
 
 | Fase | Folgas da turma A | Folgas da turma B | Turma de domingo |
 |---|---|---|---|

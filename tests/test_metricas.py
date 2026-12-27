@@ -5,7 +5,7 @@ from src.metricas import capacidade_equipes, indicadores_executivos, margem_por_
 
 def test_indicadores_operacionais_sao_finitos_e_coerentes(base_demo):
     resumo = resumo_ordens(base_demo["Ordens_Servico"])
-    assert resumo["ordens"] == 720
+    assert resumo["ordens"] == 960
     assert 0 <= resumo["sla"] <= 1
     assert 0 <= resumo["retrabalho"] <= 1
     assert resumo["concluidas"] <= resumo["ordens"]

@@ -1,6 +1,6 @@
 # Projeto Engenharia 2027 — dashboards operacionais e regulatórios
 
-Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 18 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
+Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 24 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
 
 > Versão 1.0.0. Cem etapas em dez dashboards compactos, seis análises especializadas e uma base Excel auditada.
 
@@ -86,25 +86,25 @@ O catálogo registra **100 etapas implementadas**. [Catálogo P001–P100](docs/
 
 O relacionamento entre o catálogo e as 16 atividades empresariais informadas está em [docs/COBERTURA_ATIVIDADES.md](docs/COBERTURA_ATIVIDADES.md).
 
-## Base fictícia de 18 meses
+## Base fictícia de 24 meses
 
-Arquivo entregue: `outputs/projeto_engenharia_v1/base_dados_engenharia_18_meses.xlsx`.
+Arquivo entregue: `outputs/projeto_engenharia_v1/base_dados_engenharia_24_meses.xlsx`.
 
-- período: 01/01/2027 a 30/06/2028;
-- 720 ordens de serviço;
+- período: 01/01/2027 a 31/12/2028;
+- 960 ordens de serviço;
 - 8 equipes gerais, 40 pessoas fictícias no cadastro geral e 2 equipes dedicadas a obras com 16 membros;
 - 18 contratos e 24 fornecedores fictícios;
-- 36 ativos industriais, 360 eventos de manutenção e 648 leituras mensais;
+- 36 ativos industriais, 480 eventos de manutenção e 864 leituras mensais;
 - 24 instalações, 144 requisitos de prontidão e 48 janelas de parada;
 - 72 ativos elétricos, 108 inspeções, 96 testes e 72 pendências de comissionamento;
 - 96 registros de montagem, 96 de horas e 96 itens de entrega técnica;
 - faturamento, compras, apontamentos, folha e capacidade semanal;
-- 2 obras grandes com 77 semanas de cobertura planejada por canteiro, incluindo domingos;
-- 450 agendamentos de campo, 320 apontamentos, 782 visitas de limpeza e 159 posições de aceite;
-- 216 oportunidades, 72 orçamentos, 67 parcelas de comissão, 36 intermediações e 12 ciclos de renovação fictícios;
-- 4 depósitos, 24 itens, 1.355 movimentos de estoque, 432 vendas e 180 contagens fictícias;
-- 12 equipamentos de locação, 7 contratos de SLA, 28 ativos de TI e 1.134 chamados fictícios;
-- 1.220 itens de resultado, 614 medições, 1.143 títulos e 1.299 eventos financeiros fictícios;
+- 2 obras grandes com 104 semanas de cobertura planejada por canteiro, incluindo domingos;
+- agendamentos, apontamentos de campo, visitas de limpeza e posições de aceite;
+- 288 oportunidades, além de orçamentos, comissões e intermediações;
+- 4 depósitos, 24 itens, 576 vendas e movimentações de estoque fictícias;
+- 12 equipamentos de locação, 7 contratos de SLA, 28 ativos de TI e 1.512 chamados fictícios;
+- 1.596 itens de resultado e 1.491 títulos fictícios, com orçamento por centro de custo;
 - 100 prompts organizados em dez partes, com P001–P100 implementados.
 - 93 abas no total, sendo 91 tabelas de dados, incluindo eventos de status das OS.
 - aba de parâmetros com fontes e premissas;
@@ -164,7 +164,7 @@ Projeto_Engenharia/
 ├── app_pages/                 # páginas diretas do Streamlit
 ├── docs/                      # regras, dados, segurança e publicação
 ├── outputs/projeto_engenharia_v1/
-│   └── base_dados_engenharia_18_meses.xlsx
+│   └── base_dados_engenharia_24_meses.xlsx
 ├── scripts/                   # construtor auditável da planilha
 ├── src/                       # domínio, leitura, métricas e componentes
 ├── tests/                     # testes unitários, integração e AppTest
@@ -205,7 +205,17 @@ O corte excepcional para 01/03/2027 decorre do acordo homologado em 21/12/2026. 
 
 Em **Escala 5x2 → Ajustar escala**, use **Trocar dias** para editar uma pessoa ou várias substituições da equipe. Use **Montar mês** para começar em branco, preencher duas folgas por semana em lote ou ajustar as folgas no calendário atual. A confirmação compara as duas versões antes de gravar. Pelo iniciador local do Windows, as revisões ficam em SQLite no projeto. A demonstração publicada guarda os ajustes na sessão.
 
+O botão **Baixar manual da Escala 5x2 (PDF)** fica no topo da guia. O [manual ilustrado](output/pdf/manual_escala_5x2.pdf) orienta a primeira montagem semanal e mensal, o preenchimento em lote, as trocas e a conferência antes de salvar.
+
+O botão **Baixar feriados 2027–2028 (PDF)** reúne os feriados nacionais, o estadual de São Paulo, o aniversário da capital em 25 de janeiro, o Carnaval e outras datas móveis. As categorias indicam quais datas exigem conferência do expediente ou do calendário municipal. [Calendário de feriados](output/pdf/calendario_feriados_2027_2028.pdf).
+
+**Consultar escala** abre a grade da semana ou do mês, com tons de verde nas datas e células de sábados, domingos e feriados. O calendário indica automaticamente os feriados nacionais, o estadual de 9 de julho e o municipal da capital de 25 de janeiro. Use **Feriados municipais** para acrescentar outras datas da unidade à sessão. **Montar semana** e **Montar mês** oferecem edição manual ou uma proposta automática sujeita à cobertura e aos limites do cenário. A orientação trabalhista explica o revezamento dominical, o feriado trabalhado e o adicional de horas extras.
+
 Detalhes e fontes: [docs/ESCALA_5X2.md](docs/ESCALA_5X2.md).
+
+## Comparação financeira mensal
+
+Em **Finanças e Rentabilidade → P081 → 2027 × 2028**, compare os mesmos meses dos dois anos para receita líquida, custos variáveis e margem de contribuição. **Variações** destaca o que melhorou ou piorou, e **Registros** oferece os valores e o CSV. [Premissas financeiras](docs/PARTE_9_FINANCAS_RENTABILIDADE.md).
 
 ## Segurança e privacidade
 
@@ -265,7 +275,7 @@ O repositório remoto não é criado automaticamente: nome, conta, visibilidade 
 
 Sugestão de apresentação:
 
-> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 18 meses de dados sintéticos e cem etapas. A demonstração cobre engenharia operacional, comercial, estoque, locação, suporte de TI, finanças, qualidade de dados e automações.
+> Desenvolvi um produto analítico responsivo em Streamlit para serviços de engenharia, com 24 meses de dados sintéticos e cem etapas. A demonstração cobre engenharia operacional, comercial, estoque, locação, suporte de TI, finanças, qualidade de dados e automações.
 
 Para contribuições, consulte [CONTRIBUTING.md](CONTRIBUTING.md). Alterações relevantes são registradas em [CHANGELOG.md](CHANGELOG.md).
 

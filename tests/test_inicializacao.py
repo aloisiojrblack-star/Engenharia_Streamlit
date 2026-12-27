@@ -17,7 +17,7 @@ def test_configuracao_local_permite_abrir_navegador():
 def test_launcher_verifica_ambiente_base_e_forca_modo_local():
     launcher = (RAIZ / "ABRIR_APLICATIVO.bat").read_text(encoding="utf-8")
     assert ".venv\\Scripts\\python.exe" in launcher
-    assert "base_dados_engenharia_18_meses.xlsx" in launcher
+    assert "base_dados_engenharia_24_meses.xlsx" in launcher
     assert "--server.headless=false" in launcher
     assert "--check" in launcher
 

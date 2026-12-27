@@ -31,12 +31,12 @@ pause
 exit /b 1
 
 :verificar_base
-if exist "%~dp0outputs\projeto_engenharia_v1\base_dados_engenharia_18_meses.xlsx" goto :iniciar
+if exist "%~dp0outputs\projeto_engenharia_v1\base_dados_engenharia_24_meses.xlsx" goto :iniciar
 
 echo.
 echo ERRO: a base ficticia do aplicativo nao foi encontrada.
 echo Arquivo esperado:
-echo outputs\projeto_engenharia_v1\base_dados_engenharia_18_meses.xlsx
+echo outputs\projeto_engenharia_v1\base_dados_engenharia_24_meses.xlsx
 echo.
 pause
 exit /b 1

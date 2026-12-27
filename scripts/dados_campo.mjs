@@ -1,5 +1,5 @@
 // Dados sintéticos exclusivos da Parte 5. A semente das partes anteriores não é alterada.
-export function gerarDadosCampo({ ordens, colaboradores, contratos, addDays, monthStart, round2, periodEnd }) {
+export function gerarDadosCampo({ ordens, colaboradores, contratos, addDays, monthStart, round2, periodEnd, mesesBase }) {
   const areas = [
     ["EQ001", "Mecânica", "Inspeção mecânica", "Inspeção de ativos"],
     ["EQ002", "Elétrica", "Verificação elétrica", "Verificação funcional"],
@@ -55,7 +55,7 @@ export function gerarDadosCampo({ ordens, colaboradores, contratos, addDays, mon
         }
       }
     }
-    for (let m = 0; m < 18; m++) {
+    for (let m = 0; m < mesesBase; m++) {
       const mes = monthStart(m);
       const nomesAgendados = [
         pessoas[m % pessoas.length], pessoas[m % pessoas.length], pessoas[m % pessoas.length],

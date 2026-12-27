@@ -247,16 +247,18 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
     os_df = base["Ordens_Servico"]
     inicio = os_df["data_abertura"].min()
     fim = os_df["data_abertura"].max()
+    meses_esperados = pd.period_range(PERIODO_INICIO, PERIODO_FIM, freq="M")
+    meses_observados = set(os_df["data_abertura"].dt.to_period("M").dropna())
     periodo_ok = (
         pd.notna(inicio)
         and pd.notna(fim)
         and inicio.date() >= PERIODO_INICIO
         and fim.date() <= PERIODO_FIM
         and inicio.date() == PERIODO_INICIO
-        and fim.to_period("M") == pd.Timestamp(PERIODO_FIM).to_period("M")
+        and meses_observados == set(meses_esperados)
     )
     adicionar(
-        "Período de 18 meses",
+        f"Período de {len(meses_esperados)} meses",
         periodo_ok,
         f"{inicio.date() if pd.notna(inicio) else 'n.a.'} a {fim.date() if pd.notna(fim) else 'n.a.'}",
     )

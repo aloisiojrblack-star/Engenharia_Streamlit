@@ -1,5 +1,5 @@
 // Geração determinística dos fatos da Parte 7 e do diário de estoque.
-export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, addDays, monthStart, round2, periodEnd }) {
+export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, addDays, monthStart, round2, periodEnd, mesesBase }) {
   const id = (prefixo, linhas) => `${prefixo}${String(linhas.length + 1).padStart(5, "0")}`;
   const observado = (data) => data && data <= periodEnd ? data : null;
   const depositos = [
@@ -73,7 +73,7 @@ export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, 
       };
       posicoes.push(posicao);
       if (i < 12) {
-        for (let m = 0; m < 18; m++) {
+        for (let m = 0; m < mesesBase; m++) {
           const variacao = m * 7 + i * 3 + loja;
           let quantidade = 6 + variacao % 7;
           comprar(posicao, item, m, visado ? m * 7 + 1 : variacao, visado ? quantidade : 11 + variacao % 5);
@@ -116,7 +116,7 @@ export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, 
         }
       }
       if (i >= 12 && i < 16) {
-        for (let m = 0; m < 18; m++) {
+        for (let m = 0; m < mesesBase; m++) {
           if (m % 2 === 0) comprar(posicao, item, m, m * 2 + i, 14 + (i % 4));
           const mes = ordens.slice(m * 40, (m + 1) * 40);
           for (let q = 0; q < 2; q++) {
@@ -147,7 +147,7 @@ export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, 
         }
       }
       if (i >= 18) {
-        for (let m = 0; m < 18; m += 2) {
+        for (let m = 0; m < mesesBase; m += 2) {
           const retirada = addDays(monthStart(m), 2 + i % 6);
           const prevista = addDays(retirada, 5);
           const devolucao = observado(addDays(prevista, (m + i) % 4 === 0 ? 4 : -1));
@@ -169,7 +169,7 @@ export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, 
         const registro = {
           custodia_id: id("FT", custodia), posicao_id: posicao.posicao_id,
           colaborador_id: colaboradores[i].colaborador_id, obra_id: obras[i % obras.length].obra_id,
-          os_id: ordens[680 + i].os_id, data_retirada: retirada, data_retorno_previsto: addDays(periodEnd, i === 18 ? 6 : i % 3 + 1),
+          os_id: ordens.at(i - 40).os_id, data_retirada: retirada, data_retorno_previsto: addDays(periodEnd, i === 18 ? 6 : i % 3 + 1),
           data_devolucao: devolucao, condicao_devolucao: devolucao ? "Com avaria" : null,
           data_liberacao_tecnica: null,
         };
@@ -179,7 +179,7 @@ export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, 
         reservas.push({
           reserva_id: id("RE", reservas), posicao_id: posicao.posicao_id,
           data_reserva: addDays(periodEnd, -6), data_liberacao: addDays(proxima, 1),
-          quantidade_reservada: 1, referencia: ordens[701 + i % 6].os_id, data_necessidade: proxima,
+          quantidade_reservada: 1, referencia: ordens.at(i % 6 - 19).os_id, data_necessidade: proxima,
         });
       }
     }
@@ -189,7 +189,7 @@ export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, 
     return devolucao && indice % 5 === 0 ? observado(addDays(devolucao, 5)) : null;
   }
 
-  for (let m = 0; m < 18; m++) {
+  for (let m = 0; m < mesesBase; m++) {
     const posicao = posicoes[(m * 7) % 28];
     const item = itens.find((linha) => linha.item_id === posicao.item_id);
     const solicitacao = `CT${String(m + 1).padStart(4, "0")}`;
@@ -209,7 +209,7 @@ export function gerarDadosEstoque({ ordens, fornecedores, colaboradores, obras, 
     }
   }
 
-  for (let m = 2; m < 18; m += 3) {
+  for (let m = 2; m < mesesBase; m += 3) {
     const data_contagem = addDays(monthStart(m), m === 17 ? 27 : 23);
     for (const [i, posicao] of posicoes.filter((p) => p.deposito_id !== "DP04").entries()) {
       const esperado = posicao.saldo_inicial + movimentos

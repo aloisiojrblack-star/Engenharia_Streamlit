@@ -1,5 +1,5 @@
 // Dados sintéticos e determinísticos da Parte 6, separados das bases operacionais.
-export function gerarDadosComerciais({ contratos, instalacoes, addDays, monthStart, round2, periodEnd }) {
+export function gerarDadosComerciais({ contratos, instalacoes, addDays, monthStart, round2, periodEnd, mesesBase }) {
   const codigo = (prefixo, n) => `${prefixo}${String(n).padStart(4, "0")}`;
   const observada = (data) => data <= periodEnd ? data : null;
   const dividir = (valor, total) => {
@@ -31,7 +31,7 @@ export function gerarDadosComerciais({ contratos, instalacoes, addDays, monthSta
   const parcelas = [];
   const intermediados = [];
   const carteira = [];
-  for (let m = 0; m < 18; m++) {
+  for (let m = 0; m < mesesBase; m++) {
     for (let i = 0; i < 12; i++) {
       const n = oportunidades.length + 1;
       const id = codigo("OP", n);

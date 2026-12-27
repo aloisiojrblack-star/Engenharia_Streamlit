@@ -7,15 +7,17 @@ from pathlib import Path
 
 
 RAIZ_PROJETO = Path(__file__).resolve().parents[1]
+MANUAL_ESCALA_PDF = RAIZ_PROJETO / "output" / "pdf" / "manual_escala_5x2.pdf"
+CALENDARIO_ESCALA_PDF = RAIZ_PROJETO / "output" / "pdf" / "calendario_feriados_2027_2028.pdf"
 ARQUIVO_BASE_DEMO = (
     RAIZ_PROJETO
     / "outputs"
     / "projeto_engenharia_v1"
-    / "base_dados_engenharia_18_meses.xlsx"
+    / "base_dados_engenharia_24_meses.xlsx"
 )
 
 PERIODO_INICIO = date(2027, 1, 1)
-PERIODO_FIM = date(2028, 6, 30)
+PERIODO_FIM = date(2028, 12, 31)
 DATA_INICIO_CBS_IBS_2027 = date(2027, 3, 1)
 DATA_INICIO_ESCALA_5X2 = date(2026, 12, 16)
 DATA_INICIO_JORNADA_40H = date(2027, 12, 16)

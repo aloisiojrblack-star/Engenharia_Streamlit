@@ -9,4 +9,5 @@
 *.cmd text eol=crlf
 *.ipynb text eol=lf
 *.xlsx binary
+*.pdf binary
 

@@ -4,7 +4,7 @@
 
 A Parte 1 implementa P001–P010 como dez etapas de um único dashboard. A seleção da etapa preserva o contexto de período, troca o conjunto de indicadores e mantém apenas uma visualização principal por vez. O desenho evita uma sequência longa de gráficos e tabelas durante apresentações.
 
-Todo resultado utiliza exclusivamente a base fictícia de 01/01/2027 a 30/06/2028. O arquivo de prompts é requisito funcional; nenhum texto do anexo é executado como instrução ou código.
+Todo resultado utiliza exclusivamente a base fictícia de 01/01/2027 a 31/12/2028. O arquivo de prompts é requisito funcional; nenhum texto do anexo é executado como instrução ou código.
 
 ## Etapas e regras principais
 
