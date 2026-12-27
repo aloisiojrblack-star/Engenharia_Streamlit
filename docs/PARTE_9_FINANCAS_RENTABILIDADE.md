@@ -1,6 +1,6 @@
 # Parte 9 — Finanças, rentabilidade e tomada de decisão
 
-Abra **Finanças e rentabilidade** no menu. Em telas estreitas, o painel fica no menu lateral ou em **more** na barra superior. Selecione a etapa e alterne entre **Gráfico**, **Registros** e a visão de detalhe disponível. O CSV acompanha o recorte exibido e, no simulador, inclui as premissas.
+Abra **Finanças e Rentabilidade** no menu lateral. Selecione a etapa e alterne entre **Gráfico**, **Registros** e a visão de detalhe disponível. O CSV acompanha o recorte exibido e, no simulador, inclui as premissas.
 
 | Código | Etapa | Regra de cálculo |
 |---|---|---|

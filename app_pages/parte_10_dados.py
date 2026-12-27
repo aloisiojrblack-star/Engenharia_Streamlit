@@ -16,10 +16,10 @@ from src.parte10_dados import (
     ETAPAS_PARTE_10, INICIO_SEMESTRE, MODELO, carregar_dicionario_indicadores,
     caso_controle, casos_semestre, exemplo_incremental,
 )
-from src.ui import carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 10 · Dados e automações", icon=":material/database:")
+st.title("Dados e Automações", icon=":material/database:")
 st.caption("P091–P100 · modelo, consulta, automação e reconciliação")
 
 modos = {
@@ -28,8 +28,10 @@ modos = {
     "P100": ["Caso R$ 350", "Controles da base"],
 }
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
-    codigo = st.selectbox("Etapa", list(ETAPAS_PARTE_10),
-                         format_func=lambda c: f"{c} · {ETAPAS_PARTE_10[c].titulo}", key="parte10_etapa", width=320)
+    codigo = st.selectbox(
+        "Etapa", list(ETAPAS_PARTE_10), format_func=lambda c: f"{c} · {ETAPAS_PARTE_10[c].titulo}",
+        key="parte10_etapa", width=LARGURA_FILTRO_PRINCIPAL,
+    )
     modo = st.segmented_control("Exibição", modos[codigo], default=modos[codigo][0],
                                 key=f"parte10_modo_{codigo}", required=True) if codigo in modos else None
     if codigo == "P092":
@@ -116,7 +118,7 @@ elif codigo == "P097":
         campo = st.selectbox("Data usada no filtro", DATAS_OS, format_func=nomes_datas.get, key="parte10_campo", width=175)
         intervalo = st.date_input("Período", (PERIODO_INICIO, PERIODO_FIM), min_value=PERIODO_INICIO,
                                   max_value=max(PERIODO_FIM, ordens["data_prevista"].max().date()), format="DD/MM/YYYY",
-                                  key="parte10_periodo", width=255)
+                                  key="parte10_periodo", width=LARGURA_FILTRO_PRINCIPAL)
         with st.popover("Filtros de OS", icon=":material/filter_list:"):
             filtros = {}
             for chave, coluna, rotulo in [("cliente", "cliente_ficticio", "Cliente"), ("contrato", "contrato_id", "Contrato"),

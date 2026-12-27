@@ -10,10 +10,10 @@ import streamlit as st
 
 from src.configuracao import ARQUIVO_BASE_DEMO
 from src.parte2_manutencao import ETAPAS_PARTE_2, construir_etapa_parte2
-from src.ui import ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 2 · OS e manutenção industrial", icon=":material/precision_manufacturing:")
+st.title("OS e Manutenção Industrial", icon=":material/precision_manufacturing:")
 st.caption(
     "Prompts 11–20 · dados fictícios · backlog, preventiva, confiabilidade, custo e eficácia."
 )
@@ -36,7 +36,7 @@ with st.container(
         options=list(mapa_etapas),
         format_func=lambda item: f"{item} · {mapa_etapas[item].titulo}",
         key="parte2_etapa",
-        width=370,
+        width=LARGURA_FILTRO_PRINCIPAL,
     )
     periodo = st.date_input(
         "Período",
@@ -45,6 +45,7 @@ with st.container(
         max_value=data_maxima,
         format="DD/MM/YYYY",
         key="parte2_periodo",
+        width=LARGURA_FILTRO_PRINCIPAL,
     )
     janela_reincidencia = 30
     if codigo == "P020":
@@ -81,7 +82,7 @@ resultado = construir_etapa_parte2(
 etapa = resultado["etapa"]
 
 with st.container(horizontal=True, wrap=True, vertical_alignment="center", gap="xsmall"):
-    st.badge(f"{etapa.codigo} · Parte 2", icon=":material/view_timeline:", color="blue")
+    st.badge(etapa.codigo, icon=":material/view_timeline:", color="blue")
     st.markdown(f"**{etapa.titulo}** — {etapa.objetivo}")
     with st.popover("Premissas", icon=":material/info:"):
         st.markdown(resultado["nota"])

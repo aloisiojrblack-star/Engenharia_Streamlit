@@ -11,10 +11,10 @@ from src.formatadores import moeda_br
 from src.parte8_comum import ETAPAS_PARTE_8
 from src.parte8_locacao import construir_etapa_locacao, simular_reserva
 from src.parte8_suporte import construir_etapa_suporte
-from src.ui import carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 8 · Locação e suporte de TI", icon=":material/construction:")
+st.title("Locação e Suporte de TI", icon=":material/construction:")
 st.caption("P071–P080 · frota sem operador e atendimento com dados fictícios")
 base = carregar_base_ou_parar()
 
@@ -26,7 +26,7 @@ horizonte = PERIODO_FIM + timedelta(days=62)
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_8), format_func=lambda c: f"{c} · {ETAPAS_PARTE_8[c].titulo}",
-        key="parte8_etapa", width=310,
+        key="parte8_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     locacao = ETAPAS_PARTE_8[codigo].numero <= 75
     if codigo == "P071":
@@ -45,7 +45,7 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         intervalo = st.date_input(
             "Janela da agenda" if agenda else "Período", valor, min_value=PERIODO_INICIO,
             max_value=horizonte if agenda else PERIODO_FIM, format="DD/MM/YYYY",
-            key="parte8_agenda" if agenda else "parte8_periodo", width=258,
+            key="parte8_agenda" if agenda else "parte8_periodo", width=LARGURA_FILTRO_PRINCIPAL,
         )
         if len(intervalo) != 2:
             st.info("Selecione o início e o fim do período.")

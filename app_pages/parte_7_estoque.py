@@ -9,10 +9,10 @@ import streamlit as st
 from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.formatadores import moeda_br
 from src.parte7_estoque import ETAPAS_PARTE_7, construir_etapa_parte7
-from src.ui import carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 7 · Compras, estoque e varejo", icon=":material/inventory_2:")
+st.title("Compras, Estoque e Varejo", icon=":material/inventory_2:")
 st.caption("P061–P070 · vendas, reposição, ferramentas e inventário com dados fictícios")
 base = carregar_base_ou_parar()
 
@@ -24,7 +24,7 @@ detalhes = {
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_7), format_func=lambda p: f"{p} · {ETAPAS_PARTE_7[p].titulo}",
-        key="parte7_etapa", width=305,
+        key="parte7_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     if codigo in por_posicao:
         fim = st.date_input("Posição em", value=PERIODO_FIM, min_value=PERIODO_INICIO,
@@ -32,7 +32,8 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         inicio = PERIODO_INICIO
     else:
         intervalo = st.date_input("Período", value=(PERIODO_INICIO, PERIODO_FIM), min_value=PERIODO_INICIO,
-                                  max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte7_periodo", width=255)
+                                  max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte7_periodo",
+                                  width=LARGURA_FILTRO_PRINCIPAL)
         if len(intervalo) != 2:
             st.info("Selecione o início e o fim do período.")
             st.stop()

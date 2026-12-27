@@ -10,28 +10,28 @@ from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.dados import CHAVES_CAMPO
 from src.formatadores import moeda_br
 from src.parte5_campo import ETAPAS_PARTE_5, construir_etapa_parte5, equipes_campo
-from src.ui import carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 5 · Campo, qualidade e limpeza", icon=":material/groups:")
+st.title("Campo, Qualidade e Limpeza", icon=":material/groups:")
 st.caption("P041–P050 · dados fictícios · equipes de campo, segurança, qualidade, limpeza e aceite")
 base = carregar_base_ou_parar()
 if not CHAVES_CAMPO.keys() <= base.keys():
-    st.error("A base instalada ainda não contém as tabelas da Parte 5. Atualize o Excel demonstrativo indicado no README.")
+    st.error("Atualize o Excel demonstrativo indicado no README para carregar os dados de campo.")
     st.stop()
 
 detalhamentos = {"P045": "Eventos", "P047": "Por contrato", "P049": "Reclamações"}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_5), format_func=lambda c: f"{c} · {ETAPAS_PARTE_5[c].titulo}",
-        key="parte5_etapa", width=310,
+        key="parte5_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     equipes = equipes_campo(base, codigo)
     equipe = st.selectbox("Equipe", ["Todas", *equipes], format_func=lambda c: equipes.get(c, "Todas as equipes"),
                           key="parte5_equipe", width=205)
     intervalo = st.date_input(
         "Período", value=(PERIODO_INICIO, PERIODO_FIM), min_value=PERIODO_INICIO,
-        max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte5_periodo", width=255,
+        max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte5_periodo", width=LARGURA_FILTRO_PRINCIPAL,
     )
     visoes = ["Gráfico", "Registros"]
     if codigo in detalhamentos:

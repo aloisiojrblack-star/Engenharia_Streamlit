@@ -19,6 +19,8 @@ Este repositório cria uma base segura para esse desenvolvimento sem usar dados 
 
 ## Entregas funcionais
 
+Os dez painéis temáticos e as análises especializadas ficam no menu lateral. Em telas estreitas, use o botão no canto superior esquerdo para abrir o menu. Os controles **Etapa** e **Período** têm a mesma largura e passam para outra linha quando o espaço diminui.
+
 A Parte 1 transforma os dez primeiros prompts enviados em etapas selecionáveis da mesma tela. Apenas um gráfico ou uma tabela compacta é mostrado por vez, facilitando navegação e gravação do vídeo de portfólio.
 
 | Código | Etapa da Parte 1 | Decisão apoiada |
@@ -64,21 +66,21 @@ A Parte 3 implementa P021–P030 com dados próprios de instalações e comissio
 | P029 | Horas de instalação | Comparar orçamento e apontamento por etapa |
 | P030 | Entrega técnica | Conferir documentação, testes, treinamento e aceite |
 
-A Parte 4 implementa P031–P040 em **Obras, pintura e engenharia**, com Gantt, Curva S, orçamento, medições, pintura, diário, aditivos, revisões e previsão de custo final. [Escopo e regras da Parte 4](docs/PARTE_4_OBRAS_PINTURA_ENGENHARIA.md).
+A Parte 4 implementa P031–P040 em **Obras, Pintura e Engenharia**, com Gantt, Curva S, orçamento, medições, pintura, diário, aditivos, revisões e previsão de custo final. [Escopo e regras da Parte 4](docs/PARTE_4_OBRAS_PINTURA_ENGENHARIA.md).
 
-A Parte 5 implementa P041–P050 em **Campo, qualidade e limpeza**, com agenda, capacidade por especialidade, competências, horas, segurança, desvios, retrabalho, limpeza e aceite. [Escopo e regras da Parte 5](docs/PARTE_5_CAMPO_QUALIDADE_LIMPEZA.md).
+A Parte 5 implementa P041–P050 em **Campo, Qualidade e Limpeza**, com agenda, capacidade por especialidade, competências, horas, segurança, desvios, retrabalho, limpeza e aceite. [Escopo e regras da Parte 5](docs/PARTE_5_CAMPO_QUALIDADE_LIMPEZA.md).
 
 Para demonstrar a Parte 5, abra **P041 · Agenda de campo → Registros** e localize atendimentos em conflito. Depois, use **P049 · Qualidade da limpeza** para conferir a reincidência com frequência cumprida e **P050 · Aceite do cliente** para localizar o faturamento condicionado.
 
-A Parte 6 implementa P051–P060 em **Comercial e intermediação**, com funil, conversão, orçamento editável, precisão da execução, representação, comissões, honorários, renovações, venda cruzada e previsão. Em **P053 → Simular**, altere os custos ou o desconto e recalcule a margem. Em **P060 → Carteira assinada**, confira as parcelas contratadas do horizonte. [Escopo e regras da Parte 6](docs/PARTE_6_COMERCIAL_REPRESENTACAO.md).
+A Parte 6 implementa P051–P060 em **Comercial e Intermediação**, com funil, conversão, orçamento editável, precisão da execução, representação, comissões, honorários, renovações, venda cruzada e previsão. Em **P053 → Simular**, altere os custos ou o desconto e recalcule a margem. Em **P060 → Carteira assinada**, confira as parcelas contratadas do horizonte. [Escopo e regras da Parte 6](docs/PARTE_6_COMERCIAL_REPRESENTACAO.md).
 
-A Parte 7 implementa P061–P070 em **Compras, estoque e varejo**, com vendas, saldos por depósito, rupturas, curva ABC, giro, custódia, requisições, cotações, desempenho de fornecedores e inventário. Para demonstrar, compare a previsão de ruptura em **P063 → Registros** e simule uma divergência em **P070 → Simular**. [Escopo e regras da Parte 7](docs/PARTE_7_COMPRAS_ESTOQUE_VAREJO.md).
+A Parte 7 implementa P061–P070 em **Compras, Estoque e Varejo**, com vendas, saldos por depósito, rupturas, curva ABC, giro, custódia, requisições, cotações, desempenho de fornecedores e inventário. Para demonstrar, compare a previsão de ruptura em **P063 → Registros** e simule uma divergência em **P070 → Simular**. [Escopo e regras da Parte 7](docs/PARTE_7_COMPRAS_ESTOQUE_VAREJO.md).
 
-A Parte 8 implementa P071–P080 em **Locação e suporte de TI**, com disponibilidade, ocupação, reservas, vistorias, margem da frota, chamados, SLA, resolução no primeiro contato, recorrência e franquia. Para demonstrar, abra **P073 → Simular** e compare um conflito de agenda. Depois, use **P077 → Alertas** e **P080 → Excedentes**. [Escopo e regras da Parte 8](docs/PARTE_8_LOCACAO_SUPORTE_TI.md).
+A Parte 8 implementa P071–P080 em **Locação e Suporte de TI**, com disponibilidade, ocupação, reservas, vistorias, margem da frota, chamados, SLA, resolução no primeiro contato, recorrência e franquia. Para demonstrar, abra **P073 → Simular** e compare um conflito de agenda. Depois, use **P077 → Alertas** e **P080 → Excedentes**. [Escopo e regras da Parte 8](docs/PARTE_8_LOCACAO_SUPORTE_TI.md).
 
-A Parte 9 implementa P081–P090 em **Finanças e rentabilidade**, com contribuição por contrato e cliente, executado a faturar, contas a receber, caixa semanal, margem por hora, mobilização, ponto de equilíbrio, cenários e previsto versus realizado. Para demonstrar, confira o primeiro fechamento insuficiente em **P085** e altere o preço em **P089 → Simular**. [Escopo e roteiro da Parte 9](docs/PARTE_9_FINANCAS_RENTABILIDADE.md).
+A Parte 9 implementa P081–P090 em **Finanças e Rentabilidade**, com contribuição por contrato e cliente, executado a faturar, contas a receber, caixa semanal, margem por hora, mobilização, ponto de equilíbrio, cenários e previsto versus realizado. Para demonstrar, confira o primeiro fechamento insuficiente em **P085** e altere o preço em **P089 → Simular**. [Escopo e roteiro da Parte 9](docs/PARTE_9_FINANCAS_RENTABILIDADE.md).
 
-A Parte 10 completa P091–P100 em **Dados e automações**. Reúne o modelo e o catálogo de indicadores, mostra os cinco casos do semestre fictício, confere remessas, demonstra atualização incremental e permissões de consulta e registra alertas por rotina local. A etapa P100 reconcilia uma OS de controle de **R$ 350,00**. [Verificação, comandos e roteiro da Parte 10](docs/PARTE_10_DADOS_AUTOMACOES.md).
+A Parte 10 completa P091–P100 em **Dados e Automações**. Reúne o modelo e o catálogo de indicadores, mostra os cinco casos do semestre fictício, confere remessas, demonstra atualização incremental e permissões de consulta e registra alertas por rotina local. A etapa P100 reconcilia uma OS de controle de **R$ 350,00**. [Verificação, comandos e roteiro da Parte 10](docs/PARTE_10_DADOS_AUTOMACOES.md).
 
 O catálogo registra **100 etapas implementadas**. [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md).
 

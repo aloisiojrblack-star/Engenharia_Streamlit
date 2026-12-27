@@ -10,10 +10,10 @@ import streamlit as st
 
 from src.configuracao import ARQUIVO_BASE_DEMO
 from src.parte3_instalacoes import ETAPAS_PARTE_3, construir_etapa_parte3
-from src.ui import ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 3 · Instalações e comissionamento", icon=":material/electric_bolt:")
+st.title("Instalações e Comissionamento", icon=":material/electric_bolt:")
 st.caption(
     "Prompts 21–30 · dados fictícios · prontidão, montagem, elétrica, testes e entrega técnica."
 )
@@ -40,7 +40,7 @@ with st.container(
         options=list(mapa_etapas),
         format_func=lambda item: f"{item} · {mapa_etapas[item].titulo}",
         key="parte3_etapa",
-        width=370,
+        width=LARGURA_FILTRO_PRINCIPAL,
     )
     periodo = st.date_input(
         "Período",
@@ -49,6 +49,7 @@ with st.container(
         max_value=data_maxima,
         format="DD/MM/YYYY",
         key="parte3_periodo",
+        width=LARGURA_FILTRO_PRINCIPAL,
     )
     exibicao = st.segmented_control(
         "Exibição",
@@ -68,7 +69,7 @@ resultado = construir_etapa_parte3(base, codigo, inicio, fim)
 etapa = resultado["etapa"]
 
 with st.container(horizontal=True, wrap=True, vertical_alignment="center", gap="xsmall"):
-    st.badge(f"{etapa.codigo} · Parte 3", icon=":material/view_timeline:", color="blue")
+    st.badge(etapa.codigo, icon=":material/view_timeline:", color="blue")
     st.markdown(f"**{etapa.titulo}** — {etapa.objetivo}")
     with st.popover("Premissas", icon=":material/info:"):
         st.markdown(resultado["nota"])

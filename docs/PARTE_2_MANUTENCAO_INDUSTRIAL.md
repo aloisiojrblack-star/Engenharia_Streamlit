@@ -70,7 +70,7 @@ Uma reincidência exige o mesmo ativo, componente e modo de falha dentro da jane
 
 ## Interface
 
-A página mantém o padrão da Parte 1: navegação superior, filtros com quebra automática, cartões responsivos, visualização única e tabela com 355 pixels de altura e rolagem interna. P020 adiciona apenas um controle de janela de retorno. Em celular, os elementos passam para novas linhas; gráficos densos ficam mais legíveis em orientação horizontal.
+A página usa navegação lateral, filtros com quebra automática, cartões responsivos, visualização única e tabela com 355 pixels de altura e rolagem interna. P020 adiciona um controle de janela de retorno. Em celular, os elementos passam para novas linhas e gráficos densos ficam mais legíveis em orientação horizontal.
 
 ## Testes
 

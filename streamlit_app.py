@@ -29,6 +29,6 @@ paginas = {
     ],
 }
 
-navegacao = st.navigation(paginas, position="top", expanded=False)
+navegacao = st.navigation(paginas, position="sidebar", expanded=True)
 navegacao.run()
 

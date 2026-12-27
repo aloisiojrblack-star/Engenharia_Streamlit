@@ -25,7 +25,7 @@ Cobertura funcional atual:
 - jornada: datas de corte, divisores, salário-hora, troca em dia útil e domingo, devolução, cota entre meses, repouso quinzenal, montagem mensal, cobertura e gravação por revisão;
 - dados: abas, chaves, período, e-mails fictícios e integridade referencial;
 - métricas: coerência de OS, margem, capacidade e visão executiva;
-- interface: entrada e todas as páginas com `streamlit.testing.v1.AppTest`.
+- interface: entrada, execução de todas as páginas e correspondência dos dez títulos com o menu em `streamlit.testing.v1.AppTest`.
 
 Na versão 0.4.1, o aceite inclui formato em reais nos registros, comparação tributária com base anterior zero e cobertura de sábado sem um sexto dia de trabalho por pessoa.
 
@@ -61,7 +61,7 @@ A validação Python adiciona chaves únicas, relações e domínio de e-mail.
 ## Checklist manual da interface
 
 1. Executar `ABRIR_APLICATIVO.bat` e confirmar a abertura automática do navegador.
-2. Abrir cada item da navegação.
+2. Abrir cada item do menu lateral e conferir o título do painel.
 3. Testar o intervalo completo e um intervalo curto.
 4. Selecionar filtros que produzam conjunto vazio.
 5. Conferir rótulos, unidades e datas.
@@ -71,8 +71,10 @@ A validação Python adiciona chaves únicas, relações e domínio de e-mail.
 9. Simular 15/12/2026, 16/12/2026, 15/12/2027 e 16/12/2027 na escala.
 10. Confirmar que avisos jurídicos aparecem.
 11. Redimensionar o navegador e verificar leitura dos gráficos.
-12. Em largura de celular, confirmar a quebra dos filtros/cartões e a rolagem interna da tabela.
+12. Em largura de celular, abrir e recolher o menu pelo botão no topo, comparar a largura de **Etapa** e **Período** e confirmar a quebra dos filtros e a rolagem interna da tabela.
 13. Em **Ajustar escala**, cancelar uma prévia, confirmar outra e conferir a folha mensal e a semana de devolução. Montar o mês em branco, preencher as folgas em lote e verificar o bloqueio de uma grade incompleta.
+
+A validação local da navegação lateral em Chrome percorreu os dez painéis em 1366 × 768 e confirmou 310 px para cada filtro principal de etapa e período. Nos perfis emulados de iPad Mini e iPhone 13, foi possível abrir o menu, acessar **Dados e Automações** e voltar a recolhê-lo. Os testes em aparelhos físicos e após publicação são etapas distintas.
 
 Na escala 5x2, a validação local em Chrome conferiu a troca dominical com cancelamento e salvamento. Também montou fevereiro de 2027 em branco, preencheu as folgas em lote e confirmou a revisão. Em perfil de iPhone 13 emulado, conferiu seleção, prévia e cancelamento em largura de 390 px. A persistência local foi verificada por testes de revisão em SQLite com dados fictícios.
 

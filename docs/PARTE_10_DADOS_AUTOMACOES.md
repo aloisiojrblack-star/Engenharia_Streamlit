@@ -1,6 +1,6 @@
 # Parte 10 — Dados, automações e desenvolvimento
 
-Abra **Dados e automações** no menu. Em telas estreitas, procure no menu lateral ou em **more**. Use o seletor de etapa, as visões de conferência e os CSVs do recorte exibido.
+Abra **Dados e Automações** no menu lateral. Use o seletor de etapa, as visões de conferência e os CSVs do recorte exibido.
 
 ## Verificação do que já existia
 

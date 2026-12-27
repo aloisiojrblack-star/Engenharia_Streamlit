@@ -12,6 +12,8 @@ from src.configuracao import ARQUIVO_BASE_DEMO
 from src.dados_streamlit import carregar_base_aplicacao, versao_fonte
 
 
+LARGURA_FILTRO_PRINCIPAL = 310
+
 ROTULOS_REGISTROS = {
     "os_id": "OS",
     "contrato_id": "Contrato",
@@ -74,6 +76,7 @@ def selecionar_periodo(
         max_value=maximo,
         key=chave,
         format="DD/MM/YYYY",
+        width=LARGURA_FILTRO_PRINCIPAL,
     )
     if isinstance(selecionado, tuple) and len(selecionado) == 2:
         return selecionado

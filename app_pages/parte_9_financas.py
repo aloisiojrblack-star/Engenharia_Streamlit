@@ -11,10 +11,10 @@ from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.formatadores import moeda_br
 from src.parte9_caixa import parametro_fin
 from src.parte9_financas import ATIVIDADES_MIX, ETAPAS_PARTE_9, PremissasCenario, construir_etapa_financas
-from src.ui import carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 9 · Finanças e rentabilidade", icon=":material/monitoring:")
+st.title("Finanças e Rentabilidade", icon=":material/monitoring:")
 st.caption("P081–P090 · competência, faturamento e caixa com dados fictícios")
 base = carregar_base_ou_parar()
 
@@ -25,7 +25,7 @@ detalhes = {
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_9), format_func=lambda c: f"{c} · {ETAPAS_PARTE_9[c].titulo}",
-        key="parte9_etapa", width=315,
+        key="parte9_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     por_posicao = codigo in {"P084", "P085"}
     if por_posicao:
@@ -36,7 +36,8 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         padrao = date(2028, 4, 1) if codigo in {"P082", "P088", "P089"} else PERIODO_INICIO
         intervalo = st.date_input(
             "Período", (padrao, PERIODO_FIM), min_value=PERIODO_INICIO, max_value=PERIODO_FIM, format="DD/MM/YYYY",
-            key="parte9_janela_recente" if codigo in {"P082", "P088", "P089"} else "parte9_janela", width=258,
+            key="parte9_janela_recente" if codigo in {"P082", "P088", "P089"} else "parte9_janela",
+            width=LARGURA_FILTRO_PRINCIPAL,
         )
         if len(intervalo) != 2:
             st.info("Selecione o início e o fim do período.")

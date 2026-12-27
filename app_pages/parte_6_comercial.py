@@ -12,21 +12,21 @@ from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.dados import CHAVES_COMERCIAIS
 from src.formatadores import moeda_br, percentual_br
 from src.parte6_comercial import ETAPAS_ABERTAS, ETAPAS_PARTE_6, MODALIDADES, calcular_orcamento, construir_etapa_parte6
-from src.ui import carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
 
 
-st.title("Parte 6 · Comercial e intermediação", icon=":material/handshake:")
+st.title("Comercial e Intermediação", icon=":material/handshake:")
 st.caption("P051–P060 · dados fictícios · propostas, representação, comissões e previsão")
 base = carregar_base_ou_parar()
 if not CHAVES_COMERCIAIS.keys() <= base.keys():
-    st.error("A base instalada ainda não contém as tabelas da Parte 6. Atualize o Excel demonstrativo indicado no README.")
+    st.error("Atualize o Excel demonstrativo indicado no README para carregar os dados comerciais.")
     st.stop()
 
 extras = {"P052": "Motivos de perda", "P053": "Simular", "P060": "Carteira assinada"}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_6), format_func=lambda id_: f"{id_} · {ETAPAS_PARTE_6[id_].titulo}",
-        key="parte6_etapa", width=305,
+        key="parte6_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     previsao = codigo == "P060"
     maximo = max(
@@ -37,7 +37,7 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         "Horizonte" if previsao else "Período",
         value=(date(2028, 4, 1), PERIODO_FIM) if previsao else (PERIODO_INICIO, PERIODO_FIM),
         min_value=PERIODO_INICIO, max_value=maximo, format="DD/MM/YYYY",
-        key="parte6_horizonte" if previsao else "parte6_periodo", width=255,
+        key="parte6_horizonte" if previsao else "parte6_periodo", width=LARGURA_FILTRO_PRINCIPAL,
     )
     opcoes = ["Gráfico", "Registros"]
     if codigo in extras:

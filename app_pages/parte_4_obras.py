@@ -9,15 +9,15 @@ import streamlit as st
 from src.configuracao import PERIODO_FIM, PERIODO_INICIO, RAIZ_PROJETO
 from src.formatadores import moeda_br
 from src.parte4_obras import ETAPAS_PARTE_4, condicoes_pintura, construir_etapa_parte4
-from src.ui import carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
 from src.ui_obras import exibir_escala_obras
 
 
-st.title("Parte 4 · Obras, pintura e engenharia", icon=":material/construction:")
+st.title("Obras, Pintura e Engenharia", icon=":material/construction:")
 st.caption("P031–P040 · dados fictícios · cronograma, custos, pintura, diário e engenharia")
 base = carregar_base_ou_parar()
 if "Obras" not in base:
-    st.error("A base instalada ainda não contém a Parte 4. Atualize o Excel demonstrativo indicado no README.")
+    st.error("Atualize o Excel demonstrativo indicado no README para carregar os dados de obras.")
     st.stop()
 obras = base["Obras"]
 nomes = obras.set_index("obra_id")["obra"].to_dict()
@@ -25,13 +25,13 @@ nomes = obras.set_index("obra_id")["obra"].to_dict()
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_4), format_func=lambda c: f"{c} · {ETAPAS_PARTE_4[c].titulo}",
-        key="parte4_etapa", width=298,
+        key="parte4_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     obra = st.selectbox("Obra", ["Todas", *nomes], format_func=lambda c: nomes.get(c, "Todas as obras"),
                        key="parte4_obra", width=285)
     intervalo = st.date_input(
         "Período", value=(PERIODO_INICIO, PERIODO_FIM), min_value=PERIODO_INICIO,
-        max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte4_periodo", width=265,
+        max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte4_periodo", width=LARGURA_FILTRO_PRINCIPAL,
     )
     opcoes = ["Gráfico", "Registros", "Escala 7 dias"] if codigo == "P037" else ["Gráfico", "Registros"]
     exibicao = st.segmented_control("Exibição", opcoes, default="Gráfico", required=True,

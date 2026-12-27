@@ -7,9 +7,12 @@ import pyarrow as pa
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from src.navegacao_engenharia import PAGINAS_PRINCIPAIS
+
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
+TITULOS_PRINCIPAIS = {RAIZ / arquivo: titulo for arquivo, titulo, _ in PAGINAS_PRINCIPAIS}
 
 
 def test_parte_10_expoe_etapas_rejeicoes_e_mantem_recorte():
@@ -96,13 +99,16 @@ def test_pagina_streamlit_executa_sem_excecao(arquivo):
     app = AppTest.from_file(str(arquivo))
     app.run(timeout=25)
     assert not app.exception, [excecao.value for excecao in app.exception]
+    if arquivo in TITULOS_PRINCIPAIS:
+        assert app.title[0].value == TITULOS_PRINCIPAIS[arquivo]
+        assert not app.title[0].value.startswith("Parte ")
 
 
 def test_entrada_exibe_parte_1_com_dez_etapas():
     app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=25)
     textos = " ".join(item.value for item in app.caption)
     assert "Prompts 01–10" in textos
-    assert app.title[0].value == "Parte 1 · Diretoria e contratos"
+    assert app.title[0].value == "Diretoria e Contratos"
     assert len(app.selectbox(key="parte1_etapa").options) == 10
 
 
@@ -122,7 +128,7 @@ def test_todas_as_etapas_da_parte_1_renderizam_sem_excecao():
 def test_todas_as_etapas_da_parte_2_renderizam_sem_excecao():
     app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
     app.switch_page("app_pages/parte_2_manutencao.py").run(timeout=30)
-    assert app.title[0].value == "Parte 2 · OS e manutenção industrial"
+    assert app.title[0].value == "OS e Manutenção Industrial"
     assert len(app.selectbox(key="parte2_etapa").options) == 10
 
     for codigo in [f"P{numero:03d}" for numero in range(11, 21)]:
@@ -140,7 +146,6 @@ def test_todas_as_etapas_da_parte_2_renderizam_sem_excecao():
 def test_todas_as_etapas_da_parte_3_renderizam_sem_excecao():
     app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
     app.switch_page("app_pages/parte_3_instalacoes.py").run(timeout=30)
-    assert app.title[0].value == "Parte 3 · Instalações e comissionamento"
     assert len(app.selectbox(key="parte3_etapa").options) == 10
 
     for codigo in [f"P{numero:03d}" for numero in range(21, 31)]:
@@ -196,7 +201,6 @@ def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo():
 def test_parte_4_todas_as_etapas_e_escala_de_domingo():
     app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
     app.switch_page("app_pages/parte_4_obras.py").run(timeout=30)
-    assert app.title[0].value == "Parte 4 · Obras, pintura e engenharia"
     assert len(app.selectbox(key="parte4_etapa").options) == 10
     for numero in range(31, 41):
         app.selectbox(key="parte4_etapa").select(f"P{numero:03d}").run(timeout=30)
@@ -228,7 +232,6 @@ def test_guia_de_escala_tambem_mostra_as_duas_obras():
 def test_parte5_renderiza_todas_as_etapas_e_os_detalhamentos():
     app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
     app.switch_page("app_pages/parte_5_campo.py").run(timeout=30)
-    assert app.title[0].value == "Parte 5 · Campo, qualidade e limpeza"
     assert len(app.selectbox(key="parte5_etapa").options) == 10
     for numero in range(41, 51):
         codigo = f"P{numero:03d}"
@@ -251,7 +254,6 @@ def test_parte5_renderiza_todas_as_etapas_e_os_detalhamentos():
 def test_parte6_comercial_renderiza_etapas_e_simula_proposta():
     app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=30)
     app.switch_page("app_pages/parte_6_comercial.py").run(timeout=30)
-    assert app.title[0].value == "Parte 6 · Comercial e intermediação"
     assert len(app.selectbox(key="parte6_etapa").options) == 10
     for numero in range(51, 61):
         codigo = f"P{numero:03d}"

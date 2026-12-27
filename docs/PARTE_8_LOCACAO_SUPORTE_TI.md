@@ -1,6 +1,6 @@
 # Parte 8 — Locação de equipamentos e suporte de TI
 
-Abra **Locação e suporte de TI** no menu do aplicativo. Em telas menores, use o menu lateral ou **more** na barra superior. Selecione uma etapa, ajuste o período ou a data de posição e alterne entre **Gráfico** e **Registros**. As tabelas têm rolagem interna e o CSV acompanha o recorte exibido.
+Abra **Locação e Suporte de TI** no menu lateral. Selecione uma etapa, ajuste o período ou a data de posição e alterne entre **Gráfico** e **Registros**. As tabelas têm rolagem interna e o CSV acompanha o recorte exibido.
 
 | Código | Etapa | Regra de cálculo |
 |---|---|---|

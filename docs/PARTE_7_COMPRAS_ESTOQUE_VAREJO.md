@@ -1,6 +1,6 @@
 # Parte 7 — Compras, estoque, ferramentas e varejo
 
-Abra **Compras, estoque e varejo** no menu. Se a barra superior agrupar páginas em **more**, abra esse menu para localizar a Parte 7. Escolha uma etapa e use **Gráfico** ou **Registros**. A tela organiza os filtros em um botão e mantém a rolagem dentro das tabelas. O CSV exporta o recorte exibido. No celular, use o botão no topo para abrir o menu lateral.
+Abra **Compras, Estoque e Varejo** no menu lateral. Escolha uma etapa e use **Gráfico** ou **Registros**. A tela organiza os filtros adicionais em um botão e mantém a rolagem dentro das tabelas. O CSV exporta o recorte exibido.
 
 | Código | Etapa | Regra de cálculo |
 |---|---|---|

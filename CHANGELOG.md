@@ -5,6 +5,7 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 ## [Não publicado]
 
 - Escala 5x2 com trocas individuais ou em lote em qualquer dia, devolução de domingo e montagem mensal em branco ou a partir da grade atual. A revisão compara os dias e as cotas antes da confirmação.
+- Os dez painéis passam a usar o menu lateral e exibem o título temático sem numeração. Os controles de etapa e período usam a mesma largura compacta.
 
 ## [1.0.0]
 
