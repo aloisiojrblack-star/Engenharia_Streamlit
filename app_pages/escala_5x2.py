@@ -20,6 +20,7 @@ from src.escala_trabalho import (
 from src.configuracao import FONTES_OFICIAIS, PERIODO_FIM, PERIODO_INICIO
 from src.formatadores import moeda_br, numero_br
 from src.ui import cabecalho_pagina, carregar_base_ou_parar, csv_para_download
+from src.ui_ajustes_escala import aplicar_na_visualizacao, exibir_ajustes_escala
 from src.ui_obras import exibir_escala_obras
 
 
@@ -44,11 +45,12 @@ with st.container(border=True):
         abas = ["Cobertura", "Escala individual", "Salário-hora"]
         if "Obras" in base:
             abas.append("Obras 7 dias")
+        abas.append("Ajustar escala")
         modo = st.segmented_control(
             "Veja", abas,
             default="Cobertura", required=True, key="exibicao_escala",
         )
-        if modo != "Salário-hora":
+        if modo in {"Cobertura", "Escala individual", "Obras 7 dias"}:
             semana = st.date_input("Semana de referência", value=date(2027, 1, 4), format="DD/MM/YYYY", width=185)
         if modo in {"Cobertura", "Escala individual"}:
             modelo = st.selectbox(
@@ -67,7 +69,9 @@ with st.container(border=True):
             obra = st.selectbox("Canteiro", ["Todas", *obras], format_func=lambda c: obras.get(c, "As duas obras"),
                                key="escala_obra", width=285)
 
-if modo == "Obras 7 dias":
+if modo == "Ajustar escala":
+    exibir_ajustes_escala(base)
+elif modo == "Obras 7 dias":
     exibir_escala_obras(base, semana, PERIODO_INICIO, PERIODO_FIM,
                        None if obra == "Todas" else obra, chave="guia_obras")
 elif modo == "Salário-hora":
@@ -88,6 +92,8 @@ else:
     if equipe_id != "Todas":
         colaboradores = colaboradores[colaboradores["equipe_id"].eq(equipe_id)]
     escala = gerar_escala_semanal(colaboradores, inicio, modelo=modelo)
+    escala = aplicar_na_visualizacao(escala, obras=False, modelo=modelo,
+                                    turnos=colaboradores.set_index("colaborador_id")["turno"].to_dict())
     auditoria = auditar_escala(escala)
     regra_inicio = obter_regra_jornada(inicio)
     regra_fim = obter_regra_jornada(fim)
@@ -115,7 +121,7 @@ else:
         por_dia = por_dia.reindex(columns=["Trabalho", "Folga remunerada"], fill_value=0)
         turmas = escala.pivot_table(
             index="dia_semana", columns="turma", values="situacao",
-            aggfunc="first", sort=True,
+            aggfunc=lambda dias: dias.iloc[0] if dias.nunique() == 1 else "Parcial", sort=True,
         ).reindex(DIAS_SEMANA).replace("Folga remunerada", "Folga")
         turmas = turmas.rename(columns=lambda turma: turma if turma == "Histórica" else f"Turma {turma}")
         grade = turmas.join(por_dia.rename(columns={"Trabalho": "Trabalham", "Folga remunerada": "Folgam"}))

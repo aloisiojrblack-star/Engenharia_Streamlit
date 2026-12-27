@@ -52,7 +52,7 @@ echo Abrindo Projeto Engenharia 2027 no navegador...
 echo Nao feche esta janela enquanto estiver usando o aplicativo.
 echo Para encerrar, pressione Ctrl+C nesta janela.
 echo.
-"%PYTHON%" -m streamlit run "%~dp0streamlit_app.py" --server.headless=false
+"%PYTHON%" -m streamlit run "%~dp0streamlit_app.py" --server.headless=false --server.address=127.0.0.1
 
 if errorlevel 1 (
     echo.

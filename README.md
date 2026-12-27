@@ -199,7 +199,9 @@ O corte excepcional para 01/03/2027 decorre do acordo homologado em 21/12/2026. 
 - de 16/12/2026 a 15/12/2027: 42 horas, 5x2 e divisor 210;
 - desde 16/12/2027: 40 horas, 5x2 e divisor 200;
 - o salário mensal informado não é reduzido pelo simulador;
-- as folgas da demonstração são rotativas e consecutivas, mas devem ser ajustadas a convenções, turnos, feriados e restrições reais.
+- os modelos incluem folgas consecutivas ou distribuídas conforme a cobertura. A aplicação real exige conferir convenções, turnos, feriados e restrições individuais.
+
+Em **Escala 5x2 → Ajustar escala**, use **Trocar dias** para editar uma pessoa ou várias substituições da equipe. Use **Montar mês** para começar em branco, preencher duas folgas por semana em lote ou ajustar as folgas no calendário atual. A confirmação compara as duas versões antes de gravar. Pelo iniciador local do Windows, as revisões ficam em SQLite no projeto. A demonstração publicada guarda os ajustes na sessão.
 
 Detalhes e fontes: [docs/ESCALA_5X2.md](docs/ESCALA_5X2.md).
 

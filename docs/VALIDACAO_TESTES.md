@@ -22,7 +22,7 @@ Cobertura funcional atual:
 - Parte 9 — margem por contrato, variação por cliente, faturamento por item, crédito e renegociação, caixa semanal, produtividade, mobilização, mix, cenário e decomposição de desvios. AppTest percorre P081–P090 e recalcula o formulário de cenário.
 - Parte 10 verifica os cinco casos do semestre, remessas CSV e XLSX, reprocessamento e revisão, cache por escopo e versão, fechamento de alertas e a conciliação de R$ 350,00. AppTest percorre P091–P100 e confere rejeição, filtros e projeção autorizada.
 - tributação: corte em 01/03/2027, taxas, cálculo por fora, créditos e entradas inválidas;
-- jornada: datas de corte, divisores, salário-hora e escala 5x2;
+- jornada: datas de corte, divisores, salário-hora, troca em dia útil e domingo, devolução, cota entre meses, repouso quinzenal, montagem mensal, cobertura e gravação por revisão;
 - dados: abas, chaves, período, e-mails fictícios e integridade referencial;
 - métricas: coerência de OS, margem, capacidade e visão executiva;
 - interface: entrada e todas as páginas com `streamlit.testing.v1.AppTest`.
@@ -72,6 +72,9 @@ A validação Python adiciona chaves únicas, relações e domínio de e-mail.
 10. Confirmar que avisos jurídicos aparecem.
 11. Redimensionar o navegador e verificar leitura dos gráficos.
 12. Em largura de celular, confirmar a quebra dos filtros/cartões e a rolagem interna da tabela.
+13. Em **Ajustar escala**, cancelar uma prévia, confirmar outra e conferir a folha mensal e a semana de devolução. Montar o mês em branco, preencher as folgas em lote e verificar o bloqueio de uma grade incompleta.
+
+Na escala 5x2, a validação local em Chrome conferiu a troca dominical com cancelamento e salvamento. Também montou fevereiro de 2027 em branco, preencheu as folgas em lote e confirmou a revisão. Em perfil de iPhone 13 emulado, conferiu seleção, prévia e cancelamento em largura de 390 px. A persistência local foi verificada por testes de revisão em SQLite com dados fictícios.
 
 ## Antes de publicar
 
