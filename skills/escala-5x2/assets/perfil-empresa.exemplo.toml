@@ -1,0 +1,61 @@
+# Exemplo fictício de uma unidade. Use como ficha de configuração do projeto de destino.
+versao = 1
+modo = "demonstracao"
+empresa_id = "DEMO-COMERCIO"
+
+[periodo]
+inicio = 2027-01-04
+fim = 2027-01-31
+inicio_semana = "segunda"
+
+[unidade]
+id = "LOJA-01"
+nome = "Supermercado demonstração"
+municipio = "São Paulo"
+uf = "SP"
+fuso = "America/Sao_Paulo"
+dias_operacao_iso = [1, 2, 3, 4, 5, 6, 7]
+
+[jornada]
+grupo = "atendimento-integral"
+vigencia_inicio = 2027-01-04
+minutos_semanais_contratuais = 2400
+dias_trabalho_no_ciclo = 5
+folgas_no_ciclo = 2
+max_dias_consecutivos_planejados = 6
+
+[politica]
+status_validacao = "pendente"
+status_domingo = "somente_simulado"
+status_feriado = "somente_simulado"
+tratamento_feriado_na_demonstracao = "fechado"
+fonte_publica = "https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/fim-da-escala-6-x-1/escala-5x2"
+# No piloto real, acrescente instrumento aplicável, vigência, evidência e responsável.
+
+[[turnos]]
+id = "abertura"
+inicio = "07:00"
+fim = "16:00"
+intervalo_inicio = "11:30"
+intervalo_fim = "12:30"
+
+[[turnos]]
+id = "fechamento"
+inicio = "13:00"
+fim = "22:00"
+intervalo_inicio = "17:30"
+intervalo_fim = "18:30"
+
+[[cobertura]]
+funcao = "caixa"
+dias_iso = [1, 2, 3, 4, 5, 6, 7]
+inicio = "08:00"
+fim = "11:30"
+minimo = 2
+
+[[cobertura]]
+funcao = "caixa"
+dias_iso = [1, 2, 3, 4, 5, 6, 7]
+inicio = "18:30"
+fim = "21:30"
+minimo = 3

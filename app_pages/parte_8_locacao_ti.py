@@ -15,7 +15,7 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_do
 
 
 st.title("Locação e Suporte de TI", icon=":material/construction:")
-st.caption("P071–P080 · frota sem operador e atendimento com dados fictícios")
+st.caption("Frota sem operador e atendimento com dados fictícios.")
 base = carregar_base_ou_parar()
 
 detalhes = {

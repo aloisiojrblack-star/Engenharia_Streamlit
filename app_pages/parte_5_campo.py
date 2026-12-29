@@ -14,7 +14,7 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_do
 
 
 st.title("Campo, Qualidade e Limpeza", icon=":material/groups:")
-st.caption("P041–P050 · dados fictícios · equipes de campo, segurança, qualidade, limpeza e aceite")
+st.caption("Dados fictícios: equipes de campo, segurança, qualidade, limpeza e aceite.")
 base = carregar_base_ou_parar()
 if not CHAVES_CAMPO.keys() <= base.keys():
     st.error("Atualize o Excel demonstrativo indicado no README para carregar os dados de campo.")

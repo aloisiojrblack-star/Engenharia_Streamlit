@@ -11,7 +11,7 @@ from src.ajustes_escala import aplicar_ajustes, grade_de_trabalho, propor_mes, p
 from src.calendario_escala import classificar_dia, rotulo_data
 from src.armazenamento_escala import RevisaoDesatualizada, carregar_ajustes, salvar_ajustes
 from src.escala_automatica import gerar_folgas
-from src.escala_trabalho import gerar_escala_semanal
+from src.escala_trabalho import gerar_escala_semanal, horas_liquidas_previstas
 from src.parte4_obras import gerar_escala_obras
 
 
@@ -23,7 +23,8 @@ def grade_obras(base_demo):
 
 def test_troca_domingo_e_devolucao_preservam_cobertura_e_contagem_mensal(grade_obras):
     dia = date(2027, 1, 10)
-    ajustes, _ = propor_troca(grade_obras, dia, "MOB006", "MOB002", dict.fromkeys(grade_obras.index, 8.0), cota=2)
+    horas = {data: horas_liquidas_previstas(data) for data in grade_obras.index}
+    ajustes, _ = propor_troca(grade_obras, dia, "MOB006", "MOB002", horas, cota=2)
     assert len(ajustes) == 8
     depois = aplicar_ajustes(grade_obras, ajustes)
     assert not bool(depois.at[dia, "MOB006"]) and bool(depois.at[dia, "MOB002"])
@@ -33,7 +34,7 @@ def test_troca_domingo_e_devolucao_preservam_cobertura_e_contagem_mensal(grade_o
 
 
 def test_cota_entre_meses_e_revezamento_quinzenal_bloqueiam_previa(grade_obras):
-    horas = dict.fromkeys(grade_obras.index, 8.0)
+    horas = {data: horas_liquidas_previstas(data) for data in grade_obras.index}
     ajustes, motivo = propor_troca(grade_obras, date(2027, 1, 31), "MOB002", "MOB006", horas, cota=2)
     assert not ajustes and "Cota mensal excedida" in motivo
     ajustes, motivo = propor_troca(grade_obras, date(2027, 1, 10), "MOB005", "MOB001", horas, cota=2)
@@ -42,7 +43,8 @@ def test_cota_entre_meses_e_revezamento_quinzenal_bloqueiam_previa(grade_obras):
 
 def test_troca_dia_util_compensa_na_mesma_semana(grade_obras):
     dia = date(2027, 1, 5)
-    ajustes, _ = propor_troca(grade_obras, dia, "MOB002", "MOB006", dict.fromkeys(grade_obras.index, 8.0), cota=2)
+    horas = {data: horas_liquidas_previstas(data) for data in grade_obras.index}
+    ajustes, _ = propor_troca(grade_obras, dia, "MOB002", "MOB006", horas, cota=2)
     assert len(ajustes) == 4
     depois = aplicar_ajustes(grade_obras, ajustes)
     assert not bool(depois.at[dia, "MOB002"]) and bool(depois.at[dia, "MOB006"])
@@ -89,7 +91,7 @@ def test_interface_escala_mensal_geral_abre_grade_em_branco_e_valida_pendencias(
     app.segmented_control(key="exibicao_escala").select("Ajustar escala").run(timeout=30)
     app.segmented_control(key="escala_acao_ajuste").select("Montar mês").run(timeout=30)
     app.selectbox(key="escala_ajuste_tipo").select("geral").run(timeout=30)
-    app.selectbox(key="escala_montagem_mes").select(date(2027, 2, 1)).run(timeout=30)
+    app.selectbox(key="escala_montagem_mes_2027").select(date(2027, 2, 1)).run(timeout=30)
     assert not app.exception
     assert app.radio(key="escala_montagem_origem").value == "Em branco"
     app.button(key="escala_revisar_mes").click().run(timeout=30)

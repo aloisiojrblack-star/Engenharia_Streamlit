@@ -17,10 +17,12 @@ from src.parte10_dados import (
     caso_controle, casos_semestre, exemplo_incremental,
 )
 from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui_acessos import exigir_perfil
 
 
+exigir_perfil("admin")
 st.title("Dados e Automações", icon=":material/database:")
-st.caption("P091–P100 · modelo, consulta, automação e reconciliação")
+st.caption("Modelo, consulta, automação e reconciliação com dados fictícios.")
 
 modos = {
     "P091": ["Tabelas", "Junção por OS"], "P094": ["Aceitas", "Rejeitadas"],

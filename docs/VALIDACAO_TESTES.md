@@ -26,6 +26,7 @@ Cobertura funcional atual:
 - dados: abas, chaves, período, e-mails fictícios e integridade referencial;
 - métricas: coerência de OS, margem, capacidade e visão executiva;
 - interface: entrada, execução de todas as páginas e correspondência dos dez títulos com o menu em `streamlit.testing.v1.AppTest`.
+- acessos: emissor e vigência da identidade OIDC, menu por perfil, bloqueio de páginas, acesso do desenvolvedor à auditoria e vínculo administrado em teste;
 - consolidação financeira: filtro por segmento em P081 reflete o mesmo conjunto de contratos nos totais e nos lançamentos.
 
 Na versão 0.4.1, o aceite inclui formato em reais nos registros, comparação tributária com base anterior zero e cobertura de sábado sem um sexto dia de trabalho por pessoa.
@@ -71,10 +72,13 @@ A validação Python adiciona chaves únicas, relações e domínio de e-mail.
 11. Redimensionar o navegador e verificar leitura dos gráficos.
 12. Em largura de celular, abrir e recolher o menu pelo botão no topo, comparar a largura de **Etapa** e **Período** e confirmar a quebra dos filtros e a rolagem interna da tabela.
 13. Em **Ajustar escala**, cancelar uma prévia, confirmar outra e conferir a folha mensal e a semana de devolução. Montar o mês em branco, preencher as folgas em lote e verificar o bloqueio de uma grade incompleta.
+14. Como visitante, conferir a ausência de Dados e Automações, Integridade da Base e Acessos inclusive ao abrir os endereços diretos. Na Escala 5x2, baixar e abrir o manual em PDF.
 
 A validação local da navegação lateral em Chrome percorreu os dez painéis em 1366 × 768 e confirmou 310 px para cada filtro principal de etapa e período. Nos perfis emulados de iPad Mini e iPhone 13, foi possível abrir o menu, acessar **Dados e Automações** e voltar a recolhê-lo. Os testes em aparelhos físicos e após publicação são etapas distintas.
 
 Na escala 5x2, a validação local em Chrome conferiu a troca dominical com cancelamento e salvamento. Também montou fevereiro de 2027 em branco, preencheu as folgas em lote e confirmou a revisão. Em perfil de iPhone 13 emulado, conferiu seleção, prévia e cancelamento em largura de 390 px. A persistência local foi verificada por testes de revisão em SQLite com dados fictícios.
+
+A validação do novo menu em Chrome conferiu as três rotas restritas como visitante, o filtro de segmentos e a dispersão em P081 e o download integral do manual de sete páginas. O botão do manual apareceu no perfil emulado de iPhone 13. A migração foi executada em PostgreSQL embarcado com vínculos fictícios para verificar concessão, suspensão, bloqueios e histórico. A validação do login com o provedor e o banco da empresa depende da configuração de homologação.
 
 Na revisão do calendário 5x2, a suíte passou com 149 testes. Em Chrome, a consulta e o CSV sinalizaram 01/05/2027 como feriado em um sábado. O teste confirmou geração mensal, salvamento e consulta da revisão, além de geração semanal seguida de cancelamento da prévia. O manual de 11 páginas foi renderizado e o arquivo baixado correspondeu ao PDF revisado. A consulta semanal e o botão do manual foram conferidos em iPhone emulado.
 
@@ -83,6 +87,16 @@ Na inclusão do calendário paulista, a suíte passou com 151 testes. Em Chrome,
 Na ampliação para 2027 e 2028 completos, a planilha foi reaberta com 93 abas e 90 verificações `OK` na aba Auditoria. A validação Python da base passou em 157 verificações e a suíte teve 154 testes aprovados. O notebook foi executado do início ao fim. Em Chrome, foram conferidos o PDF de duas páginas, o Carnaval em 29/02/2028, a consulta até 31/12/2028, os gráficos e o CSV financeiro. A comparação foi aberta também em perfil emulado de iPhone 13. A validação ocorreu no ambiente local.
 
 Na inclusão do aniversário da capital, 15 testes da Escala 5x2 passaram. Em Chrome, foram conferidos o destaque verde e o rótulo municipal em 25/01/2027 e 25/01/2028, além do download dos dois PDFs atualizados.
+
+Na revisão dos subtítulos e dos horários da Escala 5x2, a suíte passou com 156 testes. A validação dirigida da escala passou com 22 testes após o ajuste do rótulo do botão de CSV. Em Chrome, foram conferidos os subtítulos de manutenção e locação, os horários nos CSVs de escritório e obras e a consulta após confirmar uma troca. A consulta diária foi aberta em iPhone 13 emulado. O notebook foi executado integralmente e o manual atualizado foi renderizado.
+
+Na revisão da jornada dos canteiros, os 156 testes passaram. A suíte conferiu os cinco dias de trabalho e as duas folgas, as jornadas de 42 e 40 horas e os cabeçalhos por data na semana de 13/12/2027. Em Chrome local, a grade de obras mostrou 07:00–16:24 por turma e por pessoa em janeiro de 2027, com saída às 16:00 em janeiro de 2028. O CSV da semana, a prévia de troca e o CSV após confirmação também foram conferidos. O notebook foi executado integralmente, a página 2 do manual foi conferida após renderização e o PDF baixado correspondeu ao arquivo atualizado.
+
+Na revisão dos filtros e downloads da Escala 5x2, os 159 testes passaram. Em Chrome local, os filtros exibiram 04/01/2027 a 10/01/2027 e a semana que cruza fevereiro e março de 2028. Os destaques de sábado, domingo e feriado foram comparados na grade. Os PDFs de obras e de maio foram baixados e renderizados, e as planilhas de semana, mês e horários foram reabertas. Os três filtros foram exibidos em perfis emulados de iPhone 13 e iPad Mini. O manual de 11 páginas foi revisado com imagens dos controles atualizados.
+
+Na inclusão das ocorrências de RH, a planilha foi reaberta com 95 abas e as 92 verificações da aba Auditoria em `OK`. A validação Python da base passou em 158 verificações. Os 163 testes incluíram distribuição das férias por equipe, fechamento de 110 ciclos, datas de admissão, treinamento, início e fim da licença, bloqueio de troca e cobertura na geração da escala. Com a base instalada, foram conferidos a montagem de fevereiro, o filtro de licença-maternidade, a consulta de maio com pré-admissão e treinamento, a exportação para Excel e a exibição do painel em iPhone 13 emulado. Os dados utilizados são fictícios.
+
+Na entrega da skill Escala 5x2, o validador de skills aprovou a estrutura, os links locais foram conferidos e o perfil TOML foi lido e verificado quanto a horários, carga semanal e faixas de cobertura. Os 25 testes locais de escala, ajustes, ocorrências e exportação passaram. Os cenários comerciais da skill são exemplos de configuração para a futura implantação em cada cliente.
 
 ## Antes de publicar
 

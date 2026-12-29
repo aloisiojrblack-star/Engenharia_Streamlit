@@ -2,7 +2,7 @@
 
 Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 24 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
 
-> Versão 1.0.0. Cem etapas em dez dashboards compactos, seis análises especializadas e uma base Excel auditada.
+> Versão 1.0.0. Cem etapas em dez dashboards temáticos, visões operacionais complementares e uma base Excel auditada.
 
 ## O problema de negócio
 
@@ -19,7 +19,7 @@ Este repositório cria uma base segura para esse desenvolvimento sem usar dados 
 
 ## Entregas funcionais
 
-Os dez painéis temáticos e as análises especializadas ficam no menu lateral. Em telas estreitas, use o botão no canto superior esquerdo para abrir o menu. Os controles **Etapa** e **Período** têm a mesma largura e passam para outra linha quando o espaço diminui.
+O menu lateral organiza os painéis por processo. **Ordens de Serviço Gerais** inclui serviços sem ativo cadastrado. **Capacidade das Equipes** compara horas disponíveis, trabalhadas e faturáveis. A análise de margem por contrato está em **Finanças e Rentabilidade → P081**, com filtro de segmentos. Em telas estreitas, abra o menu pelo botão no canto superior esquerdo. Os controles **Etapa** e **Período** têm a mesma largura.
 
 A Parte 1 transforma os dez primeiros prompts enviados em etapas selecionáveis da mesma tela. Apenas um gráfico ou uma tabela compacta é mostrado por vez, facilitando navegação e gravação do vídeo de portfólio.
 
@@ -80,7 +80,7 @@ A Parte 8 implementa P071–P080 em **Locação e Suporte de TI**, com disponibi
 
 A Parte 9 implementa P081–P090 em **Finanças e Rentabilidade**, com contribuição por contrato e cliente, executado a faturar, contas a receber, caixa semanal, margem por hora, mobilização, ponto de equilíbrio, cenários e previsto versus realizado. Para demonstrar, confira o primeiro fechamento insuficiente em **P085** e altere o preço em **P089 → Simular**. [Escopo e roteiro da Parte 9](docs/PARTE_9_FINANCAS_RENTABILIDADE.md).
 
-A Parte 10 completa P091–P100 em **Dados e Automações**. Reúne o modelo e o catálogo de indicadores, mostra os cinco casos do semestre fictício, confere remessas, demonstra atualização incremental e permissões de consulta e registra alertas por rotina local. A etapa P100 reconcilia uma OS de controle de **R$ 350,00**. [Verificação, comandos e roteiro da Parte 10](docs/PARTE_10_DADOS_AUTOMACOES.md).
+A Parte 10 completa P091–P100 em **Dados e Automações**, disponível ao perfil Admin. Reúne modelo de dados, catálogo, validação de remessas, atualização incremental e alertas locais. A etapa P100 reconcilia uma OS de controle de **R$ 350,00**. [Verificação, comandos e roteiro da Parte 10](docs/PARTE_10_DADOS_AUTOMACOES.md).
 
 O catálogo registra **100 etapas implementadas**. [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md).
 
@@ -106,7 +106,7 @@ Arquivo entregue: `outputs/projeto_engenharia_v1/base_dados_engenharia_24_meses.
 - 12 equipamentos de locação, 7 contratos de SLA, 28 ativos de TI e 1.512 chamados fictícios;
 - 1.596 itens de resultado e 1.491 títulos fictícios, com orçamento por centro de custo;
 - 100 prompts organizados em dez partes, com P001–P100 implementados.
-- 93 abas no total, sendo 91 tabelas de dados, incluindo eventos de status das OS.
+- 95 abas no total, sendo 93 tabelas de dados, incluindo eventos de status das OS, férias e ocorrências da Escala 5x2.
 - aba de parâmetros com fontes e premissas;
 - aba de auditoria com verificações automáticas;
 - nomes de pessoas, clientes, projetos e unidades inventados para a demonstração, descrições de tipos de equipamentos e e-mails no domínio reservado `example.com`.
@@ -195,29 +195,55 @@ O cenário está congelado em 23/12/2026 e deve ser revisto sempre que houver no
 
 O corte excepcional para 01/03/2027 decorre do acordo homologado em 21/12/2026. Consulte [docs/REFORMA_TRIBUTARIA_2027.md](docs/REFORMA_TRIBUTARIA_2027.md) e as fontes oficiais nele registradas.
 
-## Jornada 5x2: premissas do cenário
+## Escala de Trabalho 5x2
 
-- até 15/12/2026: referência anterior de 44 horas, 6x1 e divisor 220;
-- de 16/12/2026 a 15/12/2027: 42 horas, 5x2 e divisor 210;
-- desde 16/12/2027: 40 horas, 5x2 e divisor 200;
-- o salário mensal informado não é reduzido pelo simulador;
-- os modelos incluem folgas consecutivas ou distribuídas conforme a cobertura. A aplicação real exige conferir convenções, turnos, feriados e restrições individuais.
+Abra **Simulações 2027 → Escala 5x2** no menu lateral. A base de 2027 a 2028 tem **56 pessoas fictícias** entre equipes gerais e dois canteiros. A guia permite montar, revisar e consultar escalas, incluindo ausências e impacto na cobertura.
 
-Em **Escala 5x2 → Ajustar escala**, use **Trocar dias** para editar uma pessoa ou várias substituições da equipe. Use **Montar mês** para começar em branco, preencher duas folgas por semana em lote ou ajustar as folgas no calendário atual. A confirmação compara as duas versões antes de gravar. Pelo iniciador local do Windows, as revisões ficam em SQLite no projeto. A demonstração publicada guarda os ajustes na sessão.
+| Visão | O que permite fazer |
+| --- | --- |
+| **Cobertura** | Conferir trabalho e folgas por turma, a primeira entrada, a última saída e o efetivo disponível por dia. |
+| **Escala individual** | Ver pessoa, cargo, equipe, turno, horários, horas líquidas, folgas e ocorrências da semana. |
+| **Salário-hora** | Simular o divisor aplicável, o valor da hora e a hora extra de 50% com salário mensal preservado. |
+| **Obras 7 dias** | Ver os dois canteiros ou filtrar um deles, por turma ou pessoa. A guia indica os dias com efetivo abaixo do mínimo ou função obrigatória descoberta. |
+| **Consultar escala** | Consultar a semana ou o mês em grade ou em **Horários por dia**, incluindo as alterações confirmadas no recorte. |
+| **Ajustar escala** | Trocar dias individualmente ou por equipe e montar uma semana ou um mês em branco ou a partir da escala atual. Preencher folgas manualmente, em lote ou com proposta automática. |
+| **Pessoas e ocorrências** | Consultar o cadastro por lotação e filtrar ocorrências por tipo, lotação e mês. Os exemplos incluem férias, licença-maternidade, afastamento por doença ou acidente e treinamento admissional. |
 
-O botão **Baixar manual da Escala 5x2 (PDF)** fica no topo da guia. O [manual ilustrado](output/pdf/manual_escala_5x2.pdf) orienta a primeira montagem semanal e mensal, o preenchimento em lote, as trocas e a conferência antes de salvar.
+### Montar, revisar e baixar
 
-O botão **Baixar feriados 2027–2028 (PDF)** reúne os feriados nacionais, o estadual de São Paulo, o aniversário da capital em 25 de janeiro, o Carnaval e outras datas móveis. As categorias indicam quais datas exigem conferência do expediente ou do calendário municipal. [Calendário de feriados](output/pdf/calendario_feriados_2027_2028.pdf).
+1. Escolha a equipe ou o canteiro, o modelo quando disponível, **Ano**, **Mês** e **Semana de referência**. A semana vai de segunda a domingo, como **04/01/2027 a 10/01/2027**. Um intervalo que cruza dois meses aparece inteiro nos dois meses. A visão mensal usa **Ano** e **Mês**.
+2. Em **Ajustar escala**, escolha duas folgas por semana ou revise a proposta automática. A validação considera cobertura, dias consecutivos, repousos, função no canteiro e limites de domingos. Na troca dominical do cenário, confira a devolução no domingo seguinte e as folgas de compensação. A montagem preserva as datas com ocorrências e informa quando o preenchimento em lote deixa linhas protegidas intactas.
+3. Clique em **Revisar** para comparar como estava e como fica, com horários e saldo de domingos quando aplicável. Use **Confirmar e salvar** para registrar a revisão. O iniciador local do Windows guarda as revisões em SQLite, por versão da base. A demonstração em rede ou publicada guarda as alterações na sessão do navegador.
+4. Selecione **PDF** ou **Excel (XLSX)** e baixe a escala da semana, a grade ou os horários do período, ou o calendário mensal em **Calendário e cotas**. Os arquivos usam a visão selecionada. O PDF mensal divide a grade em blocos semanais para facilitar a leitura.
 
-**Consultar escala** abre a grade da semana ou do mês, com tons de verde nas datas e células de sábados, domingos e feriados. O calendário indica automaticamente os feriados nacionais, o estadual de 9 de julho e o municipal da capital de 25 de janeiro. Use **Feriados municipais** para acrescentar outras datas da unidade à sessão. **Montar semana** e **Montar mês** oferecem edição manual ou uma proposta automática sujeita à cobertura e aos limites do cenário. A orientação trabalhista explica o revezamento dominical, o feriado trabalhado e o adicional de horas extras.
+### Calendário, horários e disponibilidade
 
-Detalhes e fontes: [docs/ESCALA_5X2.md](docs/ESCALA_5X2.md).
+- Sábados e domingos usam o mesmo verde-claro. Um feriado que cai no fim de semana recebe o destaque de feriado. O calendário inclui feriados nacionais, 9 de julho no estado de São Paulo e 25 de janeiro na capital. Carnaval e outras datas móveis são classificados para conferência. Em **Feriados municipais**, acrescente datas da unidade à sessão.
+- Antes de 16/12/2026, a comparação histórica usa a referência 6x1 de 44 h e divisor 220. De 16/12/2026 a 15/12/2027, o cenário 5x2 usa 42 h, divisor 210 e cinco dias de 8h24. A partir de 16/12/2027, usa 40 h, divisor 200 e cinco dias de 8 h. A semana que atravessa uma mudança aplica a vigência de cada data. [MTE, vigência da escala 5x2](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/perguntas-frequentes/escala-5x2/ja-esta-valendo).
+- Com uma hora de intervalo, o turno de obra vai de 07:00 a 16:24 na fase de 42 h e de 07:00 a 16:00 na de 40 h. O modelo de escritório usa 08:00–17:24 e 08:00–17:00, respectivamente. Outros modelos gerais usam os horários de entrada cadastrados, conforme as regras do cenário.
+- A base cadastra cargos, funções, datas de admissão e ciclos de férias com exemplos de 30 dias, 20 de gozo com 10 de abono e 15 + 15 dias. Licença, afastamentos, férias e pré-admissão retiram a pessoa do efetivo. O treinamento mantém o horário do turno e fica fora da cobertura produtiva. Para demonstrar, filtre **Licença-maternidade** ou consulte **Obras Serra · Serra Clara** em maio de 2027.
+
+No topo da guia estão o [manual ilustrado da Escala 5x2](output/pdf/manual_escala_5x2.pdf) e o [calendário de feriados 2027–2028](output/pdf/calendario_feriados_2027_2028.pdf). As premissas e as fontes de jornada, repousos, trabalho em feriados e horas extras estão no [guia do cenário do Projeto Engenharia](docs/ESCALA_5X2.md).
+
+### Reutilizar em outro projeto ou cliente
+
+A skill **`escala-5x2`** reúne o procedimento para adaptar a guia ou planejar um aplicativo separado. A versão deste projeto trabalha com cobertura por dia e, nos canteiros, por função. O roteiro técnico orienta a adaptação para cobertura por horário em supermercados, lojas e padarias, com dados, permissões, vigências e homologação por cliente.
+
+- [Arquivo principal da skill](skills/escala-5x2/SKILL.md)
+- [Implantação técnica passo a passo](skills/escala-5x2/references/implantacao.md)
+- [Contrato de dados, regras e permissões](skills/escala-5x2/references/dados-e-regras.md)
+- [Cenários por segmento e testes de aceite](skills/escala-5x2/references/cenarios-e-testes.md)
+- [Modelo de perfil da empresa em TOML](skills/escala-5x2/assets/perfil-empresa.exemplo.toml)
+
+Para usar a skill em outro ambiente Codex, copie a pasta `skills/escala-5x2` inteira para a pasta de skills do ambiente, normalmente `~/.codex/skills`. Abra uma nova sessão com o projeto de destino e invoque, por exemplo, `Use $escala-5x2 para montar uma escala mensal de uma loja de segunda a sexta, com dados fictícios e relatório em Excel.`
 
 ## Comparação financeira mensal
 
 Em **Finanças e Rentabilidade → P081 → 2027 × 2028**, compare os mesmos meses dos dois anos para receita líquida, custos variáveis e margem de contribuição. **Variações** destaca o que melhorou ou piorou, e **Registros** oferece os valores e o CSV. [Premissas financeiras](docs/PARTE_9_FINANCAS_RENTABILIDADE.md).
 
 ## Segurança e privacidade
+
+**Dados e Automações** e **Acessos** são exclusivos do Admin. **Integridade da Base** também atende o Desenvolvedor. O login usa um provedor OIDC e os vínculos são armazenados no PostgreSQL do Supabase quando configurado. [Matriz de permissões, configuração e auditoria de duplicidade](docs/ACESSOS_E_NAVEGACAO.md).
 
 Este repositório foi preparado para portfólio público, mas a publicação deve seguir estas regras:
 

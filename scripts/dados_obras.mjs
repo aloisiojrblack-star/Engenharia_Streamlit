@@ -33,7 +33,7 @@ export function gerarDadosObras({ contratos, addDays, monthEnd, round2, periodEn
   const membros = nomes.map((nome, indice) => ({
     membro_id: `MOB${String(indice + 1).padStart(3, "0")}`,
     obra_id: obras[Math.floor(indice / 8)].obra_id,
-    nome_ficticio: nome, turma: indice % 8 < 4 ? "A" : "B", funcao: funcoes[indice % 4],
+    nome_ficticio: nome, cargo: null, data_admissao: null, turma: indice % 8 < 4 ? "A" : "B", funcao: funcoes[indice % 4],
   }));
   const fases = [
     ["Mobilização", 0, 34, 0.08],

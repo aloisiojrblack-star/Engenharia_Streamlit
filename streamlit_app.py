@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src.navegacao_engenharia import PAGINAS_PRINCIPAIS
+from src.navegacao_engenharia import organizar_menu
+from src.ui_acessos import mostrar_sessao, perfil_atual
 
 
 st.set_page_config(
@@ -14,21 +15,14 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
+perfil, banco, identidade = perfil_atual()
 paginas = {
-    "": [st.Page(arquivo, title=titulo, icon=icone, default=i == 0)
-         for i, (arquivo, titulo, icone) in enumerate(PAGINAS_PRINCIPAIS)],
-    "Análises atuais": [
-        st.Page("app_pages/inicio.py", title="Visão executiva anterior", icon=":material/monitoring:"),
-        st.Page("app_pages/ordens_servico.py", title="Ordens de serviço", icon=":material/construction:"),
-        st.Page("app_pages/capacidade_equipes.py", title="Capacidade das equipes", icon=":material/groups:"),
-        st.Page("app_pages/margem_contratos.py", title="Margem por contrato", icon=":material/finance:"),
-    ],
-    "Simulações 2027": [
-        st.Page("app_pages/reforma_tributaria.py", title="Reforma tributária", icon=":material/receipt_long:"),
-        st.Page("app_pages/escala_5x2.py", title="Escala 5x2", icon=":material/calendar_month:"),
-    ],
+    grupo: [st.Page(arquivo, title=titulo, icon=icone, default=arquivo == "app_pages/parte_1_diretoria.py")
+            for arquivo, titulo, icone in entradas]
+    for grupo, entradas in organizar_menu(perfil).items()
 }
 
 navegacao = st.navigation(paginas, position="sidebar", expanded=True)
+mostrar_sessao(perfil, banco, identidade)
 navegacao.run()
 

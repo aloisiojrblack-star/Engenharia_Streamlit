@@ -14,9 +14,7 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou
 
 
 st.title("OS e Manutenção Industrial", icon=":material/precision_manufacturing:")
-st.caption(
-    "Prompts 11–20 · dados fictícios · backlog, preventiva, confiabilidade, custo e eficácia."
-)
+st.caption("Dados fictícios: backlog, preventiva, confiabilidade, custo e eficácia.")
 
 base = carregar_base_ou_parar()
 ordens = base["Ordens_Servico"]

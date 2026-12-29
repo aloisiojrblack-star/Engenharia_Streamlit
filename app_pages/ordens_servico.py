@@ -12,8 +12,8 @@ from src.ui import cabecalho_pagina, carregar_base_ou_parar, csv_para_download, 
 
 
 cabecalho_pagina(
-    "Ordens de serviço",
-    "Volume, fila, SLA, ciclo e retrabalho com filtros operacionais",
+    "Ordens de Serviço Gerais",
+    "Volume, fila, SLA e ciclo de todas as ordens, inclusive serviços sem ativo vinculado",
     "OPERACIONAL",
 )
 base = carregar_base_ou_parar()

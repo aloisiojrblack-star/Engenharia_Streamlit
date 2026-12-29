@@ -16,14 +16,21 @@ from src.escala_trabalho import (
     calcular_hora_extra_50,
     calcular_salario_hora,
     gerar_escala_semanal,
+    inicio_colaborador,
     obter_regra_jornada,
 )
-from src.configuracao import CALENDARIO_ESCALA_PDF, FONTES_OFICIAIS, MANUAL_ESCALA_PDF, PERIODO_FIM, PERIODO_INICIO
+from src.configuracao import (
+    CALENDARIO_ESCALA_PDF, DATA_INICIO_ESCALA_5X2, FONTES_OFICIAIS, MANUAL_ESCALA_PDF, PERIODO_FIM, PERIODO_INICIO,
+)
 from src.formatadores import moeda_br, numero_br
-from src.ui import cabecalho_pagina, carregar_base_ou_parar, csv_para_download
+from src.pessoas_escala import aplicar_disponibilidade
+from src.ui import cabecalho_pagina, carregar_base_ou_parar
 from src.ui_ajustes_escala import aplicar_na_visualizacao, exibir_ajustes_escala
 from src.ui_calendario_escala import calendario_local, destacar_linhas, exibir_orientacao, legenda_dias
+from src.ui_exportacao_escala import baixar_escala
 from src.ui_obras import exibir_escala_obras
+from src.ui_periodo_escala import selecionar_periodo
+from src.ui_pessoas_escala import exibir_pessoas_escala
 
 
 cabecalho_pagina(
@@ -46,6 +53,8 @@ st.warning(
 )
 exibir_orientacao()
 legenda_dias()
+st.caption("Turnos de referência com início às 07:00 nas obras e às 08:00 no escritório. "
+           "O horário de fim inclui 1 h de intervalo nas jornadas acima de 6 h deste cenário.")
 base = carregar_base_ou_parar()
 colaboradores = base["Colaboradores"].copy()
 equipes = base["Equipes"]
@@ -57,14 +66,13 @@ with st.container(border=True):
         abas = ["Cobertura", "Escala individual", "Salário-hora"]
         if "Obras" in base:
             abas.append("Obras 7 dias")
-        abas.extend(["Consultar escala", "Ajustar escala"])
+        abas.extend(["Consultar escala", "Ajustar escala", "Pessoas e ocorrências"])
         modo = st.segmented_control(
             "Veja", abas,
             default="Cobertura", required=True, key="exibicao_escala",
         )
-        if modo in {"Cobertura", "Escala individual", "Obras 7 dias"}:
-            semana = st.date_input("Semana de referência", value=date(2027, 1, 4), format="DD/MM/YYYY", width=185)
         if modo in {"Cobertura", "Escala individual"}:
+            semana = selecionar_periodo("escala_geral", inicio=DATA_INICIO_ESCALA_5X2.replace(day=1))
             modelo = st.selectbox(
                 "Modelo 5x2", MODELOS_ESCALA.keys(),
                 format_func=lambda codigo: MODELOS_ESCALA[codigo].nome,
@@ -77,12 +85,15 @@ with st.container(border=True):
                 width=200,
             )
         if modo == "Obras 7 dias":
+            semana = selecionar_periodo("escala_obras")
             obras = base["Obras"].set_index("obra_id")["obra"].to_dict()
             obra = st.selectbox("Canteiro", ["Todas", *obras], format_func=lambda c: obras.get(c, "As duas obras"),
                                key="escala_obra", width=285)
 
 if modo in {"Ajustar escala", "Consultar escala"}:
     exibir_ajustes_escala(base, locais, consulta=modo == "Consultar escala")
+elif modo == "Pessoas e ocorrências":
+    exibir_pessoas_escala(base)
 elif modo == "Obras 7 dias":
     exibir_escala_obras(base, semana, PERIODO_INICIO, PERIODO_FIM,
                        None if obra == "Todas" else obra, chave="guia_obras", feriados_locais=locais)
@@ -104,9 +115,10 @@ else:
     if equipe_id != "Todas":
         colaboradores = colaboradores[colaboradores["equipe_id"].eq(equipe_id)]
     escala = gerar_escala_semanal(colaboradores, inicio, modelo=modelo)
-    escala = aplicar_na_visualizacao(escala, obras=False, modelo=modelo,
-                                    turnos=colaboradores.set_index("colaborador_id")["turno"].to_dict())
-    auditoria = auditar_escala(escala)
+    inicios = {linha["colaborador_id"]: inicio_colaborador(linha, modelo) for linha in colaboradores.to_dict("records")}
+    nominal = aplicar_na_visualizacao(escala, obras=False, modelo=modelo, inicios=inicios)
+    auditoria = auditar_escala(nominal)
+    escala = aplicar_disponibilidade(nominal, base, obras=False)
     regra_inicio = obter_regra_jornada(inicio)
     regra_fim = obter_regra_jornada(fim)
     transicao_na_semana = regra_inicio != regra_fim
@@ -130,38 +142,60 @@ else:
 
     if modo == "Cobertura":
         por_dia = pd.crosstab(escala["dia_semana"], escala["situacao"]).reindex(DIAS_SEMANA, fill_value=0)
-        por_dia = por_dia.reindex(columns=["Trabalho", "Folga remunerada"], fill_value=0)
-        turmas = escala.pivot_table(
+        por_dia["Indisponíveis"] = por_dia.drop(columns=["Trabalho", "Folga remunerada"], errors="ignore").sum(axis=1)
+        por_dia = por_dia.reindex(columns=["Trabalho", "Folga remunerada", "Indisponíveis"], fill_value=0)
+        turmas = nominal.pivot_table(
             index="dia_semana", columns="turma", values="situacao",
             aggfunc=lambda dias: dias.iloc[0] if dias.nunique() == 1 else "Parcial", sort=True,
         ).reindex(DIAS_SEMANA).replace("Folga remunerada", "Folga")
         turmas = turmas.rename(columns=lambda turma: turma if turma == "Histórica" else f"Turma {turma}")
-        grade = turmas.join(por_dia.rename(columns={"Trabalho": "Trabalham", "Folga remunerada": "Folgam"}))
+        horarios = escala.loc[escala["situacao"].eq("Trabalho")].groupby("dia_semana").agg(
+            **{"Hora de início": ("hora_inicio", "min"), "Hora de fim": ("hora_fim", "max")},
+        )
+        grade = turmas.join(horarios).join(por_dia.rename(columns={"Trabalho": "Trabalham", "Folga remunerada": "Folgam"}))
         grade.index.name = "Dia"
         grade = grade.reset_index()
         datas = [inicio + timedelta(days=i) for i in range(7)]
-        grade.insert(0, "Data", [dia.strftime("%d/%m/%Y") for dia in datas])
+        grade.insert(0, "Data", datas)
         grade.insert(2, "Tipo de dia", [classificar_dia(dia, locais)[1] for dia in datas])
-        st.dataframe(destacar_linhas(grade, datas, locais), hide_index=True,
+        st.caption("As turmas mostram o ciclo 5x2. A contagem diária já considera afastamentos, férias e treinamento.")
+        st.dataframe(destacar_linhas(grade, datas, locais), hide_index=True, placeholder="—",
+                     column_config={"Data": st.column_config.DateColumn(format="DD/MM/YYYY"),
+                                    "Hora de início": st.column_config.TextColumn(help="Primeira entrada do dia."),
+                                    "Hora de fim": st.column_config.TextColumn(help="Última saída do dia.")},
                      alt="Dias de trabalho, folgas e cobertura por turma")
+        baixar_escala("Baixar escala da semana", grade, f"cobertura_5x2_{inicio:%Y-%m-%d}", inicio, fim, locais,
+                      chave="escala_cobertura", titulo="Cobertura semanal 5x2")
     else:
+        campos = colaboradores.set_index("colaborador_id")
+        escala = escala.assign(cargo=escala["colaborador_id"].map(campos.get("cargo", campos["funcao"])))
         escala["equipe"] = escala["equipe_id"].map(mapa_equipes)
-        detalhe = escala[["data", "dia_semana", "nome_ficticio", "equipe", "turma", "situacao", "horas_planejadas"]].copy()
+        detalhe = escala[["data", "dia_semana", "nome_ficticio", "cargo", "equipe", "turma", "situacao",
+                          "hora_inicio", "hora_fim", "horas_planejadas"]].copy()
         detalhe.insert(2, "Tipo de dia", [classificar_dia(dia.date(), locais)[1] for dia in detalhe["data"]])
         st.dataframe(
-            destacar_linhas(detalhe, detalhe["data"], locais), hide_index=True, height=355,
+            destacar_linhas(detalhe, detalhe["data"], locais), hide_index=True, height=355, placeholder="—",
             column_config={
                 "data": st.column_config.DateColumn("Data", format="DD/MM/YYYY"),
                 "dia_semana": "Dia",
                 "nome_ficticio": "Pessoa fictícia",
+                "cargo": "Cargo",
                 "equipe": "Equipe",
                 "turma": "Turma",
                 "situacao": "Escala",
+                "hora_inicio": "Hora de início",
+                "hora_fim": "Hora de fim",
                 "horas_planejadas": st.column_config.NumberColumn("Horas líquidas", format="localized", step=0.1),
             },
             alt="Escala diária por pessoa e equipe",
         )
-        st.download_button("Exportar escala em CSV", csv_para_download(detalhe), "escala_5x2.csv", "text/csv")
+        tabela = detalhe.rename(columns={
+            "data": "Data", "dia_semana": "Dia", "nome_ficticio": "Pessoa", "cargo": "Cargo", "equipe": "Equipe", "turma": "Turma",
+            "situacao": "Escala", "hora_inicio": "Hora de início", "hora_fim": "Hora de fim",
+            "horas_planejadas": "Horas líquidas",
+        })
+        baixar_escala("Baixar escala da semana", tabela, f"escala_5x2_{inicio:%Y-%m-%d}", inicio, fim, locais,
+                      chave="escala_individual", titulo="Escala individual 5x2")
 
 with st.expander("Vigências e fonte oficial"):
     st.markdown(

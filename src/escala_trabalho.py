@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from collections.abc import Mapping
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 import pandas as pd
@@ -78,6 +79,15 @@ def obter_regra_jornada(referencia: date | datetime | pd.Timestamp) -> RegraJorn
     return REGRA_DEFINITIVA_40H
 
 
+def horas_liquidas_previstas(referencia: date | datetime | pd.Timestamp) -> float:
+    """Retorna a duração prevista de um turno trabalhado na data."""
+    dia = _como_data(referencia)
+    regra = obter_regra_jornada(dia)
+    if regra == REGRA_ANTERIOR:
+        return 4.0 if dia.weekday() == 5 else 8.0
+    return float(regra.horas_diarias_referencia)
+
+
 def calcular_salario_hora(
     salario_mensal: Decimal | float | int | str,
     referencia: date | datetime | pd.Timestamp,
@@ -103,6 +113,29 @@ def calcular_hora_extra_50(
 
 
 DIAS_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
+INICIO_OBRA = time(7)
+INICIO_ESCRITORIO = time(8)
+
+
+def inicio_colaborador(colaborador: Mapping[str, object], modelo: str) -> time:
+    """Aplica a referência de escritório e mantém o início cadastrado dos demais turnos."""
+    if modelo == "seg_sex" or str(colaborador.get("funcao", "")) == "Analista":
+        return INICIO_ESCRITORIO
+    cadastrado = str(colaborador.get("turno", "")).replace("–", "-").partition("-")[0].strip()
+    try:
+        return time.fromisoformat(cadastrado)
+    except ValueError:
+        return INICIO_ESCRITORIO
+
+
+def calcular_horarios(inicio: time, horas_liquidas: float) -> tuple[str | None, str | None]:
+    """Acrescenta o intervalo de referência aos dias trabalhados."""
+    if horas_liquidas <= 0:
+        return None, None
+    minutos = round(horas_liquidas * 60)
+    intervalo = 60 if minutos > 6 * 60 else 0
+    fim = datetime.combine(date.min, inicio) + timedelta(minutes=minutos + intervalo)
+    return inicio.strftime("%H:%M"), fim.strftime("%H:%M")
 
 
 @dataclass(frozen=True)
@@ -158,16 +191,15 @@ def gerar_escala_semanal(
     registros: list[dict[str, object]] = []
     for colaborador in colaboradores.to_dict("records"):
         grupo = int(colaborador["grupo_escala"]) % len(folgas_turmas)
+        inicio_turno = inicio_colaborador(colaborador, modelo)
         for deslocamento in range(7):
             dia = inicio + timedelta(days=deslocamento)
             regra = obter_regra_jornada(dia)
             legado = regra == REGRA_ANTERIOR
             folgas = (6,) if legado else folgas_turmas[grupo]
             trabalha = deslocamento not in folgas
-            if legado:
-                horas = 4.0 if deslocamento == 5 else 8.0
-            else:
-                horas = float(regra.horas_diarias_referencia)
+            horas = horas_liquidas_previstas(dia) if trabalha else 0.0
+            hora_inicio, hora_fim = calcular_horarios(inicio_turno, horas)
             registros.append(
                 {
                     "data": pd.Timestamp(dia),
@@ -177,14 +209,16 @@ def gerar_escala_semanal(
                     "equipe_id": colaborador["equipe_id"],
                     "turma": "Histórica" if legado else chr(ord("A") + grupo),
                     "situacao": "Trabalho" if trabalha else "Folga remunerada",
-                    "turno": colaborador.get("turno", "07:30–16:54") if trabalha else "—",
-                    "horas_planejadas": horas if trabalha else 0.0,
+                    "turno": f"{hora_inicio}–{hora_fim}" if trabalha else "—",
+                    "hora_inicio": hora_inicio,
+                    "hora_fim": hora_fim,
+                    "horas_planejadas": horas,
                     "regra": regra.nome,
                 }
             )
     return pd.DataFrame.from_records(registros, columns=[
         "data", "dia_semana", "colaborador_id", "nome_ficticio", "equipe_id",
-        "turma", "situacao", "turno", "horas_planejadas", "regra",
+        "turma", "situacao", "turno", "hora_inicio", "hora_fim", "horas_planejadas", "regra",
     ])
 
 

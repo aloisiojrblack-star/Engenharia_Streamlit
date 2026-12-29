@@ -59,9 +59,9 @@ Tópicos sugeridos:
 
 1. Abra o [painel do Streamlit Community Cloud](https://share.streamlit.io/) e conecte a mesma conta do GitHub.
 2. Clique em **Create app** e escolha **Yup, I have an app**.
-3. Em **Repository**, selecione `SUA_CONTA/engenharia-2027-streamlit` ou informe o nome que você publicou. Use a branch `main` e o arquivo principal `streamlit_app.py`.
+3. Em **Repository**, selecione `aloisiojrblack-star/Engenharia_Streamlit` ou informe o nome que você publicou. Use a branch `main` e o arquivo principal `streamlit_app.py`.
 4. Em **Advanced settings**, confirme Python **3.12**, a versão validada localmente. O campo **Secrets** fica em branco. As dependências vêm do `requirements.txt`, e os dados vêm do Excel fictício incluído no commit.
-5. Clique em **Deploy**. Quando o link `streamlit.app` abrir, teste em janela anônima. Em **Dados e automações**, confira **P093**, **P094 → Rejeitadas**, **P098** com escopo de um contrato e **P100 → Caso R$ 350**. Confira também **P089 → Simular** e **P037 → Escala 7 dias**. Registre versão, URL e resultado conforme o padrão V3. [Guia de deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+5. Clique em **Deploy**. Quando o link `streamlit.app` abrir, teste em janela anônima o menu público, **P081 → Receita × margem**, **P037 → Escala 7 dias** e o download do manual em **Escala 5x2**. Confira que as três guias restritas ficam fora desse menu. Depois de configurar um Admin, valide **Dados e Automações**, **Integridade da Base** e **Acessos** em sessão separada. Registre versão, URL e resultado conforme o padrão V3. [Guia de deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Configuração de acessos](ACESSOS_E_NAVEGACAO.md).
 
 Se a implantação falhar, abra **Manage app** para consultar os logs. Ao enviar commits posteriores à branch selecionada, confira a versão e os cenários alterados no endereço público. [Gerenciar o aplicativo](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
 

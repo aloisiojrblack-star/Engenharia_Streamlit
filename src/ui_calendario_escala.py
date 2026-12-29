@@ -7,12 +7,9 @@ import pandas as pd
 import streamlit as st
 
 from src import orientacao_escala as regra
-from src.calendario_escala import ROTULOS_DATAS, classificar_dia, feriado_oficial, rotulo_data
+from src.calendario_escala import CORES_DIAS, ROTULOS_DATAS, classificar_dia, feriado_oficial, rotulo_data
 from src.configuracao import PERIODO_FIM, PERIODO_INICIO
-
-
-CORES_DIAS = {"sábado": "#E4F4EC", "domingo": "#C2E7D9", "feriado": "#87CDBA", "a confirmar": "#EDF5E9",
-              "facultativo": "#D2EDEA"}
+from src.pessoas_escala import Restricoes, situacao_operacional
 
 
 def estilo_dia(tipo: str) -> str:
@@ -81,11 +78,12 @@ def exibir_grade(destaque, *, altura: int, descricao: str) -> None:
             f'max-height: {altura}px; border: 1px solid #C7D5DE; border-radius: 6px;">{tabela.to_html()}</div>')
 
 
-def grade_para_consulta(dias: pd.DataFrame, nomes: dict, locais: dict[date, str]):
+def grade_para_consulta(dias: pd.DataFrame, nomes: dict, locais: dict[date, str], restricoes: Restricoes, cargos: dict):
     rotulos = {dia: rotulo_data(dia, locais) for dia in dias.index}
-    tabela = dias.T.map(lambda trabalha: "Trabalho" if trabalha else "Folga").rename(index=nomes, columns=rotulos)
-    tabela.index.name = "Pessoa"
-    tabela = tabela.reset_index()
+    tabela = pd.DataFrame({rotulos[dia]: [situacao_operacional(trabalha, restricoes.get((pessoa, dia)))
+                                        for pessoa, trabalha in linha.items()] for dia, linha in dias.iterrows()})
+    tabela.insert(0, "Cargo", [cargos[pessoa] for pessoa in dias.columns])
+    tabela.insert(0, "Pessoa", [nomes[pessoa] for pessoa in dias.columns])
     return tabela, destacar_colunas(tabela, {texto: dia for dia, texto in rotulos.items()}, locais)
 
 

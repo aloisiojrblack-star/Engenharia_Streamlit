@@ -16,7 +16,7 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_do
 
 
 st.title("Comercial e Intermediação", icon=":material/handshake:")
-st.caption("P051–P060 · dados fictícios · propostas, representação, comissões e previsão")
+st.caption("Dados fictícios: propostas, representação, comissões e previsão.")
 base = carregar_base_ou_parar()
 if not CHAVES_COMERCIAIS.keys() <= base.keys():
     st.error("Atualize o Excel demonstrativo indicado no README para carregar os dados comerciais.")

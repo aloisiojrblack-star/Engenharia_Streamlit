@@ -49,6 +49,21 @@ def test_semanas_historica_e_de_transicao_respeitam_datas():
     assert auditar_escala(corte)["status"].eq("Semana de transição").all()
 
 
+def test_horarios_de_escritorio_respeitam_jornada_e_folgas():
+    colaboradores = _duas_turmas().assign(turno="09:00–18:24")
+    escala = gerar_escala_semanal(colaboradores, date(2027, 12, 13), modelo="seg_sex")
+    trabalho = escala[escala["situacao"].eq("Trabalho")].set_index("dia_semana")
+    assert trabalho["hora_inicio"].eq("08:00").all()
+    assert trabalho.loc["Quarta", "hora_fim"].eq("17:24").all()
+    assert trabalho.loc["Quinta", "hora_fim"].eq("17:00").all()
+    assert escala.loc[escala["situacao"].eq("Folga remunerada"), ["hora_inicio", "hora_fim"]].isna().all().all()
+
+    equipe = colaboradores.assign(funcao=["Analista", "Eletricista"])
+    escalados = gerar_escala_semanal(equipe, date(2027, 1, 4), modelo="seg_sab")
+    com_turno = escalados.loc[escalados["dia_semana"].eq("Terça")].set_index("colaborador_id")
+    assert com_turno["hora_inicio"].to_dict() == {"C1": "08:00", "C2": "09:00"}
+
+
 def test_marcos_de_jornada_e_divisores():
     assert obter_regra_jornada(date(2026, 12, 15)).divisor_salario_hora == 220
     assert obter_regra_jornada(date(2026, 12, 16)).divisor_salario_hora == 210

@@ -1,6 +1,6 @@
 # Parte 10 — Dados, automações e desenvolvimento
 
-Abra **Dados e Automações** no menu lateral. Use o seletor de etapa, as visões de conferência e os CSVs do recorte exibido.
+Entre como Admin e abra **Administração → Dados e Automações**. Use o seletor de etapa, as visões de conferência e os CSVs do recorte exibido. [Perfis e configuração](ACESSOS_E_NAVEGACAO.md).
 
 ## Verificação do que já existia
 

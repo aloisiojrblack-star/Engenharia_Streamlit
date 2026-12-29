@@ -4,6 +4,8 @@ Data de referência documental: **23/12/2026**.
 
 O projeto parte da Emenda Constitucional 141/2026 e do início informado em 16/12/2026. A aplicação é uma ferramenta de planejamento e não substitui convenção coletiva, acordo, controle de ponto ou análise trabalhista individual.
 
+Para adaptar a guia a outra empresa, integrar o código a outro projeto ou iniciar um aplicativo independente, use a [skill Escala 5x2](../skills/escala-5x2/SKILL.md) e o [roteiro técnico de implantação](../skills/escala-5x2/references/implantacao.md).
+
 ## Linha do tempo aplicada
 
 | Vigência | Escala | Limite semanal | Divisor usado |
@@ -35,7 +37,9 @@ Exemplo com salário mensal fictício de R$ 4.400:
 
 ## Gerador de escala
 
-`src/escala_trabalho.py` cria sete registros por pessoa. Na tela, **Cobertura** mostra trabalho e folga por turma e o total de pessoas por dia. **Escala individual** mostra o detalhe por pessoa e permite baixar o CSV. **Salário-hora** simula o efeito do divisor.
+`src/escala_trabalho.py` cria sete registros por pessoa. Na tela, **Cobertura** mostra trabalho e folga por turma e o total de pessoas por dia. **Escala individual** mostra o detalhe por pessoa. As duas visões permitem baixar a semana em PDF ou Excel. **Salário-hora** simula o efeito do divisor.
+
+A escala usa a semana operacional de segunda a domingo. Escolha **Ano**, **Mês** e **Semana de referência**, por exemplo **04/01/2027 a 10/01/2027**. Uma semana que cruza dois meses aparece inteira nos dois seletores. Os primeiros dias de janeiro de 2027, anteriores à primeira semana completa da base, podem ser consultados na visão mensal. **Cobertura** e **Escala individual** também oferecem dezembro de 2026 como referência histórica. Na montagem ou consulta mensal, escolha **Ano** e **Mês**.
 
 | Modelo 5x2 | Trabalho | Folgas |
 |---|---|---|
@@ -48,15 +52,34 @@ As semanas completas de transição distribuem 42 horas em cinco dias de 8h24 na
 
 O gerador de referência é uma heurística de demonstração. Os registros representam turnos diurnos fictícios. As 8h24 diárias pressupõem compensação de jornada no cenário. Férias, feriados, adicionais, insalubridade e instrumentos coletivos específicos precisam ser conferidos antes de aplicar a escala a uma empresa.
 
+Os canteiros iniciam às 07:00. O modelo **Seg–sex com fim de semana livre** e a função de analista nas equipes gerais usam entrada às 08:00. Os demais turnos gerais usam o início cadastrado. Em dias de folga, as duas colunas de horário ficam vazias. **Cobertura** resume a primeira entrada e a última saída do dia.
+
+| Vigência do modelo 5x2 | Horas líquidas por dia | Canteiro | Escritório |
+| --- | --- | --- | --- |
+| De 16/12/2026 a 15/12/2027 | 8h24 | 07:00–16:24 | 08:00–17:24 |
+| Desde 16/12/2027 | 8h | 07:00–16:00 | 08:00–17:00 |
+
+As faixas incluem 1 hora de intervalo no cenário. Na semana da mudança, as colunas do canteiro indicam a faixa aplicável a cada dia. As 8h24 correspondem à distribuição uniforme de 42 horas em cinco dias. Uma jornada contratual de 40 horas pode continuar com 8h por dia. [Orientações do MTE, pergunta 15](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/fim-da-escala-6-x-1/escala-5x2).
+
 ## Ajustes e montagem mensal
 
 O botão **Baixar manual da Escala 5x2 (PDF)** no topo da guia entrega o [guia ilustrado de treinamento](../output/pdf/manual_escala_5x2.pdf), com capturas dos controles e exercícios com dados fictícios.
 
+### Pessoas, férias e outras ocorrências
+
+Abra **Pessoas e ocorrências** para conferir o cadastro ou filtrar as ocorrências por lotação, tipo e mês. Os cargos são distribuídos com semente fixa, por especialidade, e as datas de admissão são fictícias. Nos canteiros, a função operacional continua identificando a cobertura exigida pelo diário de obra.
+
+- **Férias.** Os exemplos pressupõem direito a 30 dias corridos. A cada 12 meses de contrato forma-se o período aquisitivo, seguido dos 12 meses de concessão. A base simula 30 dias corridos, 20 dias de gozo com 10 convertidos em abono a pedido do empregado e 15 + 15 dias com concordância. O fracionamento admite até três períodos, um de pelo menos 14 dias e os demais de pelo menos cinco dias cada. Na operação real, confira o repouso individual, os feriados e as demais regras de concessão. [CLT, arts. 129–135 e 143](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm)
+- **Licença-maternidade e afastamentos.** A empregada fictícia Fernanda Meireles fica de licença por 120 dias corridos, de 07/06 a 04/10/2027. A base inclui 10 dias de afastamento por doença e 24 por acidente, sem diagnósticos, laudos ou apuração de benefício. [CLT, art. 392](https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm) e [INSS, incapacidade temporária](https://www.gov.br/inss/pt-br/direitos-e-deveres/beneficios-por-incapacidade/auxilio-por-incapacidade-temporaria)
+- **Admissão e treinamento.** Antes da admissão, a pessoa fica fora do efetivo. No treinamento admissional, os dias previstos de trabalho mantêm horário, mas não contam como cobertura produtiva. Os exemplos começam em 17/05/2027, em uma equipe geral e no canteiro Serra Clara.
+
+**Consultar escala** mostra a ocorrência no dia e os horários quando aplicáveis. A cobertura das obras sinaliza dias abaixo do efetivo mínimo ou sem uma função exigida. A montagem preserva os dias com ocorrência e confere a cobertura produtiva antes da confirmação. No preenchimento em lote, o painel informa quantas linhas foram preservadas porque a alteração atingiria um dia com ocorrência. As trocas também verificam a disponibilidade na compensação e na devolução do próximo domingo. Os ajustes locais continuam vinculados à versão da planilha em que foram confirmados.
+
 ### Consultar a escala e gerar um rascunho
 
-- **Consultar escala** exibe a grade por pessoa para a semana ou mês escolhido. A tela identifica se há ajustes confirmados no recorte e oferece o CSV. O calendário da base vai de janeiro de 2027 a dezembro de 2028, com as datas de atividade de cada canteiro.
+- **Consultar escala** exibe a grade por pessoa para a semana ou mês escolhido. Selecione **Horários por dia** para ver o início, o fim e as horas líquidas por pessoa e data. Escolha **PDF** para imprimir ou **Excel (XLSX)** para editar e filtrar os dados. O arquivo acompanha o recorte e a visão escolhidos. A grade mensal no PDF é dividida em blocos semanais. A tela identifica se há ajustes confirmados no recorte. O calendário cobre janeiro de 2027 a dezembro de 2028, com as datas de atividade de cada canteiro.
 - Em **Ajustar escala → Montar semana** ou **Montar mês**, preencha duas folgas por semana manualmente, aplique um lote ou abra **Geração automática**. Informe, quando disponível, os dias em que a equipe pode trabalhar e clique em **Gerar escala automática**. Os limites de cobertura, função na obra, repouso, domingos e dias fora do recorte são considerados. A geração usa pesos aleatórios para propor uma solução viável e apresenta uma mensagem se o recorte não comportar as condições. O rascunho continua editável e a proposta só aparece na escala definida após revisão e confirmação.
-- Datas e células de sábados, domingos e feriados aparecem em tons distintos de verde. Quando um feriado cai no fim de semana, a cor do feriado prevalece e o rótulo mantém o dia da semana. A grade editável traz colunas de sábado, domingo e feriados por semana.
+- Datas e células de sábados e domingos usam o mesmo verde-claro. Quando um feriado cai no fim de semana, a cor do feriado prevalece e o rótulo mantém o dia da semana. A grade editável traz colunas de sábado, domingo e feriados por semana.
 - Os feriados nacionais fixos e 9 de julho, Data Magna do Estado de São Paulo, entram automaticamente. [Lei nº 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm) · [Lei nº 6.802/1980](https://www.planalto.gov.br/ccivil_03/leis/l6802.htm) · [Lei nº 14.759/2023](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm) · [Lei estadual nº 9.497/1997](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html).
 - O aniversário da cidade de São Paulo entra automaticamente em **25/01/2027** (segunda-feira) e **25/01/2028** (terça-feira). O rótulo identifica a abrangência municipal da capital. [Lei municipal nº 14.485/2007, art. 10](https://legislacao.prefeitura.sp.gov.br/lei-20000-de-19-de-julho-de-2007/consolidado).
 - Use **Feriados municipais** para registrar na sessão as datas confirmadas para a unidade. Para Guarulhos, os exemplos são **08/12/2027** e **08/12/2028**, com o nome **Aniversário de Guarulhos**. A Sexta-feira da Paixão e Corpus Christi aparecem como datas a confirmar conforme o calendário municipal. [Diário Oficial de Guarulhos](https://diariooficial.guarulhos.sp.gov.br/uploads/pdf/1539999038.pdf#page=1) · [Lei nº 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm).
@@ -88,7 +111,7 @@ Em **Escala 5x2 → Ajustar escala**, selecione o calendário e a equipe.
 2. Em uma troca no domingo, a pessoa substituída trabalha no domingo seguinte e a substituta folga. O sistema procura folgas compensatórias na mesma semana e no mesmo mês de cada data, preservando a cobertura diária, as horas e os dias previstos para cada pessoa.
 3. Em **Montar mês**, escolha **Em branco** ou **Usar escala atual**. Preencha duas folgas por pessoa e por semana. O preenchimento em lote ajuda a definir folgas para várias pessoas. Edite a grade para acertar as exceções. Nas semanas que atravessam o mês, os dias do mês vizinho já registrados ajudam a validar a combinação.
 4. Abra **Calendário e cotas** para ver o saldo de domingos planejados, os dias trabalhados e as folgas. Em **Limites do cenário**, confira a cota mensal e a frequência dominical da simulação. A equipe geral segue o critério quinzenal conservador. Os perfis fictícios de obra cadastrados com repouso quinzenal também têm esse limite.
-5. Clique em **Revisar alteração** ou **Revisar escala mensal**. A janela compara cada dia alterado e mostra a contagem de domingos por pessoa e mês. Só **Confirmar e salvar** grava a revisão. A escala semanal e os CSVs passam a usar a grade confirmada.
+5. Clique em **Revisar alteração** ou **Revisar escala mensal**. A janela compara cada dia alterado e mostra a contagem de domingos por pessoa e mês. Só **Confirmar e salvar** grava a revisão. A escala semanal e as exportações em PDF e Excel passam a usar a grade confirmada.
 
 Para demonstrar uma troca, selecione **Obras Horizonte · Vale do Cedro**, **10/01/2027** e **Gilberto Farias**. Confira a entrada de **Jorge Meireles**, a devolução em **17/01/2027** e as duas folgas compensatórias na revisão. Para demonstrar uma montagem em branco, escolha uma equipe geral, o modelo **Seg–sáb com duas turmas** e **02/2027**. Preencha sábado e domingo como folgas em lote, escolha cobertura mínima nos dias úteis e revise as mudanças.
 

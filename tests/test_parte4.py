@@ -28,6 +28,14 @@ def test_dez_etapas_tem_dados_e_filtros_por_obra(base_demo):
 
 def test_dois_canteiros_cobertos_inclusive_no_domingo_e_folgas_alternadas(base_demo):
     escala = gerar_escala_obras(base_demo, PERIODO_INICIO, PERIODO_FIM)
+    trabalham = escala["situacao"].eq("Trabalho")
+    transicao = escala["data"].lt(pd.Timestamp("2027-12-16"))
+    assert escala.loc[trabalham, "hora_inicio"].eq("07:00").all()
+    assert escala.loc[trabalham & transicao, "hora_fim"].eq("16:24").all()
+    assert escala.loc[trabalham & ~transicao, "hora_fim"].eq("16:00").all()
+    assert escala.loc[trabalham & transicao, "horas_liquidas"].eq(8.4).all()
+    assert escala.loc[trabalham & ~transicao, "horas_liquidas"].eq(8).all()
+    assert escala.loc[~trabalham, ["hora_inicio", "hora_fim"]].isna().all().all()
     cobertura = cobertura_diaria_obras(escala)
     assert cobertura["equipe_id"].nunique() == 2
     assert cobertura.groupby("obra_id").size().eq(728).all()
@@ -42,7 +50,11 @@ def test_dois_canteiros_cobertos_inclusive_no_domingo_e_folgas_alternadas(base_d
     )
     semanal = por_pessoa.groupby(["membro_id", "semana"])[["trabalho", "horas_liquidas"]].sum()
     assert semanal["trabalho"].eq(5).all()
-    assert semanal["horas_liquidas"].eq(40).all()
+    semanas = semanal.index.get_level_values("semana")
+    semana_mudanca = pd.Period("2027-12-16", freq="W-SUN")
+    assert semanal.loc[semanas < semana_mudanca, "horas_liquidas"].round(2).eq(42).all()
+    assert semanal.loc[semanas > semana_mudanca, "horas_liquidas"].eq(40).all()
+    assert semanal.loc[semanas == semana_mudanca, "horas_liquidas"].round(2).between(40.4, 41.2).all()
     for _, pessoa in por_pessoa.groupby("membro_id"):
         pessoa = pessoa.sort_values("data")
         assert pessoa["trabalho"].rolling(6).sum().max() < 6

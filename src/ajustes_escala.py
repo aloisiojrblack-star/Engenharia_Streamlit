@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from calendar import monthrange
+from collections.abc import Mapping
 from datetime import date, timedelta
 from itertools import product
 
@@ -12,6 +13,7 @@ import pandas as pd
 ChaveDia = tuple[str, date]
 Ajustes = dict[ChaveDia, bool]
 TRABALHO = "Trabalho"
+TREINAMENTO = "Treinamento admissional"
 # Perfis fictícios com repouso dominical quinzenal no cenário de obras.
 REPOUSO_QUINZENAL = frozenset({"MOB001", "MOB003", "MOB005", "MOB007", "MOB011", "MOB013", "MOB015"})
 
@@ -39,6 +41,11 @@ def saldo_mensal(grade: pd.DataFrame, mes: date) -> pd.DataFrame:
         "Folgas": dias.eq(False).sum().astype(int),
         "Domingos de trabalho": domingos.sum().astype(int),
     })
+
+
+def retirar_ausencias(grade: pd.DataFrame, restricoes: Mapping[ChaveDia, str]) -> pd.DataFrame:
+    """Mantém a presença em treinamento e retira os dias de ausência real."""
+    return aplicar_ajustes(grade, {chave: False for chave, motivo in restricoes.items() if motivo != TREINAMENTO})
 
 
 def semanas_do_mes(grade: pd.DataFrame, mes: date) -> list[date]:
@@ -72,10 +79,11 @@ def limite_dominical(pessoa: str, limite: int) -> int:
 
 def propor_troca(
     grade: pd.DataFrame, dia: date, titular: str, substituto: str, horas_dia: dict[date, float],
-    *, cota: int, max_domingos_seguidos: int = 2,
+    *, cota: int, max_domingos_seguidos: int = 2, restricoes: Mapping[ChaveDia, str] | None = None,
 ) -> tuple[Ajustes, str]:
     """Troca trabalho por folga e preserva totais diários, semanais e mensais."""
     pessoas = [titular, substituto]
+    restricoes = restricoes or {}
     if titular == substituto or not set(pessoas).issubset(grade.columns):
         return {}, "Selecione duas pessoas diferentes da equipe."
     domingo = dia.weekday() == 6
@@ -84,6 +92,8 @@ def propor_troca(
     if domingo:
         trocas.append((devolucao, substituto, titular))
     for data, sai, entra in trocas:
+        if any((pessoa, data) in restricoes for pessoa in pessoas):
+            return {}, "Há uma indisponibilidade na troca ou na devolução."
         segunda = data - timedelta(days=data.weekday())
         semana = grade.reindex([segunda + timedelta(days=i) for i in range(7)])[pessoas]
         if semana.isna().any().any() or not semana.sum().eq(5).all():
@@ -94,7 +104,7 @@ def propor_troca(
 
     if domingo:
         # Verifica a cota antes de procurar folgas. A devolução pode cair em outro mês.
-        domingos = aplicar_ajustes(grade[pessoas], {
+        domingos = aplicar_ajustes(retirar_ausencias(grade[pessoas], restricoes), {
             (pessoa, data): trabalha for data, sai, entra in trocas
             for pessoa, trabalha in ((sai, False), (entra, True))
         })
@@ -107,12 +117,13 @@ def propor_troca(
                 if _excede_sequencia(domingos, data, [pessoa], limite, 7):
                     return {}, "A troca ultrapassa o limite de domingos seguidos do perfil."
 
-    opcoes = [_compensacoes(grade, sai, entra, data, horas_dia) for data, sai, entra in trocas]
+    opcoes = [[dia for dia in _compensacoes(grade, sai, entra, data, horas_dia)
+               if all((pessoa, dia) not in restricoes for pessoa in pessoas)] for data, sai, entra in trocas]
     for compensacoes in product(*opcoes):
         ajustes = {}
         for (data, sai, entra), folga in zip(trocas, compensacoes, strict=True):
             ajustes.update({(sai, data): False, (entra, data): True, (sai, folga): True, (entra, folga): False})
-        proposta = aplicar_ajustes(grade[pessoas], ajustes)
+        proposta = aplicar_ajustes(retirar_ausencias(grade[pessoas], restricoes), ajustes)
         if not any(_excede_sequencia(proposta, data, pessoas, 6, 1) for _, data in ajustes):
             return ajustes, "Disponível"
     return {}, "Nenhuma folga compensatória no mesmo mês preserva os descansos e as horas."
@@ -130,9 +141,11 @@ def propor_mes(
 def propor_periodo(
     grade: pd.DataFrame, inicio: date, fim: date, folgas: dict[ChaveDia, tuple[int, int]], nomes: dict[str, str],
     *, cota: int, max_domingos_seguidos: int, minimo: dict[int, int], funcoes: dict[str, str] | None = None,
+    restricoes: Mapping[ChaveDia, str] | None = None,
 ) -> tuple[Ajustes, list[str]]:
     """Valida o calendário completo, inclusive as semanas nas bordas do recorte."""
     semanas = semanas_do_periodo(grade, inicio, fim)
+    restricoes = restricoes or {}
     proposta = grade.copy()
     erros = []
     for segunda in semanas:
@@ -147,6 +160,8 @@ def propor_periodo(
                 erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: escolha duas folgas diferentes.")
                 continue
             proposta.loc[dias_no_periodo, pessoa] = [dia.weekday() not in dias_folga for dia in dias_no_periodo]
+            if any((pessoa, dia) in restricoes and proposta.at[dia, pessoa] != grade.at[dia, pessoa] for dia in dias_no_periodo):
+                erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: preserve os dias com ocorrência registrada.")
             if proposta.loc[semana, pessoa].sum() != 5:
                 erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: ajuste as folgas considerando os dias fora do período.")
     if erros:
@@ -154,19 +169,21 @@ def propor_periodo(
 
     dias = [dia for dia in grade.index if inicio <= dia <= fim]
     meses = sorted({dia.replace(day=1) for dia in dias})
+    presenca = retirar_ausencias(proposta, restricoes)
     for mes in meses:
-        domingos = saldo_mensal(proposta, mes)["Domingos de trabalho"]
+        domingos = saldo_mensal(presenca, mes)["Domingos de trabalho"]
         erros.extend(f"{nomes[pessoa]} excede a cota de {cota} domingos em {mes:%m/%Y}."
                      for pessoa in grade.columns if domingos[pessoa] > cota)
     for pessoa in grade.columns:
         limite = limite_dominical(pessoa, max_domingos_seguidos)
-        if any(_excede_sequencia(proposta, dia, [pessoa], limite, 7) for dia in dias if dia.weekday() == 6):
+        if any(_excede_sequencia(presenca, dia, [pessoa], limite, 7) for dia in dias if dia.weekday() == 6):
             erros.append(f"{nomes[pessoa]} excede {limite} domingo(s) de trabalho seguido(s).")
-        if any(_excede_sequencia(proposta, dia, [pessoa], 6, 1) for dia in dias):
+        if any(_excede_sequencia(presenca, dia, [pessoa], 6, 1) for dia in dias):
             erros.append(f"{nomes[pessoa]} ficaria com mais de seis dias seguidos de trabalho.")
 
     for dia in dias:
-        pessoas = proposta.loc[dia]
+        pessoas = proposta.loc[dia].copy()
+        pessoas.loc[[pessoa for pessoa in pessoas.index if (pessoa, dia) in restricoes]] = False
         if pessoas.sum() < minimo.get(dia.weekday(), 0):
             erros.append(f"{dia:%d/%m}: cobertura abaixo do mínimo de {minimo[dia.weekday()]} pessoa(s).")
         if funcoes and {funcoes[pessoa] for pessoa in pessoas.index[pessoas]} != set(funcoes.values()):

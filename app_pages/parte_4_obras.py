@@ -14,7 +14,7 @@ from src.ui_obras import exibir_escala_obras
 
 
 st.title("Obras, Pintura e Engenharia", icon=":material/construction:")
-st.caption("P031–P040 · dados fictícios · cronograma, custos, pintura, diário e engenharia")
+st.caption("Dados fictícios: cronograma, custos, pintura, diário e engenharia.")
 base = carregar_base_ou_parar()
 if "Obras" not in base:
     st.error("Atualize o Excel demonstrativo indicado no README para carregar os dados de obras.")

@@ -3,6 +3,11 @@
 from datetime import date
 
 
+VERDE_FIM_DE_SEMANA = "#E4F4EC"
+CORES_DIAS = {
+    "sábado": VERDE_FIM_DE_SEMANA, "domingo": VERDE_FIM_DE_SEMANA, "feriado": "#87CDBA",
+    "a confirmar": "#EDF5E9", "facultativo": "#D2EDEA",
+}
 FERIADOS_NACIONAIS = {
     (1, 1): "Confraternização Universal", (4, 21): "Tiradentes", (5, 1): "Dia do Trabalho",
     (9, 7): "Independência do Brasil", (10, 12): "Nossa Senhora Aparecida", (11, 2): "Finados",

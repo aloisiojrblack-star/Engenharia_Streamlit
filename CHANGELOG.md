@@ -4,11 +4,18 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Consolida a documentação da Escala 5x2 no README e inclui uma skill portátil com implantação técnica, modelo de perfil, cenários por segmento e testes de aceite.
+- Adiciona cargos e admissões fictícias, férias por ciclo, licença-maternidade, afastamentos e treinamento à base Excel e à Escala 5x2. Consultas, downloads, cobertura e montagem consideram a disponibilidade em cada dia.
+- Inclui filtros de ano, mês e semana de segunda a domingo na Escala 5x2, downloads em PDF e Excel e verde-claro uniforme para sábados e domingos.
+- Aplica a jornada diária por vigência aos canteiros da Escala 5x2, às trocas, às prévias e aos CSVs de consulta.
+- Simplifica os subtítulos dos painéis e inclui horários na cobertura, na escala individual, nos canteiros, na consulta diária e nas prévias de alteração da Escala 5x2.
 - Inclui o aniversário da cidade de São Paulo em 25 de janeiro de 2027 e 2028, com abrangência municipal indicada na Escala 5x2, no calendário em PDF e no manual.
 - Amplia a base fictícia até dezembro de 2028 e inclui a comparação financeira de 2027 e 2028 por competência mensal, com variações e CSV.
 - Adiciona o PDF de feriados 2027–2028 na Escala 5x2 e sinaliza Carnaval, Cinzas e Corpus Christi para planejar o expediente.
 - A Escala 5x2 inclui automaticamente os feriados do Brasil e de São Paulo. O cadastro manual recebe feriados municipais e a grade usa tons de verde nas datas e células de fins de semana e feriados.
 - A Escala 5x2 passa a destacar sábados, domingos e feriados, consultar a grade semanal ou mensal e gerar um rascunho automático editável. O manual inclui o calendário e exemplos de folgas, revezamento e remuneração.
+- Restringe Dados e Automações, Integridade da Base e a gestão de Acessos por perfil. Prepara login OIDC e armazenamento das permissões no Supabase.
+- Consolida as análises duplicadas no menu e inclui filtro de segmento e comparação de receita e margem em P081.
 - Adiciona o manual ilustrado em PDF para montar escalas semanais e mensais, trocar dias e validar a revisão.
 - Escala 5x2 com trocas individuais ou em lote em qualquer dia, devolução de domingo e montagem mensal em branco ou a partir da grade atual. A revisão compara os dias e as cotas antes da confirmação.
 - Os dez painéis passam a usar o menu lateral e exibem o título temático sem numeração. Os controles de etapa e período usam a mesma largura compacta.

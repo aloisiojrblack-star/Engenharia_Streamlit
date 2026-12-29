@@ -12,7 +12,7 @@ from src.ui import cabecalho_pagina, carregar_base_ou_parar, csv_para_download, 
 
 
 cabecalho_pagina(
-    "Capacidade das equipes",
+    "Capacidade das Equipes",
     "Disponibilidade, horas realizadas e faturabilidade por mês",
     "CAPACIDADE",
 )

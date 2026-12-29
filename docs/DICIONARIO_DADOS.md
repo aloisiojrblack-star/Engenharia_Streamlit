@@ -34,11 +34,21 @@ Principais campos: `equipe`, `especialidade`, `gestor_ficticio`, `centro_custo`,
 
 ### Colaboradores
 
+`cargo` identifica a ocupação fictícia e `data_admissao` registra o início do contrato. Os dois campos também constam em `Membros_Obras`. Use a `funcao` dos membros para verificar a cobertura técnica do canteiro.
+
 Chave: `colaborador_id`. Relaciona-se a `Equipes.equipe_id`.
 
-Principais campos: `nome_ficticio`, `funcao`, `data_admissao`, `salario_mensal`, `grupo_escala`, `turno`, `email_ficticio`, `ativo`.
+Principais campos: `nome_ficticio`, `cargo`, `funcao`, `data_admissao`, `salario_mensal`, `grupo_escala`, `turno`, `email_ficticio`, `ativo`.
 
 `grupo_escala` varia de 0 a 6 e define o par rotativo de folgas na demonstração.
+
+### Ferias_5x2
+
+Uma linha por parcela gozada. `pessoa_id` referencia `Colaboradores` ou `Membros_Obras`. `inicio_aquisitivo`, `fim_aquisitivo`, `disponivel_desde` e `prazo_concessivo` descrevem o ciclo. `dias_direito`, `dias_gozo`, `dias_abono`, `parcela` e `fracionamento_aceito` detalham o cenário. `data_inicio` e `data_fim` são inclusivas.
+
+### Ocorrencias_5x2
+
+Usa o mesmo vínculo e registra `tipo`, `data_inicio` e `data_fim`, com as duas datas inclusivas. Os registros fictícios demonstram licença-maternidade, afastamento por doença, afastamento por acidente e treinamento admissional.
 
 ### Contratos
 
@@ -220,7 +230,7 @@ Utilização = horas trabalhadas / horas disponíveis. Faturabilidade = horas fa
 |---|---|---|
 | `Obras` | `obra_id` | Contrato, equipe, porte, unidade, vigência do plano, corte da simulação, orçamento e efetivo mínimo |
 | `Membros_Obras` | `membro_id` | Obra, pessoa fictícia, função e turma; cadastro dedicado ao canteiro |
-| `Ciclos_Obra` | `ciclo_id` | Uma regra por turma e fase com folgas e horas líquidas por dia |
+| `Ciclos_Obra` | `ciclo_id` | Uma regra de folga por turma e fase. `horas_por_dia` é um campo histórico da base. A duração do turno é derivada da vigência da data no aplicativo. |
 | `Etapas_Obras` | `etapa_id` | Obra, predecessora, marco, peso, orçamento e datas de base, previsão e execução |
 | `Acompanhamento_Obras` | `acompanhamento_id` | Etapa e competência. Percentuais físicos, incorrido, pedidos, parcela apropriada e estimativa restante acumulados |
 | `Medicoes_Obras` | `medicao_id` | Posição acumulada por etapa e data, item, unidade, valor unitário e quantidades nas cinco situações |

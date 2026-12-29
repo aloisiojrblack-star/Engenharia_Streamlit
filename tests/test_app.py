@@ -1,20 +1,27 @@
 """Smoke tests das páginas Streamlit sem abrir navegador ou servidor."""
 
-from pathlib import Path
+import re
+from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import pyarrow as pa
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from src import ui_acessos
+from src.acessos import Identidade
 from src.navegacao_engenharia import PAGINAS_PRINCIPAIS
 
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
 TITULOS_PRINCIPAIS = {RAIZ / arquivo: titulo for arquivo, titulo, _ in PAGINAS_PRINCIPAIS}
+PAGINAS_RESTRITAS = {"acessos.py", "integridade_base.py", "parte_10_dados.py"}
 
-def test_parte_10_expoe_etapas_rejeicoes_e_mantem_recorte():
+
+def test_parte_10_expoe_etapas_rejeicoes_e_mantem_recorte(monkeypatch):
+    monkeypatch.setattr(ui_acessos, "perfil_atual", lambda: ("admin", object(), Identidade("https://teste.invalid", "admin")))
     app = AppTest.from_file(RAIZ / "app_pages" / "parte_10_dados.py").run(timeout=40)
     for codigo in [f"P{i:03d}" for i in range(91, 101)]:
         app.selectbox(key="parte10_etapa").select(codigo).run(timeout=30)
@@ -112,7 +119,12 @@ def test_pagina_streamlit_executa_sem_excecao(arquivo):
     app = AppTest.from_file(str(arquivo))
     app.run(timeout=25)
     assert not app.exception, [excecao.value for excecao in app.exception]
-    if arquivo in TITULOS_PRINCIPAIS:
+    assert all(not re.search(r"\bprompts?\b|\bP\d{3}\s*[–—-]\s*P\d{3}\b", item.value, re.IGNORECASE)
+               for item in app.caption)
+    if arquivo.name in PAGINAS_RESTRITAS:
+        assert not app.title and not app.dataframe
+        assert "Acesso restrito" in app.error[0].value
+    elif arquivo in TITULOS_PRINCIPAIS:
         assert app.title[0].value == TITULOS_PRINCIPAIS[arquivo]
         assert not app.title[0].value.startswith("Parte ")
 
@@ -120,7 +132,7 @@ def test_pagina_streamlit_executa_sem_excecao(arquivo):
 def test_entrada_exibe_parte_1_com_dez_etapas():
     app = AppTest.from_file(RAIZ / "streamlit_app.py").run(timeout=25)
     textos = " ".join(item.value for item in app.caption)
-    assert "Prompts 01–10" in textos
+    assert "Receita, margem, carteira e prazos com dados fictícios." in textos
     assert app.title[0].value == "Diretoria e Contratos"
     assert len(app.selectbox(key="parte1_etapa").options) == 10
 
@@ -209,6 +221,18 @@ def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo():
     app.segmented_control(key="exibicao_escala").select("Escala individual").run(timeout=25)
     assert not app.exception
     assert app.download_button
+    app.segmented_control(key="escala_individual_formato").select("Excel (XLSX)").run(timeout=25)
+    detalhe = app.dataframe[0].value
+    assert detalhe.loc[detalhe["situacao"].eq("Trabalho"), "hora_inicio"].eq("08:00").all()
+    assert detalhe.loc[detalhe["situacao"].eq("Trabalho"), "hora_fim"].eq("17:24").all()
+    app.segmented_control(key="exibicao_escala").select("Consultar escala").run(timeout=25)
+    app.segmented_control(key="escala_consulta_detalhes").select("Horários por dia").run(timeout=25)
+    assert not app.exception
+    horarios = app.dataframe[0].value
+    em_obra = horarios["Escala"].eq("Trabalho")
+    assert horarios.loc[em_obra, "Hora de início"].eq("07:00").all()
+    assert horarios.loc[em_obra, "Hora de fim"].eq("16:24").all()
+    assert horarios.loc[em_obra, "Horas líquidas"].eq(8.4).all()
 
 
 def test_parte_4_todas_as_etapas_e_escala_de_domingo():
@@ -228,6 +252,8 @@ def test_parte_4_todas_as_etapas_e_escala_de_domingo():
     assert any(element.proto.popover.label.startswith("Evidência") for element in app.get("popover"))
     app.segmented_control(key="parte4_exibicao_diario").select("Escala 7 dias").run(timeout=30)
     assert not app.exception, [e.value for e in app.exception]
+    semana = next(campo for campo in app.date_input if campo.label == "Semana da escala")
+    semana.set_value(date(2028, 1, 3)).run(timeout=30)
     grade = app.dataframe[0].value
     assert grade.groupby("equipe")["Domingo"].agg(set).map(lambda opcoes: opcoes == {"Trabalho", "Folga"}).all()
     app.segmented_control(key="parte4_escala_nivel").select("Por pessoa").run(timeout=30)
@@ -242,6 +268,18 @@ def test_guia_de_escala_tambem_mostra_as_duas_obras():
     grade = next(grade.proto.body for grade in app.get("html") if "Trabalho e folgas nas obras" in grade.proto.body)
     assert grade.count(">Vale do Cedro</td>") == 2
     assert "Sáb 09/01" in grade and "Dom 10/01" in grade
+    assert ">16:24</td>" in grade
+    assert app.selectbox(key="escala_obras_semana_202701").options[0] == "04/01/2027 a 10/01/2027"
+    app.selectbox(key="escala_obras_mes_2027").select(date(2027, 12, 1)).run(timeout=25)
+    app.selectbox(key="escala_obras_semana_202712").select(date(2027, 12, 13)).run(timeout=25)
+    assert not app.exception
+    grade = next(grade.proto.body for grade in app.get("html") if "Trabalho e folgas nas obras" in grade.proto.body)
+    assert "Qua 15/12 · 07:00–16:24" in grade and "Qui 16/12 · 07:00–16:00" in grade
+    app.selectbox(key="escala_obras_ano").select(2028).run(timeout=25)
+    assert app.selectbox(key="escala_obras_semana_202801").options[0] == "27/12/2027 a 02/01/2028"
+    app.selectbox(key="escala_obras_semana_202801").select(date(2028, 1, 3)).run(timeout=25)
+    grade = next(grade.proto.body for grade in app.get("html") if "Trabalho e folgas nas obras" in grade.proto.body)
+    assert ">16:00</td>" in grade and "Dom 09/01" in grade
 
 
 def test_parte5_renderiza_todas_as_etapas_e_os_detalhamentos():

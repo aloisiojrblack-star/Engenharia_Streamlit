@@ -1,4 +1,4 @@
-"""Roadmap pesquisável dos 100 prompts de engenharia."""
+"""Catálogo pesquisável das etapas de engenharia."""
 
 from __future__ import annotations
 
@@ -10,15 +10,15 @@ from src.ui import cabecalho_pagina, csv_para_download
 
 
 cabecalho_pagina(
-    "Roadmap dos 100 prompts",
-    "Dez partes · P001–P100 implementadas",
-    "ROADMAP",
+    "Catálogo de etapas",
+    "Etapas de análise e simulação por área",
+    "CATÁLOGO",
 )
 catalogo = catalogo_como_dataframe()
 implementados = int(catalogo["status"].eq("Implementado").sum())
 
 with st.container(horizontal=True, wrap=True, gap="xsmall"):
-    st.metric("Prompts", len(catalogo), border=True, width=180)
+    st.metric("Etapas do catálogo", len(catalogo), border=True, width=180)
     st.metric("Etapas funcionais", implementados, border=True, width=180)
     st.metric("Planejados", int(catalogo["status"].eq("Planejado").sum()), border=True, width=180)
     st.metric("Partes", 10, border=True, width=180)
@@ -61,7 +61,7 @@ if exibicao == "Panorama":
     st.altair_chart(
         grafico,
         width="stretch",
-        alt="Quantidade de prompts implementados e planejados em cada parte",
+        alt="Quantidade de etapas por área e situação",
     )
 else:
     st.dataframe(
@@ -76,13 +76,13 @@ else:
             "decisao_apoiada": st.column_config.TextColumn("Decisão apoiada", width="large"),
             "indicadores_chave": st.column_config.TextColumn("Indicadores-chave", width="large"),
         },
-        alt="Roadmap completo dos 100 prompts de engenharia",
+        alt="Catálogo completo das etapas de engenharia",
     )
     st.download_button(
-        "Exportar roadmap completo",
+        "Exportar catálogo completo",
         data=csv_para_download(catalogo),
         file_name="roadmap_100_prompts_engenharia.csv",
         mime="text/csv",
         icon=":material/download:",
     )
-st.caption(f"{len(filtrado)} prompt(s) exibido(s).")
+st.caption(f"{len(filtrado)} etapa(s) exibida(s).")

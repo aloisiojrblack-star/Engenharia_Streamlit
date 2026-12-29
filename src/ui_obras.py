@@ -10,9 +10,10 @@ import streamlit as st
 
 from src.calendario_escala import classificar_dia, rotulo_data
 from src.configuracao import FONTES_OFICIAIS
-from src.escala_trabalho import DIAS_SEMANA
+from src.escala_trabalho import DIAS_SEMANA, INICIO_OBRA, calcular_horarios, horas_liquidas_previstas
 from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
-from src.ui import csv_para_download
+from src.pessoas_escala import aplicar_disponibilidade
+from src.ui_exportacao_escala import baixar_escala
 from src.ui_ajustes_escala import aplicar_na_visualizacao
 from src.ui_calendario_escala import destacar_colunas, exibir_grade, informar_feriados
 
@@ -29,12 +30,26 @@ def exibir_escala_obras(
         st.info("Não há equipes de obra escaladas nesta semana.")
         return
     escala = aplicar_na_visualizacao(escala, obras=True)
+    escala = aplicar_disponibilidade(escala, base, obras=True)
+    membros = base["Membros_Obras"].set_index("membro_id")
+    escala["cargo"] = escala["membro_id"].map(membros.get("cargo", membros["funcao"]))
     escala = escala.merge(base["Equipes"][["equipe_id", "equipe"]], on="equipe_id", validate="many_to_one")
     escala["canteiro"] = escala["obra_id"].map(base["Obras"].set_index("obra_id")["unidade"])
     locais = feriados_locais or {}
     escala["tipo_dia"] = escala["data"].map(lambda dia: classificar_dia(dia.date(), locais)[1])
     cobertura = cobertura_diaria_obras(escala)
     domingo = cobertura[cobertura["dia"].eq("Domingo")]
+    efetivo = cobertura["obra_id"].map(base["Obras"].set_index("obra_id")["efetivo_minimo"])
+    abaixo = cobertura["pessoas_trabalho"].lt(efetivo)
+    funcoes_ativas = escala[escala["situacao"].eq("Trabalho")].groupby(["obra_id", "data"])["funcao"].nunique()
+    funcoes_exigidas = membros.groupby("obra_id")["funcao"].nunique()
+    falta_funcao = funcoes_ativas.reindex(pd.MultiIndex.from_frame(cobertura[["obra_id", "data"]]), fill_value=0).to_numpy() < (
+        cobertura["obra_id"].map(funcoes_exigidas).to_numpy()
+    )
+    pendencias = cobertura.loc[abaixo | falta_funcao, "data"].drop_duplicates().sort_values()
+    if not pendencias.empty:
+        datas_pendentes = ", ".join(pendencias.dt.strftime("%d/%m"))
+        st.warning(f"Cobertura ou função insuficiente em {datas_pendentes}. Confira a escala por pessoa.")
     with st.container(horizontal=True, wrap=True):
         st.metric("Obras com escala", escala["obra_id"].nunique(), border=True)
         st.metric("Mínimo diário por obra", int(cobertura["pessoas_trabalho"].min()), border=True)
@@ -42,18 +57,40 @@ def exibir_escala_obras(
     with st.container(horizontal=True, wrap=True, vertical_alignment="bottom"):
         modo = st.segmented_control("Detalhamento", ["Por turma", "Por pessoa"], default="Por turma",
                                    required=True, key=f"{chave}_nivel")
-        st.download_button("Baixar escala da semana", csv_para_download(escala), "escala_obras.csv", "text/csv",
-                           icon=":material/download:", key=f"{chave}_csv")
+        colunas = {
+            "data": "Data", "dia": "Dia", "canteiro": "Canteiro", "equipe": "Equipe", "turma": "Turma",
+            "nome_ficticio": "Pessoa", "cargo": "Cargo", "funcao": "Função", "situacao": "Escala", "hora_inicio": "Hora de início", "hora_fim": "Hora de fim",
+            "horas_liquidas": "Horas líquidas", "tipo_dia": "Tipo de dia",
+        }
+        tabela = escala[list(colunas)].rename(columns=colunas)
+        baixar_escala("Baixar escala da semana", tabela, f"escala_obras_{segunda:%Y-%m-%d}",
+                      escala["data"].min().date(), escala["data"].max().date(), locais,
+                      chave=chave, titulo="Escala semanal dos canteiros")
     indice = ["canteiro", "equipe", "turma"]
     if modo == "Por pessoa":
-        indice += ["nome_ficticio", "funcao"]
+        indice += ["nome_ficticio", "cargo", "funcao"]
     grade = escala.pivot_table(index=indice, columns="dia", values="situacao",
                                aggfunc=lambda dias: dias.iloc[0] if dias.nunique() == 1 else "Parcial")
-    grade = grade.reindex(columns=DIAS_SEMANA).reset_index()
+    horarios = escala.loc[escala["situacao"].eq("Trabalho")].groupby(indice).agg(
+        hora_inicio=("hora_inicio", "min"), hora_fim=("hora_fim", lambda valores: " / ".join(sorted(valores.unique()))),
+    )
+    grade = horarios.reindex(grade.index).join(grade.reindex(columns=DIAS_SEMANA)).reset_index()
     datas = {dia: segunda + timedelta(days=i) for i, dia in enumerate(DIAS_SEMANA)}
     rotulos = {dia: rotulo_data(data, locais) for dia, data in datas.items()}
-    identidade = {"canteiro": "Canteiro", "equipe": "Equipe", "turma": "Turma",
-                  "nome_ficticio": "Pessoa fictícia", "funcao": "Função"}
+    duracoes = {dia: horas_liquidas_previstas(data) for dia, data in datas.items()}
+    if len(set(duracoes.values())) == 1:
+        horas = next(iter(duracoes.values()))
+        inteiras, minutos = divmod(round(horas * 60), 60)
+        duracao = f"{inteiras}h{minutos:02d}" if minutos else f"{inteiras} h"
+        entrada, saida = calcular_horarios(INICIO_OBRA, horas)
+        jornada = f"5 dias de {duracao} líquidas e 2 folgas por pessoa. Turno das {entrada} às {saida}."
+    else:
+        for dia, horas in duracoes.items():
+            entrada, saida = calcular_horarios(INICIO_OBRA, horas)
+            rotulos[dia] += f" · {entrada}–{saida}"
+        jornada = "A jornada muda nesta semana. Os cabeçalhos mostram o turno aplicável a cada dia."
+    identidade = {"canteiro": "Canteiro", "equipe": "Equipe", "turma": "Turma", "nome_ficticio": "Pessoa fictícia", "cargo": "Cargo",
+                  "funcao": "Função", "hora_inicio": "Hora de início", "hora_fim": "Hora de fim"}
     descricao = "Trabalho e folgas nas obras por dia da semana"
     if feriados_locais is not None:
         informar_feriados(datas.values(), locais)
@@ -65,10 +102,7 @@ def exibir_escala_obras(
                        for dia, data in datas.items()}
         st.dataframe(destacar_colunas(grade, datas, locais), hide_index=True, height=305 if modo == "Por pessoa" else "auto",
                      column_config=identidade | config_dias, alt=descricao)
-    st.caption(
-        f"Semana de {segunda:%d/%m/%Y} · 5 dias de 8 h líquidas por pessoa e 2 folgas. "
-        "A cobertura 7 dias corresponde a um turno diário. Consulte Por pessoa para conferir trocas confirmadas."
-    )
+    st.caption(f"Semana de {segunda:%d/%m/%Y} · Referência do ciclo. {jornada} Os horários incluem 1 h de intervalo.")
     with st.popover("Premissas do domingo", icon=":material/info:"):
         st.write("Cenário de planejamento. A aplicação real depende de autorização aplicável, "
                  "instrumentos coletivos, descansos, intervalos e regras locais.")

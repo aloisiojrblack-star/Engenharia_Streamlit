@@ -8,7 +8,9 @@ from typing import Callable, Mapping
 import pandas as pd
 
 from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
+from src.escala_trabalho import horas_liquidas_previstas
 from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
+from src.pessoas_escala import validar_pessoas_escala
 from src.parte6_comercial import ETAPAS_ABERTAS, MODALIDADES, apurar_comissoes, calcular_orcamento
 from src.validacao_estoque import CHAVES_ESTOQUE, validar_estoque
 from src.validacao_financas import CHAVES_FINANCAS, validar_financas
@@ -94,6 +96,10 @@ ABAS_OBRIGATORIAS = {
 }
 
 COLUNAS_DATA = {
+    "Colaboradores": ["data_admissao"],
+    "Membros_Obras": ["data_admissao"],
+    "Ferias_5x2": ["inicio_aquisitivo", "fim_aquisitivo", "disponivel_desde", "prazo_concessivo", "data_inicio", "data_fim"],
+    "Ocorrencias_5x2": ["data_inicio", "data_fim"],
     "Eventos_Status_OS": ["data_status"],
     "Contratos": ["data_inicio", "data_fim"],
     "Ativos": ["data_instalacao", "proxima_preventiva_data", "proxima_janela_parada"],
@@ -209,6 +215,9 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
     adicionar("Abas obrigatórias", not faltantes, "Nenhuma ausente" if not faltantes else ", ".join(faltantes))
     if faltantes:
         return pd.DataFrame(verificacoes)
+    if "Ferias_5x2" in base or "Ocorrencias_5x2" in base:
+        adicionar("Cadastro e ocorrências da Escala 5x2", validar_pessoas_escala(base),
+                  "Cargos, admissões, vínculos, períodos aquisitivos e dias de gozo")
 
     chaves = {
         "Equipes": "equipe_id",
@@ -377,16 +386,18 @@ def validar_base(base: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
         escala = gerar_escala_obras(base, PERIODO_INICIO, PERIODO_FIM)
         diaria = cobertura_diaria_obras(escala)
         semana = escala["data"] - pd.to_timedelta(escala["data"].dt.dayofweek, unit="D")
-        jornadas = escala.assign(semana=semana).groupby(["membro_id", "semana"])["horas_liquidas"].agg(["sum", "size"])
+        trabalho = escala["situacao"].eq("Trabalho")
+        jornadas = escala.assign(semana=semana, trabalho=trabalho).groupby(["membro_id", "semana"])["trabalho"].agg(["sum", "size"])
+        previstas = escala["data"].map(horas_liquidas_previstas).where(trabalho, 0.0)
         minimo = diaria["obra_id"].map(obras.set_index("obra_id")["efetivo_minimo"])
         adicionar("Cobertura das obras de segunda a domingo", (
             len(diaria) == ((obras["data_fim"] - obras["data_inicio"]).dt.days + 1).sum()
             and diaria["pessoas_trabalho"].ge(minimo).all()
         ), "Efetivo mínimo atendido em cada obra e dia")
-        adicionar("Jornadas de obra 5x2 com 40 horas", (
-            not jornadas.empty and jornadas["sum"].eq(40).all() and jornadas["size"].eq(7).all()
-            and escala["horas_liquidas"].isin([0, 8]).all()
-        ), "Cinco dias de 8 horas e duas folgas por semana, por pessoa")
+        adicionar("Jornadas de obra 5x2 por vigência", (
+            not jornadas.empty and jornadas["sum"].eq(5).all() and jornadas["size"].eq(7).all()
+            and escala["horas_liquidas"].eq(previstas).all()
+        ), "Cinco dias de trabalho e duas folgas por semana, com horas líquidas previstas para cada data")
         domingos = escala[escala["dia"].eq("Domingo")].sort_values("data")
         domingo_anterior = domingos.groupby("membro_id")["situacao"].shift()
         adicionar("Domingos alternados por pessoa", (

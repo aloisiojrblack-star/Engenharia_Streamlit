@@ -14,9 +14,7 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou
 
 
 st.title("Instalações e Comissionamento", icon=":material/electric_bolt:")
-st.caption(
-    "Prompts 21–30 · dados fictícios · prontidão, montagem, elétrica, testes e entrega técnica."
-)
+st.caption("Dados fictícios: prontidão, montagem, elétrica, testes e entrega técnica.")
 
 base = carregar_base_ou_parar()
 instalacoes = base["Instalacoes"]

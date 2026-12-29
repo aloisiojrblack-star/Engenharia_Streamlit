@@ -15,9 +15,7 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou
 
 
 st.title("Diretoria e Contratos", icon=":material/dashboard:")
-st.caption(
-    "Prompts 01–10 · dados fictícios · uma etapa por vez"
-)
+st.caption("Receita, margem, carteira e prazos com dados fictícios.")
 
 base = carregar_base_ou_parar()
 ordens = base["Ordens_Servico"]

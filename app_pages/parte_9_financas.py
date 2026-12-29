@@ -16,7 +16,7 @@ from src.ui_comparacao_financeira import exibir_comparacao_financeira
 
 
 st.title("Finanças e Rentabilidade", icon=":material/monitoring:")
-st.caption("P081–P090 · competência, faturamento e caixa com dados fictícios")
+st.caption("Competência, faturamento e caixa com dados fictícios.")
 base = carregar_base_ou_parar()
 
 detalhes = {
@@ -40,7 +40,7 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
     if codigo in detalhes:
         modos.append(detalhes[codigo])
     if codigo == "P081":
-        modos.append(COMPARACAO_ANUAL)
+        modos.extend(["Receita × margem", COMPARACAO_ANUAL])
     if codigo in {"P088", "P089"}:
         modos.append("Simular")
     modo = st.segmented_control("Exibição", modos, default="Gráfico", required=True, key=f"parte9_modo_{codigo}")
@@ -166,7 +166,21 @@ with st.container(horizontal=True, wrap=True, gap="xsmall"):
     for rotulo, valor in painel.indicadores:
         st.metric(rotulo, valor, border=True, width=225)
 
-if modo == "Gráfico":
+if modo == "Receita × margem":
+    dados = painel.registros.dropna(subset=["margem_pct"])
+    if dados.empty:
+        st.info("Nenhum contrato do recorte tem receita suficiente para calcular a margem percentual.")
+    else:
+        grafico = alt.Chart(dados).mark_circle(size=95, opacity=0.85).encode(
+            x=alt.X("valor_receita_liquida:Q", title="Receita líquida (R$)", axis=alt.Axis(format="~s")),
+            y=alt.Y("margem_pct:Q", title="Margem de contribuição (%)", axis=alt.Axis(format=".0%")),
+            color=alt.Color("segmento:N", title="Segmento", legend=alt.Legend(orient="bottom")),
+            tooltip=[alt.Tooltip("contrato_id:N", title="Contrato"), alt.Tooltip("cliente_ficticio:N", title="Cliente"),
+                     alt.Tooltip("valor_receita_liquida:Q", title="Receita líquida (R$)", format=",.2f"),
+                     alt.Tooltip("margem_pct:Q", title="Margem", format=".1%")],
+        ).properties(title="Receita e margem de contribuição por contrato", height=310)
+        st.altair_chart(grafico, alt="Relação entre receita líquida e margem de contribuição por contrato")
+elif modo == "Gráfico":
     if painel.grafico.empty:
         st.info("Sem valores apuráveis para o gráfico.")
         st.stop()

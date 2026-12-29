@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from calendar import monthrange
-from datetime import date, timedelta
+from collections import Counter
+from datetime import date, time, timedelta
 from sqlite3 import Error as ErroSQLite
 
 import pandas as pd
@@ -11,22 +12,26 @@ import streamlit as st
 
 from src import armazenamento_escala
 from src.ajustes_escala import (
-    Ajustes, TRABALHO, aplicar_ajustes, grade_de_trabalho, propor_periodo, propor_troca, saldo_mensal, semanas_do_periodo,
+    Ajustes, TRABALHO, TREINAMENTO, aplicar_ajustes, grade_de_trabalho, propor_periodo, propor_troca, retirar_ausencias,
+    saldo_mensal, semanas_do_periodo,
 )
-from src.calendario_escala import ROTULOS_DATAS, classificar_dia
+from src.calendario_escala import ROTULOS_DATAS, classificar_dia, rotulo_data
 from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO, RAIZ_PROJETO
 from src.dados_streamlit import versao_fonte
 from src.escala_automatica import gerar_folgas
-from src.escala_trabalho import DIAS_SEMANA, MODELOS_ESCALA, gerar_escala_semanal, obter_regra_jornada
+from src.escala_trabalho import (
+    DIAS_SEMANA, INICIO_ESCRITORIO, INICIO_OBRA, MODELOS_ESCALA, calcular_horarios, gerar_escala_semanal,
+    horas_liquidas_previstas, inicio_colaborador,
+)
 from src.parte4_obras import gerar_escala_obras
-from src.ui import csv_para_download
+from src.pessoas_escala import Restricoes, restricoes_escala, situacao_operacional
 from src.ui_calendario_escala import destacar_linhas, estilo_dia, exibir_grade, grade_para_consulta, informar_feriados
+from src.ui_exportacao_escala import baixar_escala
+from src.ui_periodo_escala import PRIMEIRA_SEMANA, ULTIMO_DOMINGO, selecionar_periodo
 
 
 ARQUIVO_AJUSTES = RAIZ_PROJETO / "dados_locais" / "escala_5x2.sqlite3"
 ESTADO_AJUSTES = "escala_5x2_revisoes"
-PRIMEIRA_SEMANA = PERIODO_INICIO + timedelta(days=(-PERIODO_INICIO.weekday()) % 7)
-ULTIMO_DOMINGO = PERIODO_FIM - timedelta(days=(PERIODO_FIM.weekday() + 1) % 7)
 
 
 def _salvamento_local() -> bool:
@@ -61,8 +66,8 @@ def _salvar(escopo: str, revisao: int, alteracoes: Ajustes) -> None:
 
 
 def aplicar_na_visualizacao(escala: pd.DataFrame, *, obras: bool, modelo: str = "",
-                            turnos: dict[str, str] | None = None) -> pd.DataFrame:
-    """Atualiza a grade de consulta e seu CSV com a revisão confirmada."""
+                            inicios: dict[str, time] | None = None) -> pd.DataFrame:
+    """Atualiza a grade de consulta e a exportação com a revisão confirmada."""
     if escala.empty:
         return escala
     grupo, pessoa = ("obra_id", "membro_id") if obras else ("equipe_id", "colaborador_id")
@@ -81,12 +86,14 @@ def aplicar_na_visualizacao(escala: pd.DataFrame, *, obras: bool, modelo: str = 
                 continue
             trabalha = ajustes[chave]
             resultado.at[linha.Index, "situacao"] = TRABALHO if trabalha else ("Folga" if obras else "Folga remunerada")
-            if obras:
-                resultado.at[linha.Index, "horas_liquidas"] = 8.0 if trabalha else 0.0
-            else:
-                regra = obter_regra_jornada(linha.data)
-                resultado.at[linha.Index, "horas_planejadas"] = float(regra.horas_diarias_referencia) if trabalha else 0.0
-                resultado.at[linha.Index, "turno"] = turnos[chave[0]] if trabalha else "—"
+            horas = horas_liquidas_previstas(linha.data) if trabalha else 0.0
+            inicio = INICIO_OBRA if obras else (inicios or {}).get(chave[0], INICIO_ESCRITORIO)
+            hora_inicio, hora_fim = calcular_horarios(inicio, horas)
+            resultado.at[linha.Index, "hora_inicio"] = hora_inicio
+            resultado.at[linha.Index, "hora_fim"] = hora_fim
+            resultado.at[linha.Index, "horas_liquidas" if obras else "horas_planejadas"] = horas
+            if not obras:
+                resultado.at[linha.Index, "turno"] = f"{hora_inicio}–{hora_fim}" if trabalha else "—"
     return resultado
 
 
@@ -94,41 +101,77 @@ def _calendario(base: dict, tipo: str, unidade: str, modelo: str, nomes: pd.Data
     if tipo == "obra":
         escala = gerar_escala_obras(base, PERIODO_INICIO, PERIODO_FIM, unidade)
         grade = grade_de_trabalho(escala, "membro_id")
-        return grade, dict.fromkeys(grade.index, 8.0)
-    inicio = PERIODO_INICIO - timedelta(days=PERIODO_INICIO.weekday())
-    segundas = pd.date_range(inicio, PERIODO_FIM, freq="W-MON")
-    escala = pd.concat([gerar_escala_semanal(nomes, segunda, modelo=modelo) for segunda in segundas], ignore_index=True)
-    grade = grade_de_trabalho(escala, "colaborador_id")
-    return grade, {dia: float(obter_regra_jornada(dia).horas_diarias_referencia) for dia in grade.index}
+    else:
+        inicio = PERIODO_INICIO - timedelta(days=PERIODO_INICIO.weekday())
+        segundas = pd.date_range(inicio, PERIODO_FIM, freq="W-MON")
+        escala = pd.concat([gerar_escala_semanal(nomes, segunda, modelo=modelo) for segunda in segundas], ignore_index=True)
+        grade = grade_de_trabalho(escala, "colaborador_id")
+    return grade, {dia: horas_liquidas_previstas(dia) for dia in grade.index}
 
 
-def _quadro_mensal(grade: pd.DataFrame, nomes: dict, mes: date, cota: int, horas: dict[date, float], locais: dict) -> None:
-    resumo = saldo_mensal(grade, mes)
-    domingos = resumo["Domingos de trabalho"]
+def _quadro_mensal(grade: pd.DataFrame, nomes: dict, mes: date, cota: int, horas: dict[date, float], locais: dict,
+                   restricoes: Restricoes, cargos: dict) -> None:
     dias = grade.loc[[dia.year == mes.year and dia.month == mes.month for dia in grade.index]]
-    resumo["Horas líquidas"] = dias.mul(pd.Series(horas).reindex(dias.index), axis=0).sum().round(2)
+    empenho = dias.copy()
+    indisponiveis = dict.fromkeys(dias.columns, 0)
+    for (pessoa, dia), tipo in restricoes.items():
+        if dia in dias.index and (tipo != TREINAMENTO or bool(dias.at[dia, pessoa])):
+            empenho.at[dia, pessoa] = False
+            indisponiveis[pessoa] += 1
+    resumo = saldo_mensal(empenho, mes)
+    resumo["Indisponibilidades"] = pd.Series(indisponiveis, dtype=int)
+    resumo["Folgas"] -= resumo["Indisponibilidades"]
+    domingos = saldo_mensal(retirar_ausencias(dias, restricoes), mes)["Domingos de trabalho"]
+    resumo["Domingos de trabalho"] = domingos
+    resumo["Horas produtivas"] = empenho.mul(pd.Series(horas).reindex(dias.index), axis=0).sum().round(2)
     resumo["Cota mensal"] = cota
     resumo["Situação da cota"] = domingos.map(lambda n: "Acima da cota" if n > cota else "Cota atingida" if n == cota else "Disponível")
     resumo.insert(0, "Pessoa", resumo.index.map(nomes))
     with st.expander(f"Calendário e cotas de {mes:%m/%Y}"):
         st.dataframe(resumo, hide_index=True, height=245, alt="Jornada e saldo de domingos no mês")
         informar_feriados(dias.index, locais)
-        calendario, destacado = grade_para_consulta(dias, nomes, locais)
+        calendario, destacado = grade_para_consulta(dias, nomes, locais, restricoes, cargos)
         exibir_grade(destacado, altura=245, descricao="Trabalho e folgas por pessoa no mês")
-        st.download_button("Baixar calendário mensal", csv_para_download(calendario), "escala_mensal.csv", "text/csv")
+        if not dias.empty:
+            datas = {rotulo_data(dia, locais): dia for dia in dias.index}
+            baixar_escala("Baixar calendário mensal", calendario, f"escala_mensal_{mes:%Y-%m}",
+                          dias.index[0], dias.index[-1], locais, chave="escala_cotas", titulo="Calendário mensal 5x2",
+                          datas_colunas=datas)
+
+
+def _horarios_por_dia(dias: pd.DataFrame, nomes: dict, inicios: dict[str, time], horas: dict[date, float], locais: dict,
+                      restricoes: Restricoes, cargos: dict) -> pd.DataFrame:
+    registros = []
+    for dia, equipe in dias.iterrows():
+        tipo_dia = classificar_dia(dia, locais)[1]
+        for pessoa, trabalha in equipe.items():
+            situacao = situacao_operacional(trabalha, restricoes.get((pessoa, dia)))
+            liquidas = horas[dia] if situacao in {TRABALHO, TREINAMENTO} else 0.0
+            inicio, fim = calcular_horarios(inicios[pessoa], liquidas)
+            registros.append({
+                "Data": dia, "Dia": DIAS_SEMANA[dia.weekday()], "Pessoa": nomes[pessoa], "Cargo": cargos[pessoa],
+                "Escala": situacao, "Hora de início": inicio, "Hora de fim": fim,
+                "Horas líquidas": liquidas, "Tipo de dia": tipo_dia,
+            })
+    return pd.DataFrame(registros)
 
 
 @st.dialog("Confirmar alteração da escala", width="medium", dismissible=False)
-def _confirmar(escopo: str, revisao: int, grade: pd.DataFrame, nomes: dict, alteracoes: Ajustes, cota: int, locais: dict) -> None:
+def _confirmar(escopo: str, revisao: int, grade: pd.DataFrame, nomes: dict, alteracoes: Ajustes, cota: int,
+               locais: dict, inicios: dict[str, time], horas: dict[date, float], restricoes: Restricoes) -> None:
     descricao = {True: "Trabalho", False: "Folga"}
-    tabela = pd.DataFrame([
-        {"Data": dia.strftime("%d/%m/%Y"), "Tipo de dia": classificar_dia(dia, locais)[1], "Pessoa": nomes[pessoa],
-         "Como era": descricao[bool(grade.at[dia, pessoa])], "Como fica": descricao[trabalha]}
-        for (pessoa, dia), trabalha in sorted(alteracoes.items(), key=lambda item: (item[0][1], nomes[item[0][0]]))
-    ])
-    datas = [dia for _, dia in sorted(alteracoes, key=lambda chave: (chave[1], nomes[chave[0]]))]
+    linhas, datas = [], []
+    for (pessoa, dia), trabalha in sorted(alteracoes.items(), key=lambda item: (item[0][1], nomes[item[0][0]])):
+        hora_inicio, hora_fim = calcular_horarios(inicios[pessoa], horas[dia] if trabalha else 0.0)
+        linhas.append({
+            "Data": dia.strftime("%d/%m/%Y"), "Tipo de dia": classificar_dia(dia, locais)[1], "Pessoa": nomes[pessoa],
+            "Como era": descricao[bool(grade.at[dia, pessoa])], "Como fica": descricao[trabalha],
+            "Hora de início": hora_inicio, "Hora de fim": hora_fim,
+        })
+        datas.append(dia)
+    tabela = pd.DataFrame(linhas)
     st.dataframe(destacar_linhas(tabela, datas, locais), hide_index=True,
-                 height=min(290, 36 * (len(tabela) + 1)), alt="Escala anterior e proposta por dia")
+                 height=min(290, 36 * (len(tabela) + 1)), placeholder="—", alt="Escala anterior e proposta por dia")
     if any(trabalha and (dia.weekday() == 6 or classificar_dia(dia, locais)[0] in {"feriado", "a confirmar"})
            for (_, dia), trabalha in alteracoes.items()):
         st.info("A proposta inclui trabalho em domingo ou em data de feriado sinalizada. Confira a autorização, o rodízio e o tratamento do dia nas orientações da guia.")
@@ -137,8 +180,8 @@ def _confirmar(escopo: str, revisao: int, grade: pd.DataFrame, nomes: dict, alte
     meses = sorted({dia.replace(day=1) for _, dia in alteracoes})
     saldos = []
     for mes in meses:
-        antes = saldo_mensal(grade[pessoas], mes)["Domingos de trabalho"]
-        previsto = saldo_mensal(depois, mes)["Domingos de trabalho"]
+        antes = saldo_mensal(retirar_ausencias(grade[pessoas], restricoes), mes)["Domingos de trabalho"]
+        previsto = saldo_mensal(retirar_ausencias(depois, restricoes), mes)["Domingos de trabalho"]
         saldos.extend({"Mês": mes.strftime("%m/%Y"), "Pessoa": nomes[pessoa],
                        "Domingos antes": int(antes[pessoa]), "Domingos depois": int(previsto[pessoa]), "Cota": cota}
                       for pessoa in pessoas)
@@ -159,8 +202,9 @@ def _confirmar(escopo: str, revisao: int, grade: pd.DataFrame, nomes: dict, alte
 
 
 def _montar_periodo(grade: pd.DataFrame, inicio: date, fim: date, nomes: dict, escopo: str, revisao: int, cota: int,
-                    consecutivos: int, efetivo: int, funcoes: dict | None, locais: dict, *, semanal: bool) -> None:
-    st.caption("Escolha duas folgas diferentes por pessoa em cada semana. Nos demais dias a pessoa trabalha. "
+                    consecutivos: int, efetivo: int, funcoes: dict | None, locais: dict,
+                    inicios: dict[str, time], horas: dict[date, float], restricoes: Restricoes, *, semanal: bool) -> None:
+    st.caption("Escolha duas folgas no ciclo de cada semana. Ocorrências preservam o ciclo e retiram a pessoa da cobertura. "
                "Preencha em lote e revise as exceções na tabela. Os dias do mês vizinho já escalados entram na conferência.")
     with st.container(horizontal=True, wrap=True, vertical_alignment="bottom"):
         origem = st.radio("Preenchimento inicial", ["Em branco", "Usar escala atual"], horizontal=True, key="escala_montagem_origem")
@@ -184,7 +228,7 @@ def _montar_periodo(grade: pd.DataFrame, inicio: date, fim: date, nomes: dict, e
             vizinhos = [f"{dia:%d/%m} {'trabalho' if trabalha else 'folga'}" for dia, trabalha in semana.items()
                         if not inicio <= dia <= fim]
             padrao = [DIAS_SEMANA[dia.weekday()] for dia, trabalha in semana.items() if not trabalha]
-            folgas = padrao if origem == "Usar escala atual" else []
+            folgas = padrao if origem == "Usar escala atual" or any((pessoa, dia) in restricoes for dia in semana.index) else []
             registros.append({"Semana de": segunda.strftime("%d/%m/%Y"), "Pessoa": nomes[pessoa],
                               "Folga 1": folgas[0] if folgas else None,
                               "Folga 2": folgas[1] if len(folgas) > 1 else None,
@@ -210,7 +254,14 @@ def _montar_periodo(grade: pd.DataFrame, inicio: date, fim: date, nomes: dict, e
     quadro[coluna] = [especiais[segunda][0] for _, segunda in linhas]
     marcas[coluna] = [especiais[segunda][1] for _, segunda in linhas]
     anotacoes = list(marcas)
-    destaque = quadro.style.apply(lambda col: marcas[col.name], subset=anotacoes)
+    indisponibilidade = "Ocorrências na semana"
+    ocorrencias_semana = []
+    for pessoa, segunda in linhas:
+        ocorrencias = Counter(restricoes.get((pessoa, segunda + timedelta(days=i))) for i in range(7))
+        ocorrencias_semana.append(" | ".join(f"{tipo} ({dias})" for tipo, dias in ocorrencias.items() if tipo))
+    quadro[indisponibilidade] = ocorrencias_semana
+    anotacoes.append(indisponibilidade)
+    destaque = quadro.style.apply(lambda col: marcas[col.name], subset=list(marcas))
     configuracao = st.column_config.SelectboxColumn(options=DIAS_SEMANA, help="Selecione o dia de folga nesta semana.")
     editado = st.data_editor(destaque, hide_index=True, height=315, disabled=["Pessoa", "Semana de", "Fora do período", *anotacoes],
                              column_config={"Folga 1": configuracao, "Folga 2": configuracao},
@@ -227,7 +278,7 @@ def _montar_periodo(grade: pd.DataFrame, inicio: date, fim: date, nomes: dict, e
                 with st.spinner("Montando a proposta de escala…"):
                     proposta, erro = gerar_folgas(
                         grade, inicio, fim, nomes, expediente={DIAS_SEMANA.index(dia) for dia in disponiveis},
-                        minimo=criterios, cota=cota, max_domingos_seguidos=consecutivos, funcoes=funcoes,
+                        minimo=criterios, cota=cota, max_domingos_seguidos=consecutivos, funcoes=funcoes, restricoes=restricoes,
                     )
             except ImportError:
                 st.error("Instale as dependências do projeto para usar a geração automática.")
@@ -241,6 +292,9 @@ def _montar_periodo(grade: pd.DataFrame, inicio: date, fim: date, nomes: dict, e
                     st.rerun()
     if st.session_state.pop("escala_gerada", None) == chave:
         controles_lote.success("Proposta automática aplicada ao rascunho. Confira a grade e revise antes de salvar.")
+    preservadas = st.session_state.pop("escala_lote_preservadas", 0)
+    if preservadas:
+        controles_lote.info(f"{preservadas} linha(s) foram preservadas porque o lote mudaria dias com ocorrência.")
     with controles_lote, st.expander("Preencher folgas em lote"):
         with st.container(horizontal=True, wrap=True, vertical_alignment="bottom"):
             selecionadas = st.multiselect("Pessoas que terão essas folgas", nomes, default=list(nomes),
@@ -249,8 +303,17 @@ def _montar_periodo(grade: pd.DataFrame, inicio: date, fim: date, nomes: dict, e
             segunda = st.selectbox("Segunda folga do lote", DIAS_SEMANA, index=None, width=180, key="escala_lote_folga2")
             incompleto = not selecionadas or primeira is None or segunda is None or primeira == segunda
             if st.button("Aplicar à grade", disabled=incompleto, key="escala_lote_aplicar"):
-                editado.loc[[pessoa in selecionadas for pessoa, _ in linhas], ["Folga 1", "Folga 2"]] = [primeira, segunda]
+                aplicar = []
+                preservadas = 0
+                for pessoa, semana in linhas:
+                    dias_pessoa = grade.loc[semana:semana + timedelta(days=6), pessoa]
+                    protegido = any((pessoa, dia) in restricoes and trabalha != (DIAS_SEMANA[dia.weekday()] not in {primeira, segunda})
+                                     for dia, trabalha in dias_pessoa.items())
+                    aplicar.append(pessoa in selecionadas and not protegido)
+                    preservadas += int(pessoa in selecionadas and protegido)
+                editado.loc[aplicar, ["Folga 1", "Folga 2"]] = [primeira, segunda]
                 rascunhos[chave] = (versao + 1, editado)
+                st.session_state["escala_lote_preservadas"] = preservadas
                 st.rerun()
     revisar = st.button("Revisar escala semanal" if semanal else "Revisar escala mensal", type="primary", key="escala_revisar_mes")
     if revisar:
@@ -258,14 +321,14 @@ def _montar_periodo(grade: pd.DataFrame, inicio: date, fim: date, nomes: dict, e
         folgas = {chave_linha: tuple(numeros.get(dia, -1) for dia in par)
                   for chave_linha, par in zip(linhas, editado[["Folga 1", "Folga 2"]].itertuples(index=False, name=None), strict=True)}
         alteracoes, erros = propor_periodo(grade, inicio, fim, folgas, nomes, cota=cota,
-                                           max_domingos_seguidos=consecutivos, minimo=criterios, funcoes=funcoes)
+                                           max_domingos_seguidos=consecutivos, minimo=criterios, funcoes=funcoes, restricoes=restricoes)
         if erros:
             st.warning(f"Revise {len(erros)} pendência(s) antes de salvar.")
             st.dataframe(pd.DataFrame({"Pendência": erros}), hide_index=True, height=min(240, 36 * (len(erros) + 1)))
         elif not alteracoes:
             st.info("A grade montada é igual à escala atual.")
         else:
-            _confirmar(escopo, revisao, grade, nomes, alteracoes, cota, locais)
+            _confirmar(escopo, revisao, grade, nomes, alteracoes, cota, locais, inicios, horas, restricoes)
 
 
 def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -> None:
@@ -298,14 +361,9 @@ def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -
                                 min_value=PRIMEIRA_SEMANA, max_value=ULTIMO_DOMINGO, format="DD/MM/YYYY",
                                 width=170, key=f"escala_ajuste_data_{tipo}",
                                 help="Escolha qualquer dia com trabalho e folga na equipe.")
-        elif acao in {"Semana", "Montar semana"}:
-            dia = st.date_input("Semana de referência", PRIMEIRA_SEMANA, min_value=PERIODO_INICIO if consulta else PRIMEIRA_SEMANA,
-                                max_value=PERIODO_FIM if consulta else ULTIMO_DOMINGO, format="DD/MM/YYYY", width=185,
-                                key=f"escala_semana_{acao}")
         else:
-            meses = pd.date_range(PERIODO_INICIO, PERIODO_FIM, freq="MS").date.tolist()
-            dia = st.selectbox("Mês de referência", meses, format_func=lambda mes: mes.strftime("%m/%Y"),
-                               width=170, key="escala_montagem_mes")
+            dia = selecionar_periodo("escala_consulta" if consulta else "escala_montagem",
+                                      semanal=acao in {"Semana", "Montar semana"})
         if not consulta:
             with st.popover("Limites do cenário"):
                 cota = st.number_input("Máximo de domingos no mês", min_value=1, max_value=3, value=2, key="escala_cota")
@@ -321,6 +379,10 @@ def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -
     equipe = equipe[equipe[grupo].eq(unidade)]
     nomes = equipe.set_index(id_pessoa)["nome_ficticio"].to_dict()
     funcoes = equipe.set_index(id_pessoa)["funcao"].to_dict()
+    cargos = dict(zip(equipe[id_pessoa], equipe.get("cargo", equipe["funcao"]), strict=True))
+    inicios = dict.fromkeys(nomes, INICIO_OBRA) if tipo == "obra" else {
+        registro[id_pessoa]: inicio_colaborador(registro, modelo) for registro in equipe.to_dict("records")
+    }
     escopo = _escopo(tipo, unidade, modelo)
     try:
         revisao, ajustes = _carregar(escopo)
@@ -328,6 +390,7 @@ def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -
         st.error("Não foi possível carregar a revisão salva. Confira o arquivo local antes de editar.")
         return
     grade_base, horas = _calendario(base, tipo, unidade, modelo, equipe)
+    restricoes = restricoes_escala(base, nomes, grade_base.index[0], grade_base.index[-1])
     grade = aplicar_ajustes(grade_base, ajustes)
     if acao in {"Semana", "Montar semana"}:
         inicio = dia - timedelta(days=dia.weekday())
@@ -344,17 +407,32 @@ def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -
         st.caption(f"{dias.index[0]:%d/%m/%Y} a {dias.index[-1]:%d/%m/%Y} · "
                    + ("Inclui alterações confirmadas neste período." if tem_revisao else "Escala do modelo de referência."))
         informar_feriados(dias.index, locais)
-        tabela, destaque = grade_para_consulta(dias, nomes, locais)
-        exibir_grade(destaque, altura=320, descricao="Escala definida por pessoa no período")
-        st.download_button("Baixar escala do período", csv_para_download(tabela), f"escala_{inicio:%Y-%m-%d}.csv",
-                           "text/csv", icon=":material/download:", on_click="ignore")
+        visao = st.segmented_control("Detalhes da escala", ["Grade", "Horários por dia"], default="Grade", required=True,
+                                     key="escala_consulta_detalhes")
+        datas_colunas = None
+        if visao == "Horários por dia":
+            tabela = _horarios_por_dia(dias, nomes, inicios, horas, locais, restricoes, cargos)
+            st.dataframe(destacar_linhas(tabela, tabela["Data"], locais), hide_index=True, height=320, placeholder="—",
+                         column_config={"Data": st.column_config.DateColumn(format="DD/MM/YYYY")},
+                         alt="Início e fim por pessoa e dia")
+            nome_botao = "Baixar horários do período"
+            nome_arquivo = f"horarios_escala_{inicio:%Y-%m-%d}"
+        else:
+            tabela, destaque = grade_para_consulta(dias, nomes, locais, restricoes, cargos)
+            exibir_grade(destaque, altura=320, descricao="Escala definida por pessoa no período")
+            nome_botao = "Baixar escala do período"
+            nome_arquivo = f"escala_{inicio:%Y-%m-%d}"
+            datas_colunas = {rotulo_data(data, locais): data for data in dias.index}
+        baixar_escala(nome_botao, tabela, nome_arquivo, dias.index[0], dias.index[-1], locais,
+                      chave="escala_consulta_exportar", titulo=f"{visao} da escala 5x2 · {unidades.at[unidade]}",
+                      datas_colunas=datas_colunas)
         return
-    _quadro_mensal(grade, nomes, dia, cota, horas, locais)
+    _quadro_mensal(grade, nomes, dia, cota, horas, locais, restricoes, cargos)
     st.caption("Salvamento em arquivo local." if _salvamento_local() else "As revisões desta demonstração ficam na sessão do navegador.")
     if acao in {"Montar mês", "Montar semana"}:
         efetivo = int(obras.at[unidade, "efetivo_minimo"]) if tipo == "obra" else 1
         _montar_periodo(grade, inicio, fim, nomes, escopo, revisao, cota, consecutivos, efetivo,
-                        funcoes if tipo == "obra" else None, locais, semanal=acao == "Montar semana")
+                        funcoes if tipo == "obra" else None, locais, inicios, horas, restricoes, semanal=acao == "Montar semana")
         return
     if dia not in grade.index:
         st.info("A equipe não tem escala nesta data.")
@@ -362,8 +440,8 @@ def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -
     classificacao = classificar_dia(dia, locais)[1]
     if classificacao:
         st.info(f"{dia:%d/%m/%Y} · {classificacao}")
-    trabalham = [p for p in nomes if grade.at[dia, p]]
-    folgam = [p for p in nomes if not grade.at[dia, p]]
+    trabalham = [p for p in nomes if (p, dia) not in restricoes and grade.at[dia, p]]
+    folgam = [p for p in nomes if (p, dia) not in restricoes and not grade.at[dia, p]]
     if not trabalham or not folgam:
         st.info("Escolha um dia com pessoas trabalhando e outras de folga na mesma equipe.")
         return
@@ -384,7 +462,7 @@ def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -
             if tipo == "obra" and funcoes[titular] != funcoes[substituto]:
                 continue
             proposta, situacao = propor_troca(grade, dia, titular, substituto, horas, cota=cota,
-                                              max_domingos_seguidos=consecutivos)
+                                              max_domingos_seguidos=consecutivos, restricoes=restricoes)
             analise.append({"Pessoa a substituir": nomes[titular], "Substituto": nomes[substituto], "Validação": situacao})
             if proposta:
                 propostas[(titular, substituto)] = proposta
@@ -411,4 +489,4 @@ def exibir_ajustes_escala(base: dict, locais: dict, *, consulta: bool = False) -
         st.warning("Selecione somente uma troca por pessoa nesta revisão.")
     if abrir:
         alteracoes = {chave: trabalha for par in selecao for chave, trabalha in propostas[par].items()}
-        _confirmar(escopo, revisao, grade, nomes, alteracoes, cota, locais)
+        _confirmar(escopo, revisao, grade, nomes, alteracoes, cota, locais, inicios, horas, restricoes)

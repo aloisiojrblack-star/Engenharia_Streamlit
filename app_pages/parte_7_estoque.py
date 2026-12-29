@@ -13,7 +13,7 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_do
 
 
 st.title("Compras, Estoque e Varejo", icon=":material/inventory_2:")
-st.caption("P061–P070 · vendas, reposição, ferramentas e inventário com dados fictícios")
+st.caption("Vendas, reposição, ferramentas e inventário com dados fictícios.")
 base = carregar_base_ou_parar()
 
 por_posicao = {"P062", "P063", "P064", "P066"}

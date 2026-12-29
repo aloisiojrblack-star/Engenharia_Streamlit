@@ -8,7 +8,7 @@ from typing import Mapping
 
 import pandas as pd
 
-from src.escala_trabalho import DIAS_SEMANA
+from src.escala_trabalho import DIAS_SEMANA, INICIO_OBRA, calcular_horarios, horas_liquidas_previstas
 from src.formatadores import moeda_br, numero_br, percentual_br
 from src.roadmap_prompts import PROMPTS_ENGENHARIA
 
@@ -30,7 +30,7 @@ class PainelObras:
 def gerar_escala_obras(
     base: Mapping[str, pd.DataFrame], inicio: date, fim: date, obra_id: str | None = None,
 ) -> pd.DataFrame:
-    """Expande os ciclos do Excel em dias de trabalho e folga por pessoa."""
+    """Aplica as folgas dos ciclos e a duração do turno vigente em cada data."""
 
     obras = base["Obras"]
     if obra_id is not None:
@@ -48,14 +48,19 @@ def gerar_escala_obras(
             columns=["obra_id", "obra", "equipe_id", "dia", "fase"],
         ).assign(data=pd.Series(dtype="datetime64[ns]")))
     escala = pd.concat(calendarios, ignore_index=True).merge(base["Membros_Obras"], on="obra_id", how="inner")
-    escala = escala.merge(base["Ciclos_Obra"], on=["fase", "turma"], how="left", validate="many_to_one")
+    ciclos = base["Ciclos_Obra"][["fase", "turma", "folga_1", "folga_2"]]
+    escala = escala.merge(ciclos, on=["fase", "turma"], how="left", validate="many_to_one")
     folga = escala["dia"].eq(escala["folga_1"]) | escala["dia"].eq(escala["folga_2"])
     escala["situacao"] = "Trabalho"
     escala.loc[folga, "situacao"] = "Folga"
-    escala["horas_liquidas"] = escala["horas_por_dia"].where(~folga, 0)
+    horas_por_data = {dia: horas_liquidas_previstas(dia) for dia in escala["data"].drop_duplicates()}
+    escala["horas_liquidas"] = escala["data"].map(horas_por_data).where(~folga, 0.0)
+    horarios = {horas: calcular_horarios(INICIO_OBRA, horas) for horas in escala["horas_liquidas"].unique()}
+    escala["hora_inicio"] = escala["horas_liquidas"].map({horas: par[0] for horas, par in horarios.items()})
+    escala["hora_fim"] = escala["horas_liquidas"].map({horas: par[1] for horas, par in horarios.items()})
     return escala[[
         "obra_id", "obra", "equipe_id", "data", "dia", "membro_id",
-        "nome_ficticio", "funcao", "turma", "fase", "situacao", "horas_liquidas",
+        "nome_ficticio", "funcao", "turma", "fase", "situacao", "hora_inicio", "hora_fim", "horas_liquidas",
     ]].sort_values(["obra_id", "data", "turma", "membro_id"], ignore_index=True)
 
 

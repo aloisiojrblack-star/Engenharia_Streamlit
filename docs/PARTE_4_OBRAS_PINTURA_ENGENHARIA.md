@@ -22,14 +22,14 @@ Abra **Obras, pintura e engenharia** no menu. Escolha a etapa P031–P040, a obr
 | Ampliação do Centro Logístico Vale do Cedro | Obras Horizonte | Turmas A e B, quatro pessoas em cada |
 | Modernização da Planta Industrial Serra Clara | Obras Serra | Turmas A e B, quatro pessoas em cada |
 
-O planejamento cobre 104 semanas por canteiro, de 04/01/2027 a 31/12/2028. A data de corte dos dados realizados das obras é 30/04/2028. O modelo simula um turno diário, com pelo menos quatro pessoas em cada obra em todos os dias. Cada pessoa trabalha cinco dias de oito horas líquidas por semana e folga dois dias. O cenário adota 40 horas semanais durante todo o período.
+O planejamento cobre 104 semanas por canteiro, de 04/01/2027 a 31/12/2028. A data de corte dos dados realizados das obras é 30/04/2028. O modelo simula um turno diário, com pelo menos quatro pessoas por obra em todos os dias. Cada pessoa trabalha cinco dias por semana e folga dois. O turno inicia às 07:00 e tem 8h24 líquidas até 15/12/2027 e 8h a partir de 16/12/2027. Com o intervalo de uma hora, o fim é às 16:24 na transição e às 16:00 na jornada de 40 horas. [Cenário da Escala 5x2](ESCALA_5X2.md).
 
 | Fase | Folgas da turma A | Folgas da turma B | Turma de domingo |
 |---|---|---|---|
 | Semana 1 | Quarta e domingo | Terça e sábado | B |
 | Semana 2 | Terça e sábado | Quarta e domingo | A |
 
-A sequência se repete durante o plano. A escala está em **Diário de obra → Escala 7 dias** e em **Escala 5x2 → Obras 7 dias**. O extrato CSV inclui obra, equipe, função, turma, dias e horas por pessoa. A cobertura do canteiro é uma simulação operacional. A aplicação real depende da autorização aplicável ao trabalho dominical, da convenção, dos intervalos e dos descansos exigidos. [Orientações do MTE](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/fim-da-escala-6-x-1)
+A sequência se repete durante o plano. A escala está em **Diário de obra → Escala 7 dias** e em **Escala 5x2 → Obras 7 dias**. O arquivo PDF ou Excel inclui canteiro, equipe, função, turma, dias e horas por pessoa. A cobertura do canteiro é uma simulação operacional. A aplicação real depende da autorização aplicável ao trabalho dominical, da convenção, dos intervalos e dos descansos exigidos. [Orientações do MTE](https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/fim-da-escala-6-x-1)
 
 ## Dados e evidências
 

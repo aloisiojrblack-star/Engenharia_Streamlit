@@ -18,13 +18,15 @@ O portfólio é um ambiente de demonstração isolado. A segurança começa pela
 
 - dados gerados deterministamente e marcados como fictícios;
 - nomes genéricos e e-mails `example.com`;
-- nenhum segredo necessário para executar;
+- demonstração pública sem segredos obrigatórios;
 - telemetria de uso do Streamlit desativada;
 - somente o Excel aprovado é liberado por `.gitignore`;
 - validação de abas, chaves, período, relações e domínio de e-mail;
 - código de domínio separado da apresentação;
 - testes de páginas sem navegador ou servidor externo;
 - parâmetros regulatórios e fontes registrados.
+
+As páginas administrativas verificam a identidade OIDC e o perfil registrado no banco. O perfil é consultado novamente ao entrar em cada guia restrita. O PostgreSQL recebe conexões com TLS verificado e uma credencial dedicada que pode executar apenas as funções de acesso. [Matriz de permissões e configuração](ACESSOS_E_NAVEGACAO.md).
 
 Em P094, o cabeçalho, os domínios sintéticos e os tipos são verificados antes de exibir as linhas aceitas. Fórmulas e erros de célula em arquivos XLSX são rejeitados. Os arquivos locais de estado ficam fora do Git.
 

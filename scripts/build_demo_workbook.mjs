@@ -8,10 +8,11 @@ import { gerarDadosComerciais } from "./dados_comerciais.mjs";
 import { gerarDadosEstoque } from "./dados_estoque.mjs";
 import { gerarDadosLocacaoTI } from "./dados_locacao_ti.mjs";
 import { gerarDadosFinancas } from "./dados_financas.mjs";
+import { gerarDadosPessoas } from "./dados_pessoas.mjs";
 
 const projectRoot = process.cwd();
-const outputDir = path.join(projectRoot, "outputs", "projeto_engenharia_v1");
-const previewDir = path.join(projectRoot, "tmp", "workbook_previews");
+const outputDir = process.env.ENGENHARIA_BASE_SAIDA ?? path.join(projectRoot, "outputs", "projeto_engenharia_v1");
+const previewDir = process.env.ENGENHARIA_BASE_PREVIAS ?? path.join(projectRoot, "tmp", "workbook_previews");
 const outputPath = path.join(outputDir, "base_dados_engenharia_24_meses.xlsx");
 const pythonPath = path.join(projectRoot, ".venv", "Scripts", "python.exe");
 
@@ -124,8 +125,9 @@ for (let index = 0; index < 40; index += 1) {
     colaborador_id: `COL${String(index + 1).padStart(3, "0")}`,
     nome_ficticio: nomesColaboradores[index],
     equipe_id: team.equipe_id,
+    cargo: null,
     funcao: funcoes[index % funcoes.length],
-    data_admissao: new Date(2019 + (index % 7), index % 12, 1 + (index % 20)),
+    data_admissao: null,
     salario_mensal: 3200 + (index % 8) * 540 + Math.floor(index / 8) * 175,
     grupo_escala: index % 7,
     turno: turnos[index % turnos.length],
@@ -766,6 +768,7 @@ while (week <= periodEnd) {
 }
 
 const dadosObras = gerarDadosObras({ contratos, addDays, monthEnd, round2, periodEnd, mesesBase });
+const dadosPessoas = gerarDadosPessoas(colaboradores, dadosObras.abas.Membros_Obras, new Random(308), addDays);
 equipes.push(...dadosObras.equipes);
 const dadosCampo = gerarDadosCampo({ ordens, colaboradores, contratos, addDays, monthStart, round2, periodEnd, mesesBase });
 const dadosComerciais = gerarDadosComerciais({ contratos, instalacoes, addDays, monthStart, round2, periodEnd, mesesBase });
@@ -833,7 +836,7 @@ const columnLetter = (index) => {
 };
 const moneyPattern = /valor|custo|receita|salario|liquido|beneficios|descontos|credito|estimativa_conclusao|despesa_variavel|pis$|cofins$|cbs$|ibs$|iss$/i;
 const percentPattern = /_pct$|margem_meta_pct|nota_qualidade/i;
-const datePattern = /(^data(?:_|$)|competencia|semana_inicio|mes_referencia|prazo)/i;
+const datePattern = /(^data(?:_|$)|competencia|semana_inicio|mes_referencia|prazo|_aquisitivo$|^disponivel_desde$)/i;
 
 function addDataSheet(name, tableName, headers, rows, tabColor = teal) {
   const sheet = workbook.worksheets.add(name);
@@ -867,7 +870,8 @@ function addDataSheet(name, tableName, headers, rows, tabColor = teal) {
     if (moneyPattern.test(header)) range.format.numberFormat = 'R$ #,##0.00;[Red]-R$ #,##0.00';
     if (percentPattern.test(header)) range.format.numberFormat = "0.0%";
     const sampleValues = [header, ...rows.slice(0, 80).map((row) => row[columnIndex])];
-    const maxLength = Math.max(...sampleValues.map((value) => String(value ?? "").length));
+    const tabelaRH = ["Colaboradores", "Membros_Obras", "Ferias_5x2", "Ocorrencias_5x2"].includes(name);
+    const maxLength = Math.max(...sampleValues.map((value) => tabelaRH && value instanceof Date ? 16 : String(value ?? "").length));
     sheet.getRange(`${letter}:${letter}`).format.columnWidth = Math.max(11, Math.min(42, maxLength + 2));
   }
   sheet.printLayout = {
@@ -942,7 +946,7 @@ addDataSheet("Escala_Equipes", "TbEscalaEquipes", Object.keys(escalaEquipes[0]),
 addDataSheet("Catalogo_100", "TbCatalogo100", Object.keys(catalog[0]), toRows(catalog, Object.keys(catalog[0])), navy);
 const abasIncrementos = {
   ...dadosObras.abas, ...dadosCampo, ...dadosComerciais, ...dadosEstoque, ...dadosLocacaoTI, ...dadosFinancas,
-  Eventos_Status_OS: eventosStatusOS,
+  Eventos_Status_OS: eventosStatusOS, ...dadosPessoas,
 };
 for (const [aba, registros] of Object.entries(abasIncrementos)) {
   const cabecalhos = Object.keys(registros[0]);
@@ -1075,7 +1079,7 @@ for (const sheet of reloaded.worksheets.items) {
     "Oportunidades_Comerciais", "Itens_Orcamentos", "Parcelas_Comissao", "Vendas_Varejo",
     "Movimentos_Estoque", "Contagens_Estoque", "Cotacoes_Compra", "Frota_Locacao",
     "Reservas_Locacao", "Chamados_TI", "Franquias_Suporte_TI", "Itens_Resultado_Fin", "Titulos_Receber",
-    "Orcamento_Fin_CC", "Eventos_Status_OS", "Auditoria"].includes(sheet.name)) {
+    "Orcamento_Fin_CC", "Eventos_Status_OS", "Colaboradores", "Membros_Obras", "Ferias_5x2", "Ocorrencias_5x2", "Auditoria"].includes(sheet.name)) {
     await fs.writeFile(path.join(previewDir, `${sheet.name}.png`), bytes);
   }
 }
