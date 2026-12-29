@@ -5,8 +5,9 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from src.ajustes_escala import ChaveDia, TRABALHO, TREINAMENTO
+from src.ajustes_escala import ChaveDia, PLANTAO, TRABALHO, TREINAMENTO
 from src.calendario_escala import feriado_oficial
+from src.plantoes_feriados import Plantoes, situacoes_feriados
 
 
 FERIAS = "Férias"
@@ -63,12 +64,16 @@ def situacao_operacional(trabalha: bool, restricao: str | None, folga: str = "Fo
     return TRABALHO if trabalha else folga
 
 
-def aplicar_disponibilidade(escala: pd.DataFrame, base: Mapping[str, pd.DataFrame], *, obras: bool) -> pd.DataFrame:
+def aplicar_disponibilidade(escala: pd.DataFrame, base: Mapping[str, pd.DataFrame], *, obras: bool,
+                            locais: dict[date, str] | None = None, plantoes: Plantoes | None = None) -> pd.DataFrame:
     if escala.empty:
         return escala
     id_pessoa = "membro_id" if obras else "colaborador_id"
     horas = "horas_liquidas" if obras else "horas_planejadas"
     restricoes = restricoes_escala(base, escala[id_pessoa].unique(), escala["data"].min().date(), escala["data"].max().date())
+    if locais is not None:
+        dias = escala["data"].dt.date.unique()
+        restricoes.update(situacoes_feriados(escala[id_pessoa].unique(), dias, locais, plantoes or {}))
     if not restricoes:
         return escala
     resultado = escala.copy()
@@ -77,7 +82,7 @@ def aplicar_disponibilidade(escala: pd.DataFrame, base: Mapping[str, pd.DataFram
         if not restricao or (restricao == TREINAMENTO and linha.situacao != TRABALHO):
             continue
         resultado.at[linha.Index, "situacao"] = restricao
-        if restricao != TREINAMENTO:
+        if restricao not in {TREINAMENTO, PLANTAO}:
             resultado.loc[linha.Index, ["hora_inicio", "hora_fim"]] = None
             resultado.at[linha.Index, horas] = 0.0
             if "turno" in resultado:

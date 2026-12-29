@@ -2,6 +2,7 @@ streamlit[auth]==1.66.1
 pandas==3.0.6
 openpyxl==3.1.5
 reportlab==4.4.10
+python-pptx==1.0.2
 altair==6.0.0
 psycopg[binary]==3.3.3
 scipy==1.16.3; python_version == "3.11"

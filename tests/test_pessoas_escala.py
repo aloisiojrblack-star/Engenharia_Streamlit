@@ -66,14 +66,14 @@ def test_ocorrencia_bloqueia_troca_e_reduz_cobertura_na_montagem():
 
 def test_guia_exibe_exemplos_de_rh_e_escala_diaria(base_demo):
     app = AppTest.from_file(RAIZ_PROJETO / "app_pages" / "escala_5x2.py").run(timeout=35)
-    app.segmented_control(key="exibicao_escala").select("Pessoas e ocorrências").run(timeout=35)
+    app.button(key="escala_modo_pessoas").click().run(timeout=35)
     assert not app.exception
     quadro = app.dataframe[0].value
     assert set(quadro["Ocorrência"]) == set(base_demo["Ocorrencias_5x2"]["tipo"]) | {FERIAS}
     campo = next(campo for campo in app.selectbox if campo.label == "Ocorrência")
     campo.select(LICENCA).run(timeout=35)
     assert app.dataframe[0].value.iloc[0]["Pessoa fictícia"] == "Fernanda Meireles"
-    app.segmented_control(key="exibicao_escala").select("Consultar escala").run(timeout=35)
+    app.button(key="escala_modo_consultar").click().run(timeout=35)
     app.segmented_control(key="escala_recorte").select("Mês").run(timeout=35)
     app.selectbox(key="escala_ajuste_equipe_obra").select("OB002").run(timeout=35)
     app.selectbox(key="escala_consulta_mes_2027").select(date(2027, 5, 1)).run(timeout=35)

@@ -4,8 +4,11 @@ from io import BytesIO
 import pandas as pd
 from openpyxl import load_workbook
 
+from src.ajustes_escala import aplicar_ajustes
 from src.calendario_escala import CORES_DIAS, rotulo_data
-from src.exportacao_escala import escala_pdf, escala_xlsx
+from src.exportacao_escala import escala_pdf, escala_xlsx, folgas_pdf, folgas_xlsx
+from src.folgas_semanais import SemanaFolgas, folgas_por_semana
+from src.pessoas_escala import FERIAS, TREINAMENTO
 from src.ui_periodo_escala import semanas_no_mes
 
 
@@ -47,3 +50,44 @@ def test_exporta_grade_mensal_com_destaques_em_pdf_e_excel():
     assert folha.max_column == 32
     assert folha["B1"].fill.fgColor.rgb == folha["B2"].fill.fgColor.rgb
     assert folha["B1"].fill.fgColor.rgb.endswith(CORES_DIAS["feriado"][1:])
+
+
+def test_folgas_seguem_a_revisao_e_mantem_a_semana_na_virada_do_ano():
+    datas = pd.date_range("2027-12-20", "2028-01-02").date
+    grade = pd.DataFrame({"P1": True, "P2": False, "P3": True}, index=datas, dtype="boolean")
+    dezembro = date(2027, 12, 31)
+    janeiro = date(2028, 1, 1)
+    ajustes = {("P1", dezembro): False, ("P1", janeiro): False, ("P3", dezembro): False}
+    grade = aplicar_ajustes(grade, ajustes)
+    grade.loc[date(2027, 12, 30), "P3"] = None
+    nomes = {"P1": "Ana", "P2": "Beatriz", "P3": "Caio"}
+    restricoes = {("P3", dezembro): FERIAS, ("P1", dezembro): TREINAMENTO}
+    locais = {dezembro: "Dia da Cidade · Decreto municipal"}
+    semanas = folgas_por_semana(grade, dezembro, dezembro, nomes, restricoes, locais)
+
+    assert len(semanas) == 1
+    assert semanas[0].titulo == "Domingo 02/01 - Semana de 27/12 a 02/01"
+    assert not semanas[0].nota
+    assert semanas[0].linhas[0] == (
+        "Ana", "Sexta-feira 31/12 (Dia da Cidade · Decreto municipal) · Sábado 01/01 (Confraternização Universal)",
+    )
+    assert semanas[0].linhas[-1] == ("Caio", "Sem folga registrada")
+
+    parcial = folgas_por_semana(grade.loc[:dezembro], dezembro, dezembro, nomes, restricoes, locais)[0]
+    assert parcial.nota == "Dados disponíveis de 27/12 a 31/12."
+    assert "Sábado 01/01" not in parcial.linhas[0][1]
+
+
+def test_relatorio_de_folgas_exporta_blocos_lado_a_lado_e_equipes_grandes():
+    equipe = (("=Nome de teste", "Sábado 01/01 · Domingo 02/01"),) * 48
+    semanas = [SemanaFolgas("Domingo 02/01 - Semana de 27/12 a 02/01", equipe),
+               SemanaFolgas("Domingo 09/01 - Semana de 03/01 a 09/01", equipe)]
+    titulo = "Folgas por semana"
+    periodo = "Equipe de teste | Dezembro de 2027"
+    folha = load_workbook(BytesIO(folgas_xlsx(semanas, titulo, periodo))).active
+    assert folha["A1"].value == titulo and folha["A2"].value == periodo
+    assert folha["A4"].value == semanas[0].titulo and folha["D4"].value == semanas[1].titulo
+    assert folha["A6"].value == "=Nome de teste" and folha["A6"].data_type == "s"
+    assert folha["E53"].value == equipe[-1][1]
+    pdf = folgas_pdf(semanas, titulo, periodo)
+    assert pdf.startswith(b"%PDF-") and pdf.count(b"/Type /Page\n") > 1

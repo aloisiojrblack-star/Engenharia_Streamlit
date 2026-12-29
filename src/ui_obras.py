@@ -8,13 +8,15 @@ from typing import Mapping
 import pandas as pd
 import streamlit as st
 
+from src.ajustes_escala import APOIO, PLANTAO, TRABALHO
 from src.calendario_escala import classificar_dia, rotulo_data
 from src.configuracao import FONTES_OFICIAIS
 from src.escala_trabalho import DIAS_SEMANA, INICIO_OBRA, calcular_horarios, horas_liquidas_previstas
 from src.parte4_obras import cobertura_diaria_obras, gerar_escala_obras
 from src.pessoas_escala import aplicar_disponibilidade
+from src.remanejamento_escala import projetar_remanejamentos
 from src.ui_exportacao_escala import baixar_escala
-from src.ui_ajustes_escala import aplicar_na_visualizacao
+from src.ui_ajustes_escala import aplicar_na_visualizacao, plantoes_na_visualizacao, remanejamentos_na_visualizacao
 from src.ui_calendario_escala import destacar_colunas, exibir_grade, informar_feriados
 
 
@@ -25,34 +27,39 @@ def exibir_escala_obras(
     """Mostra a semana selecionada dentro do intervalo disponível."""
 
     segunda = semana - timedelta(days=semana.weekday())
-    escala = gerar_escala_obras(base, max(segunda, inicio), min(segunda + timedelta(days=6), fim), obra_id)
+    escala = gerar_escala_obras(base, max(segunda, inicio), min(segunda + timedelta(days=6), fim), obra_id, equilibrar=True)
     if escala.empty:
         st.info("Não há equipes de obra escaladas nesta semana.")
         return
-    escala = aplicar_na_visualizacao(escala, obras=True)
-    escala = aplicar_disponibilidade(escala, base, obras=True)
+    locais = feriados_locais or {}
+    escala = aplicar_na_visualizacao(escala, obras=True, base=base)
+    plantoes = plantoes_na_visualizacao(escala, obras=True)
+    escala = aplicar_disponibilidade(escala, base, obras=True, locais=locais, plantoes=plantoes)
     membros = base["Membros_Obras"].set_index("membro_id")
+    escala = projetar_remanejamentos(escala, membros, remanejamentos_na_visualizacao(escala), locais)
     escala["cargo"] = escala["membro_id"].map(membros.get("cargo", membros["funcao"]))
     escala = escala.merge(base["Equipes"][["equipe_id", "equipe"]], on="equipe_id", validate="many_to_one")
     escala["canteiro"] = escala["obra_id"].map(base["Obras"].set_index("obra_id")["unidade"])
-    locais = feriados_locais or {}
     escala["tipo_dia"] = escala["data"].map(lambda dia: classificar_dia(dia.date(), locais)[1])
     cobertura = cobertura_diaria_obras(escala)
     domingo = cobertura[cobertura["dia"].eq("Domingo")]
     efetivo = cobertura["obra_id"].map(base["Obras"].set_index("obra_id")["efetivo_minimo"])
     abaixo = cobertura["pessoas_trabalho"].lt(efetivo)
-    funcoes_ativas = escala[escala["situacao"].eq("Trabalho")].groupby(["obra_id", "data"])["funcao"].nunique()
+    trabalhando = escala["situacao"].isin({TRABALHO, PLANTAO, APOIO})
+    funcoes_ativas = escala[trabalhando].groupby(["obra_id", "data"])["funcao"].nunique()
     funcoes_exigidas = membros.groupby("obra_id")["funcao"].nunique()
     falta_funcao = funcoes_ativas.reindex(pd.MultiIndex.from_frame(cobertura[["obra_id", "data"]]), fill_value=0).to_numpy() < (
         cobertura["obra_id"].map(funcoes_exigidas).to_numpy()
     )
-    pendencias = cobertura.loc[abaixo | falta_funcao, "data"].drop_duplicates().sort_values()
+    expediente_normal = cobertura["data"].map(lambda dia: classificar_dia(dia.date(), locais)[0] != "feriado")
+    pendencias = cobertura.loc[expediente_normal & (abaixo | falta_funcao), "data"].drop_duplicates().sort_values()
     if not pendencias.empty:
         datas_pendentes = ", ".join(pendencias.dt.strftime("%d/%m"))
         st.warning(f"Cobertura ou função insuficiente em {datas_pendentes}. Confira a escala por pessoa.")
     with st.container(horizontal=True, wrap=True):
         st.metric("Obras com escala", escala["obra_id"].nunique(), border=True)
-        st.metric("Mínimo diário por obra", int(cobertura["pessoas_trabalho"].min()), border=True)
+        minimo_normal = cobertura.loc[expediente_normal, "pessoas_trabalho"]
+        st.metric("Mínimo em dia normal", int(minimo_normal.min()) if not minimo_normal.empty else "—", border=True)
         st.metric("Pessoas escaladas no domingo", int(domingo["pessoas_trabalho"].sum()) if not domingo.empty else "—", border=True)
     with st.container(horizontal=True, wrap=True, vertical_alignment="bottom"):
         modo = st.segmented_control("Detalhamento", ["Por turma", "Por pessoa"], default="Por turma",
@@ -71,7 +78,7 @@ def exibir_escala_obras(
         indice += ["nome_ficticio", "cargo", "funcao"]
     grade = escala.pivot_table(index=indice, columns="dia", values="situacao",
                                aggfunc=lambda dias: dias.iloc[0] if dias.nunique() == 1 else "Parcial")
-    horarios = escala.loc[escala["situacao"].eq("Trabalho")].groupby(indice).agg(
+    horarios = escala.loc[trabalhando].groupby(indice).agg(
         hora_inicio=("hora_inicio", "min"), hora_fim=("hora_fim", lambda valores: " / ".join(sorted(valores.unique()))),
     )
     grade = horarios.reindex(grade.index).join(grade.reindex(columns=DIAS_SEMANA)).reset_index()
@@ -102,7 +109,8 @@ def exibir_escala_obras(
                        for dia, data in datas.items()}
         st.dataframe(destacar_colunas(grade, datas, locais), hide_index=True, height=305 if modo == "Por pessoa" else "auto",
                      column_config=identidade | config_dias, alt=descricao)
-    st.caption(f"Semana de {segunda:%d/%m/%Y} · Referência do ciclo. {jornada} Os horários incluem 1 h de intervalo.")
+    st.caption(f"Semana de {segunda:%d/%m/%Y} · Referência do ciclo. {jornada} Os horários incluem 1 h de intervalo. "
+               "O expediente em feriado exige plantão confirmado.")
     with st.popover("Premissas do domingo", icon=":material/info:"):
         st.write("Cenário de planejamento. A aplicação real depende de autorização aplicável, "
                  "instrumentos coletivos, descansos, intervalos e regras locais.")

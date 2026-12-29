@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Reorganiza a Escala 5x2, com quatro visões principais, ajuda por botão e recursos de treinamento abaixo do painel. As visões complementares ficam disponíveis por configuração.
+- Permite revisar e confirmar o remanejamento de um turno entre obras, com validação da cobertura de origem e atualização conjunta das duas escalas.
+- Restringe as revisões antigas das obras às semanas efetivamente alteradas e mostra as folgas do ciclo separadas dos X visíveis no calendário e nos downloads.
+- Aplica a distribuição semanal de folgas aos dois canteiros durante todo o calendário de 2027–2028, com revezamento dominical.
+- Fecha o expediente nos feriados confirmados e adiciona revisão de plantão com tratamento em dobro ou folga compensatória, refletida nas consultas e nos downloads da escala.
+- Adiciona o fechamento mensal em Diretoria e Contratos, com dez indicadores, tendências, prioridades e exportação em PDF e PowerPoint.
+- Equilibra a distribuição de folgas na escala automática e mostra por dia o efetivo e as folgas vigentes e propostos.
+- Adiciona o calendário individual da equipe com dias agrupados por semana, códigos de escala, totais de folgas e exportação em PDF e Excel.
+- Adiciona a consulta de folgas por equipe em blocos semanais, com exportação do mesmo relatório em PDF e Excel.
 - Consolida a documentação da Escala 5x2 no README e inclui uma skill portátil com implantação técnica, modelo de perfil, cenários por segmento e testes de aceite.
 - Adiciona cargos e admissões fictícias, férias por ciclo, licença-maternidade, afastamentos e treinamento à base Excel e à Escala 5x2. Consultas, downloads, cobertura e montagem consideram a disponibilidade em cada dia.
 - Inclui filtros de ano, mês e semana de segunda a domingo na Escala 5x2, downloads em PDF e Excel e verde-claro uniforme para sábados e domingos.

@@ -28,7 +28,8 @@ def legenda_dias() -> None:
 
 def calendario_local() -> dict[date, str]:
     locais = st.session_state.setdefault("escala_feriados_locais", {})
-    with st.popover("Feriados municipais", icon=":material/event:"):
+    with st.popover("Feriados Municipais", icon=":material/event:",
+                    help="Cadastre ou remova feriados confirmados do município da unidade."):
         st.caption("O calendário inclui os feriados nacionais, o feriado estadual de 9 de julho e o aniversário da "
                    "cidade de São Paulo em 25 de janeiro, referência para unidades na capital. Cadastre aqui outras "
                    "datas do município da unidade, como 8 de dezembro em Guarulhos. O cadastro fica nesta sessão.")
@@ -42,6 +43,7 @@ def calendario_local() -> dict[date, str]:
         if st.button("Incluir feriado municipal", disabled=dia is None or bool(oficial) or not nome.strip(),
                      key="escala_incluir_feriado"):
             locais[dia] = nome.strip()
+            st.rerun()
         if locais:
             excluir = st.selectbox("Feriado cadastrado", sorted(locais),
                                    format_func=lambda d: f"{d:%d/%m/%Y} · {locais[d]}", key="escala_excluir_feriado_data")
@@ -80,7 +82,7 @@ def exibir_grade(destaque, *, altura: int, descricao: str) -> None:
 
 def grade_para_consulta(dias: pd.DataFrame, nomes: dict, locais: dict[date, str], restricoes: Restricoes, cargos: dict):
     rotulos = {dia: rotulo_data(dia, locais) for dia in dias.index}
-    tabela = pd.DataFrame({rotulos[dia]: [situacao_operacional(trabalha, restricoes.get((pessoa, dia)))
+    tabela = pd.DataFrame({rotulos[dia]: ["—" if pd.isna(trabalha) else situacao_operacional(trabalha, restricoes.get((pessoa, dia)))
                                         for pessoa, trabalha in linha.items()] for dia, linha in dias.iterrows()})
     tabela.insert(0, "Cargo", [cargos[pessoa] for pessoa in dias.columns])
     tabela.insert(0, "Pessoa", [nomes[pessoa] for pessoa in dias.columns])

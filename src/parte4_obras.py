@@ -2,18 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date
 from typing import Mapping
 
 import pandas as pd
 
+from src.ajustes_escala import APOIO, PLANTAO, TRABALHO
 from src.escala_trabalho import DIAS_SEMANA, INICIO_OBRA, calcular_horarios, horas_liquidas_previstas
 from src.formatadores import moeda_br, numero_br, percentual_br
 from src.roadmap_prompts import PROMPTS_ENGENHARIA
 
 
 ETAPAS_PARTE_4 = {p.codigo: p for p in PROMPTS_ENGENHARIA if p.parte == 4}
+FOLGAS_ALVO_OBRAS = (2, 2, 2, 2, 2, 2, 4)
 
 
 @dataclass(frozen=True)
@@ -28,7 +31,8 @@ class PainelObras:
 
 
 def gerar_escala_obras(
-    base: Mapping[str, pd.DataFrame], inicio: date, fim: date, obra_id: str | None = None,
+    base: Mapping[str, pd.DataFrame], inicio: date, fim: date, obra_id: str | None = None, *, equilibrar: bool = False,
+    semanas_legadas: Collection[date] = (),
 ) -> pd.DataFrame:
     """Aplica as folgas dos ciclos e a duração do turno vigente em cada data."""
 
@@ -50,6 +54,23 @@ def gerar_escala_obras(
     escala = pd.concat(calendarios, ignore_index=True).merge(base["Membros_Obras"], on="obra_id", how="inner")
     ciclos = base["Ciclos_Obra"][["fase", "turma", "folga_1", "folga_2"]]
     escala = escala.merge(ciclos, on=["fase", "turma"], how="left", validate="many_to_one")
+    if equilibrar:
+        segundas = (escala["data"] - pd.to_timedelta(escala["data"].dt.weekday, unit="D")).dt.date
+        ciclo_novo = ~segundas.isin(semanas_legadas)
+        for _, equipe in base["Membros_Obras"].groupby("obra_id"):
+            if set(equipe["turma"]) != {"A", "B"} or equipe["funcao"].nunique() != 4 or (
+                len(equipe) != 8 or equipe.duplicated(["turma", "funcao"]).any()
+            ):
+                continue
+            pares = {funcao: ordem for ordem, funcao in enumerate(sorted(equipe["funcao"].unique()))}
+            filtro = ciclo_novo & escala["membro_id"].isin(equipe["membro_id"])
+            destaque = escala.loc[filtro]
+            ordem = destaque["funcao"].map(pares)
+            folga_domingo = destaque["turma"].eq("A").eq(destaque["fase"].eq(1))
+            # Pares da mesma função se alternam aos domingos. Nos demais dias,
+            # as folgas são disjuntas, inclusive na passagem entre as semanas.
+            escala.loc[filtro, "folga_1"] = ordem.where(folga_domingo, (ordem + 1) % 4).map(dict(enumerate(DIAS_SEMANA)))
+            escala.loc[filtro, "folga_2"] = ((ordem // 2) + 4).where(~folga_domingo, 6).map(dict(enumerate(DIAS_SEMANA)))
     folga = escala["dia"].eq(escala["folga_1"]) | escala["dia"].eq(escala["folga_2"])
     escala["situacao"] = "Trabalho"
     escala.loc[folga, "situacao"] = "Folga"
@@ -69,7 +90,7 @@ def cobertura_diaria_obras(escala: pd.DataFrame) -> pd.DataFrame:
 
     return (
         escala.assign(
-            pessoas_trabalho=escala["situacao"].eq("Trabalho").astype(int),
+            pessoas_trabalho=escala["situacao"].isin({TRABALHO, PLANTAO, APOIO}).astype(int),
             pessoas_folga=escala["situacao"].eq("Folga").astype(int),
         ).groupby(["obra_id", "obra", "equipe_id", "data", "dia"], as_index=False)
         .agg(pessoas_trabalho=("pessoas_trabalho", "sum"), pessoas_folga=("pessoas_folga", "sum"))

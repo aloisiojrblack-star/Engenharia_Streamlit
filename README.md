@@ -36,6 +36,12 @@ A Parte 1 transforma os dez primeiros prompts enviados em etapas selecionáveis 
 | P009 | Comparar períodos | Comparar janelas equivalentes e seus dias úteis |
 | P010 | Reunião operacional | Preparar uma pauta semanal reconciliável |
 
+### Apresentação mensal da Diretoria
+
+Em **Diretoria e Contratos → Apresentação**, escolha o **Mês de fechamento**. A tela reúne dez indicadores financeiros e operacionais, compara com o mês anterior e mostra a tendência dos últimos três meses disponíveis. Em **Decisões**, veja até três prioridades com a área sugerida e a próxima ação. Escolha **PDF** ou **PowerPoint** para baixar cinco páginas com resumo, gráficos, indicadores, ações e método. O primeiro mês da base aparece como referência inicial.
+
+Os indicadores são recalculados a cada fechamento a partir da base fictícia. Os limites de atenção e as referências do formato estão em [Como interpretar o fechamento executivo](docs/APRESENTACAO_DIRETORIA.md).
+
 A Parte 2 implementa P011–P020 no mesmo padrão compacto:
 
 | Código | Etapa da Parte 2 | Decisão apoiada |
@@ -199,15 +205,14 @@ O corte excepcional para 01/03/2027 decorre do acordo homologado em 21/12/2026. 
 
 Abra **Simulações 2027 → Escala 5x2** no menu lateral. A base de 2027 a 2028 tem **56 pessoas fictícias** entre equipes gerais e dois canteiros. A guia permite montar, revisar e consultar escalas, incluindo ausências e impacto na cobertura.
 
+No topo, **Organizar Escalas** oferece **Consultar Escala**, **Ajustar Escala**, **Pessoas e Ocorrências** e **Salário-hora**, nessa ordem. **Ação** aparece logo abaixo em Ajustar Escala. Cada botão tem uma orientação ao passar o mouse ou receber foco. As três visões complementares podem ser reativadas com `EXIBIR_VISOES_COMPLEMENTARES_ESCALA` em `src/configuracao.py`.
+
 | Visão | O que permite fazer |
 | --- | --- |
-| **Cobertura** | Conferir trabalho e folgas por turma, a primeira entrada, a última saída e o efetivo disponível por dia. |
-| **Escala individual** | Ver pessoa, cargo, equipe, turno, horários, horas líquidas, folgas e ocorrências da semana. |
-| **Salário-hora** | Simular o divisor aplicável, o valor da hora e a hora extra de 50% com salário mensal preservado. |
-| **Obras 7 dias** | Ver os dois canteiros ou filtrar um deles, por turma ou pessoa. A guia indica os dias com efetivo abaixo do mínimo ou função obrigatória descoberta. |
-| **Consultar escala** | Consultar a semana ou o mês em grade ou em **Horários por dia**, incluindo as alterações confirmadas no recorte. |
-| **Ajustar escala** | Trocar dias individualmente ou por equipe e montar uma semana ou um mês em branco ou a partir da escala atual. Preencher folgas manualmente, em lote ou com proposta automática. |
+| **Consultar escala** | Consultar a semana ou o mês em **Grade**, **Horários por dia**, **Folgas por semana** ou **Calendário individual**, com as alterações confirmadas da equipe. |
+| **Ajustar escala** | Trocar dias, montar uma semana ou um mês, registrar plantões e remanejar turnos entre obras. Preencher folgas manualmente, em lote ou com proposta automática. |
 | **Pessoas e ocorrências** | Consultar o cadastro por lotação e filtrar ocorrências por tipo, lotação e mês. Os exemplos incluem férias, licença-maternidade, afastamento por doença ou acidente e treinamento admissional. |
+| **Salário-hora** | Simular o divisor aplicável, o valor da hora e a hora extra de 50% com salário mensal preservado. |
 
 ### Montar, revisar e baixar
 
@@ -216,6 +221,18 @@ Abra **Simulações 2027 → Escala 5x2** no menu lateral. A base de 2027 a 2028
 3. Clique em **Revisar** para comparar como estava e como fica, com horários e saldo de domingos quando aplicável. Use **Confirmar e salvar** para registrar a revisão. O iniciador local do Windows guarda as revisões em SQLite, por versão da base. A demonstração em rede ou publicada guarda as alterações na sessão do navegador.
 4. Selecione **PDF** ou **Excel (XLSX)** e baixe a escala da semana, a grade ou os horários do período, ou o calendário mensal em **Calendário e cotas**. Os arquivos usam a visão selecionada. O PDF mensal divide a grade em blocos semanais para facilitar a leitura.
 
+Para compartilhar apenas os descansos, abra **Consultar escala**, selecione a **Equipe** e o período e clique em **Folgas por semana**. Cada bloco lista os colaboradores e suas folgas com o dia da semana e a data. Um feriado que coincide com uma folga aparece pelo nome. Na consulta mensal, os blocos incluem as semanas que cruzam a virada do mês, conforme a disponibilidade de dados. Escolha **PDF** ou **Excel (XLSX)** e clique em **Baixar folgas do período**.
+
+Para ver a escala completa, escolha **Calendário individual** na mesma consulta. A matriz apresenta uma linha por colaborador, dias agrupados por semana e o total de folgas por pessoa e por dia. A legenda distingue trabalho, folgas e ocorrências, e o asterisco na data identifica um feriado. O calendário inclui as semanas que cruzam a virada do mês. Use **Baixar calendário do período** para exportar essa matriz em PDF ou Excel.
+
+Nos canteiros, confira a linha **Folgas do ciclo/dia** para ver a distribuição planejada. A linha **Folgas X por dia** conta os descansos visíveis na grade, com **FE** para férias e **F** para feriados. Uma revisão salva no ciclo anterior conserva a escala das semanas que receberam alterações. As outras semanas usam o ciclo equilibrado. A consulta e os arquivos mostram o número da revisão quando o período inclui alterações salvas.
+
+Em **Ajustar escala → Montar semana** ou **Montar mês → Geração automática**, abra **Distribuição diária da proposta automática** para comparar folgas e efetivo. Nos canteiros de oito pessoas, a referência semanal de 2027 e 2028 usa **2, 2, 2, 2, 2, 2 e 4 folgas** de segunda a domingo. Nas equipes gerais, o equilíbrio considera o tamanho da equipe e o expediente escolhido. O gerador preserva mínimos, funções, indisponibilidades e revezamento. Em mês com cinco domingos, a alternância de quatro pessoas pode exigir uma cota de três domingos para parte da equipe. A proposta fica em rascunho até a confirmação.
+
+Os feriados confirmados têm expediente fechado no cenário e aparecem com **F** no calendário, inclusive 25 de janeiro. Para abrir uma exceção, vá a **Ajustar escala → Plantão em feriado**, confira a autorização, escolha as pessoas disponíveis, informe o tratamento do feriado e revise antes de salvar. **PF** identifica o plantão confirmado e **CF** a respectiva folga compensatória. O total de folgas da matriz usa as células **X**. A consulta diária registra o tratamento do plantão e a data de compensação, quando aplicável.
+
+Para cobrir férias com apoio de outro canteiro, abra **Ajustar Escala → Remanejar entre obras**. Escolha destino, origem, semana, função, colaborador e dias. A prévia mostra o efetivo e a cobertura da função antes e depois nas duas obras. O remanejamento utiliza turnos já previstos para a pessoa e preserva suas folgas. Após a confirmação, **RM** identifica a saída na origem e **AP** a entrada no destino. [Procedimento detalhado e exemplo do Vale do Cedro](docs/ESCALA_5X2.md#remanejar-entre-obras).
+
 ### Calendário, horários e disponibilidade
 
 - Sábados e domingos usam o mesmo verde-claro. Um feriado que cai no fim de semana recebe o destaque de feriado. O calendário inclui feriados nacionais, 9 de julho no estado de São Paulo e 25 de janeiro na capital. Carnaval e outras datas móveis são classificados para conferência. Em **Feriados municipais**, acrescente datas da unidade à sessão.
@@ -223,7 +240,7 @@ Abra **Simulações 2027 → Escala 5x2** no menu lateral. A base de 2027 a 2028
 - Com uma hora de intervalo, o turno de obra vai de 07:00 a 16:24 na fase de 42 h e de 07:00 a 16:00 na de 40 h. O modelo de escritório usa 08:00–17:24 e 08:00–17:00, respectivamente. Outros modelos gerais usam os horários de entrada cadastrados, conforme as regras do cenário.
 - A base cadastra cargos, funções, datas de admissão e ciclos de férias com exemplos de 30 dias, 20 de gozo com 10 de abono e 15 + 15 dias. Licença, afastamentos, férias e pré-admissão retiram a pessoa do efetivo. O treinamento mantém o horário do turno e fica fora da cobertura produtiva. Para demonstrar, filtre **Licença-maternidade** ou consulte **Obras Serra · Serra Clara** em maio de 2027.
 
-No topo da guia estão o [manual ilustrado da Escala 5x2](output/pdf/manual_escala_5x2.pdf) e o [calendário de feriados 2027–2028](output/pdf/calendario_feriados_2027_2028.pdf). As premissas e as fontes de jornada, repousos, trabalho em feriados e horas extras estão no [guia do cenário do Projeto Engenharia](docs/ESCALA_5X2.md).
+Depois do painel estão o [manual ilustrado da Escala 5x2](output/pdf/manual_escala_5x2.pdf), o [calendário de feriados 2027–2028](output/pdf/calendario_feriados_2027_2028.pdf), o cadastro de feriados municipais e as orientações. As premissas e as fontes de jornada, repousos, trabalho em feriados e horas extras estão no [guia do cenário do Projeto Engenharia](docs/ESCALA_5X2.md).
 
 ### Reutilizar em outro projeto ou cliente
 

@@ -14,6 +14,11 @@ ChaveDia = tuple[str, date]
 Ajustes = dict[ChaveDia, bool]
 TRABALHO = "Trabalho"
 TREINAMENTO = "Treinamento admissional"
+FERIADO = "Feriado"
+PLANTAO = "Plantão em feriado"
+COMPENSACAO = "Compensação de feriado"
+REMANEJADO = "Em apoio a outra obra"
+APOIO = "Apoio de outra obra"
 # Perfis fictícios com repouso dominical quinzenal no cenário de obras.
 REPOUSO_QUINZENAL = frozenset({"MOB001", "MOB003", "MOB005", "MOB007", "MOB011", "MOB013", "MOB015"})
 
@@ -43,9 +48,10 @@ def saldo_mensal(grade: pd.DataFrame, mes: date) -> pd.DataFrame:
     })
 
 
-def retirar_ausencias(grade: pd.DataFrame, restricoes: Mapping[ChaveDia, str]) -> pd.DataFrame:
-    """Mantém a presença em treinamento e retira os dias de ausência real."""
-    return aplicar_ajustes(grade, {chave: False for chave, motivo in restricoes.items() if motivo != TREINAMENTO})
+def retirar_ausencias(grade: pd.DataFrame, restricoes: Mapping[ChaveDia, str], *, cobertura: bool = False) -> pd.DataFrame:
+    """Projeta a presença. Para medir cobertura, retira também os treinamentos."""
+    presentes = {PLANTAO, APOIO} if cobertura else {PLANTAO, APOIO, TREINAMENTO, REMANEJADO}
+    return aplicar_ajustes(grade, {chave: False for chave, motivo in restricoes.items() if motivo not in presentes})
 
 
 def semanas_do_mes(grade: pd.DataFrame, mes: date) -> list[date]:
@@ -141,7 +147,7 @@ def propor_mes(
 def propor_periodo(
     grade: pd.DataFrame, inicio: date, fim: date, folgas: dict[ChaveDia, tuple[int, int]], nomes: dict[str, str],
     *, cota: int, max_domingos_seguidos: int, minimo: dict[int, int], funcoes: dict[str, str] | None = None,
-    restricoes: Mapping[ChaveDia, str] | None = None,
+    restricoes: Mapping[ChaveDia, str] | None = None, reforcos: Mapping[date, list[str]] | None = None,
 ) -> tuple[Ajustes, list[str]]:
     """Valida o calendário completo, inclusive as semanas nas bordas do recorte."""
     semanas = semanas_do_periodo(grade, inicio, fim)
@@ -160,7 +166,8 @@ def propor_periodo(
                 erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: escolha duas folgas diferentes.")
                 continue
             proposta.loc[dias_no_periodo, pessoa] = [dia.weekday() not in dias_folga for dia in dias_no_periodo]
-            if any((pessoa, dia) in restricoes and proposta.at[dia, pessoa] != grade.at[dia, pessoa] for dia in dias_no_periodo):
+            if any(restricoes.get((pessoa, dia)) not in {None, FERIADO}
+                   and proposta.at[dia, pessoa] != grade.at[dia, pessoa] for dia in dias_no_periodo):
                 erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: preserve os dias com ocorrência registrada.")
             if proposta.loc[semana, pessoa].sum() != 5:
                 erros.append(f"{nomes[pessoa]} · semana de {segunda:%d/%m}: ajuste as folgas considerando os dias fora do período.")
@@ -181,12 +188,17 @@ def propor_periodo(
         if any(_excede_sequencia(presenca, dia, [pessoa], 6, 1) for dia in dias):
             erros.append(f"{nomes[pessoa]} ficaria com mais de seis dias seguidos de trabalho.")
 
+    feriados = {dia for (_, dia), motivo in restricoes.items() if motivo in {FERIADO, PLANTAO}}
+    cobertura = retirar_ausencias(proposta, restricoes, cobertura=True)
+    reforcos = reforcos or {}
     for dia in dias:
-        pessoas = proposta.loc[dia].copy()
-        pessoas.loc[[pessoa for pessoa in pessoas.index if (pessoa, dia) in restricoes]] = False
-        if pessoas.sum() < minimo.get(dia.weekday(), 0):
+        if dia in feriados:
+            continue
+        pessoas = cobertura.loc[dia]
+        apoio = reforcos.get(dia, [])
+        if pessoas.sum() + len(apoio) < minimo.get(dia.weekday(), 0):
             erros.append(f"{dia:%d/%m}: cobertura abaixo do mínimo de {minimo[dia.weekday()]} pessoa(s).")
-        if funcoes and {funcoes[pessoa] for pessoa in pessoas.index[pessoas]} != set(funcoes.values()):
+        if funcoes and not set(funcoes.values()).issubset({funcoes[pessoa] for pessoa in pessoas.index[pessoas]} | set(apoio)):
             erros.append(f"{dia:%d/%m}: falta cobertura de uma função do canteiro.")
     if erros:
         return {}, erros

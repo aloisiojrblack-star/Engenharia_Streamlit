@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import pandas as pd
 import pyarrow as pa
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -18,6 +19,25 @@ RAIZ = Path(__file__).resolve().parents[1]
 ARQUIVOS = [RAIZ / "streamlit_app.py", *sorted((RAIZ / "app_pages").glob("*.py"))]
 TITULOS_PRINCIPAIS = {RAIZ / arquivo: titulo for arquivo, titulo, _ in PAGINAS_PRINCIPAIS}
 PAGINAS_RESTRITAS = {"acessos.py", "integridade_base.py", "parte_10_dados.py"}
+
+
+def test_diretoria_abre_apresentacao_e_preserva_filtros_ao_voltar():
+    app = AppTest.from_file(RAIZ / "app_pages" / "parte_1_diretoria.py").run(timeout=35)
+    app.selectbox(key="parte1_etapa").select("P002").run(timeout=35)
+    app.segmented_control(key="parte1_exibicao").select("Registros").run(timeout=35)
+    app.button(key="parte1_apresentacao").click().run(timeout=35)
+    assert not app.exception
+    assert len(app.dataframe[0].value) == 10
+    app.selectbox(key="apresentacao_mes").select(pd.Period("2027-01", "M")).run(timeout=35)
+    assert app.dataframe[0].value["Leitura"].eq("Sem comparação").all()
+    app.segmented_control(key="apresentacao_formato").select("PowerPoint").run(timeout=35)
+    assert app.get("download_button")[0].proto.label == "Baixar apresentação (PPTX)"
+    app.segmented_control(key="apresentacao_visao").select("Tendências").run(timeout=35)
+    assert not app.exception and app.get("vega_lite_chart")
+    app.button(key="parte1_apresentacao").click().run(timeout=35)
+    assert not app.exception
+    assert app.selectbox(key="parte1_etapa").value == "P002"
+    assert app.segmented_control(key="parte1_exibicao").value == "Registros"
 
 
 def test_parte_10_expoe_etapas_rejeicoes_e_mantem_recorte(monkeypatch):
@@ -209,8 +229,10 @@ def test_comparativo_tributario_atualiza_ao_alterar_base_da_operacao():
     assert quadro.loc["Total do documento", "Variação %"] == pytest.approx(0.105)
 
 
-def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo():
+def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo(monkeypatch):
+    monkeypatch.setattr("src.configuracao.EXIBIR_VISOES_COMPLEMENTARES_ESCALA", True)
     app = AppTest.from_file(RAIZ / "app_pages" / "escala_5x2.py").run(timeout=25)
+    app.button(key="escala_modo_cobertura").click().run(timeout=25)
     cobertura = app.dataframe[0].value.set_index("Dia")
     assert cobertura.loc["Sábado", "Turma A"] == "Folga"
     assert cobertura.loc["Sábado", "Turma B"] == "Trabalho"
@@ -218,14 +240,14 @@ def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo():
     app.selectbox(key="modelo_escala").select("seg_sex").run(timeout=25)
     assert not app.exception
     assert app.dataframe[0].value.set_index("Dia").loc["Sábado", "Trabalham"] == 0
-    app.segmented_control(key="exibicao_escala").select("Escala individual").run(timeout=25)
+    app.button(key="escala_modo_individual").click().run(timeout=25)
     assert not app.exception
     assert app.download_button
     app.segmented_control(key="escala_individual_formato").select("Excel (XLSX)").run(timeout=25)
     detalhe = app.dataframe[0].value
     assert detalhe.loc[detalhe["situacao"].eq("Trabalho"), "hora_inicio"].eq("08:00").all()
     assert detalhe.loc[detalhe["situacao"].eq("Trabalho"), "hora_fim"].eq("17:24").all()
-    app.segmented_control(key="exibicao_escala").select("Consultar escala").run(timeout=25)
+    app.button(key="escala_modo_consultar").click().run(timeout=25)
     app.segmented_control(key="escala_consulta_detalhes").select("Horários por dia").run(timeout=25)
     assert not app.exception
     horarios = app.dataframe[0].value
@@ -233,6 +255,42 @@ def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo():
     assert horarios.loc[em_obra, "Hora de início"].eq("07:00").all()
     assert horarios.loc[em_obra, "Hora de fim"].eq("16:24").all()
     assert horarios.loc[em_obra, "Horas líquidas"].eq(8.4).all()
+
+
+def test_consulta_folgas_por_equipe_com_semana_que_cruza_o_mes():
+    app = AppTest.from_file(RAIZ / "app_pages" / "escala_5x2.py").run(timeout=25)
+    app.button(key="escala_modo_consultar").click().run(timeout=25)
+    app.selectbox(key="escala_ajuste_tipo").select("geral").run(timeout=25)
+    app.selectbox(key="escala_ajuste_equipe_geral").select("EQ001").run(timeout=25)
+    app.segmented_control(key="escala_recorte").select("Mês").run(timeout=25)
+    app.selectbox(key="escala_consulta_mes_2027").select(date(2027, 12, 1)).run(timeout=25)
+    app.segmented_control(key="escala_consulta_detalhes").select("Folgas por semana").run(timeout=25)
+    assert not app.exception
+    quadros = [html.proto.body for html in app.get("html") if 'aria-label="Domingo' in html.proto.body]
+    assert len(quadros) == 5
+    assert all("Marina Figueira" in quadro and "Rafael Dorneles" not in quadro for quadro in quadros)
+    assert "Semana de 27/12 a 02/01" in quadros[-1]
+    assert any(botao.label == "Baixar folgas do período (PDF)" for botao in app.download_button)
+    app.segmented_control(key="escala_consulta_exportar_formato").select("Excel (XLSX)").run(timeout=25)
+    assert any(botao.label == "Baixar folgas do período (XLSX)" for botao in app.download_button)
+
+
+def test_consulta_calendario_individual_por_equipe_com_totais_e_download():
+    app = AppTest.from_file(RAIZ / "app_pages" / "escala_5x2.py").run(timeout=25)
+    app.button(key="escala_modo_consultar").click().run(timeout=25)
+    app.selectbox(key="escala_ajuste_tipo").select("geral").run(timeout=25)
+    app.selectbox(key="escala_ajuste_equipe_geral").select("EQ001").run(timeout=25)
+    app.segmented_control(key="escala_recorte").select("Mês").run(timeout=25)
+    app.selectbox(key="escala_consulta_mes_2027").select(date(2027, 12, 1)).run(timeout=25)
+    app.segmented_control(key="escala_consulta_detalhes").select("Calendário individual").run(timeout=25)
+    assert not app.exception
+    quadro = next(html.proto.body for html in app.get("html") if 'aria-label="Calendário da equipe"' in html.proto.body)
+    assert "Marina Figueira" in quadro and "Rafael Dorneles" not in quadro
+    assert quadro.count('colspan="7"') == 5 and "Semana de 27/12 a 02/01" in quadro
+    assert "Total de folgas/dia" in quadro and "Confraternização Universal" in quadro
+    assert any(botao.label == "Baixar calendário do período (PDF)" for botao in app.download_button)
+    app.segmented_control(key="escala_consulta_exportar_formato").select("Excel (XLSX)").run(timeout=25)
+    assert any(botao.label == "Baixar calendário do período (XLSX)" for botao in app.download_button)
 
 
 def test_parte_4_todas_as_etapas_e_escala_de_domingo():
@@ -260,9 +318,10 @@ def test_parte_4_todas_as_etapas_e_escala_de_domingo():
     assert len(app.dataframe[0].value) == 16
 
 
-def test_guia_de_escala_tambem_mostra_as_duas_obras():
+def test_guia_de_escala_tambem_mostra_as_duas_obras(monkeypatch):
+    monkeypatch.setattr("src.configuracao.EXIBIR_VISOES_COMPLEMENTARES_ESCALA", True)
     app = AppTest.from_file(RAIZ / "app_pages" / "escala_5x2.py").run(timeout=25)
-    app.segmented_control(key="exibicao_escala").select("Obras 7 dias").run(timeout=25)
+    app.button(key="escala_modo_obras").click().run(timeout=25)
     assert not app.exception
     app.selectbox(key="escala_obra").select("OB001").run(timeout=25)
     grade = next(grade.proto.body for grade in app.get("html") if "Trabalho e folgas nas obras" in grade.proto.body)

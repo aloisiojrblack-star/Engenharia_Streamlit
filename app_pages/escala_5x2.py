@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
+from src.ajustes_escala import FERIADO, PLANTAO, TRABALHO
 from src.calendario_escala import classificar_dia
 from src.escala_trabalho import (
     DIAS_SEMANA,
@@ -20,14 +21,16 @@ from src.escala_trabalho import (
     obter_regra_jornada,
 )
 from src.configuracao import (
-    CALENDARIO_ESCALA_PDF, DATA_INICIO_ESCALA_5X2, FONTES_OFICIAIS, MANUAL_ESCALA_PDF, PERIODO_FIM, PERIODO_INICIO,
+    CALENDARIO_ESCALA_PDF, DATA_INICIO_ESCALA_5X2, EXIBIR_VISOES_COMPLEMENTARES_ESCALA, FONTES_OFICIAIS,
+    MANUAL_ESCALA_PDF, PERIODO_FIM, PERIODO_INICIO,
 )
 from src.formatadores import moeda_br, numero_br
 from src.pessoas_escala import aplicar_disponibilidade
 from src.ui import cabecalho_pagina, carregar_base_ou_parar
-from src.ui_ajustes_escala import aplicar_na_visualizacao, exibir_ajustes_escala
+from src.ui_ajustes_escala import aplicar_na_visualizacao, exibir_ajustes_escala, plantoes_na_visualizacao
 from src.ui_calendario_escala import calendario_local, destacar_linhas, exibir_orientacao, legenda_dias
 from src.ui_exportacao_escala import baixar_escala
+from src.ui_menu_escala import ACOES, VISOES, menu_escala
 from src.ui_obras import exibir_escala_obras
 from src.ui_periodo_escala import selecionar_periodo
 from src.ui_pessoas_escala import exibir_pessoas_escala
@@ -38,23 +41,7 @@ cabecalho_pagina(
     "Cobertura semanal, folgas e mudança dos divisores 220 → 210 → 200",
     "JORNADA 2027–2028",
 )
-with st.container(horizontal=True, wrap=True):
-    if MANUAL_ESCALA_PDF.is_file():
-        st.download_button("Baixar manual da Escala 5x2 (PDF)", MANUAL_ESCALA_PDF.read_bytes(),
-                           MANUAL_ESCALA_PDF.name, "application/pdf", icon=":material/download:", on_click="ignore")
-    if CALENDARIO_ESCALA_PDF.is_file():
-        st.download_button("Baixar feriados 2027–2028 (PDF)", CALENDARIO_ESCALA_PDF.read_bytes(),
-                           CALENDARIO_ESCALA_PDF.name, "application/pdf", icon=":material/event:", on_click="ignore")
-    locais = calendario_local()
-st.warning(
-    "Planejamento demonstrativo. Convenções coletivas, turnos especiais, intervalos, feriados, "
-    "banco de horas e situações individuais exigem validação trabalhista.",
-    icon="⚖️",
-)
-exibir_orientacao()
-legenda_dias()
-st.caption("Turnos de referência com início às 07:00 nas obras e às 08:00 no escritório. "
-           "O horário de fim inclui 1 h de intervalo nas jornadas acima de 6 h deste cenário.")
+locais = st.session_state.setdefault("escala_feriados_locais", {})
 base = carregar_base_ou_parar()
 colaboradores = base["Colaboradores"].copy()
 equipes = base["Equipes"]
@@ -62,16 +49,18 @@ mapa_equipes = dict(zip(equipes["equipe_id"], equipes["equipe"], strict=False))
 equipes_gerais = equipes[equipes["equipe_id"].isin(colaboradores["equipe_id"])]
 
 with st.container(border=True):
+    abas = dict(VISOES)
+    if not EXIBIR_VISOES_COMPLEMENTARES_ESCALA:
+        abas = {codigo: VISOES[codigo] for codigo in ("consultar", "ajustar", "pessoas", "salario")}
+    if "Obras" not in base:
+        abas.pop("obras", None)
+    modo = menu_escala("Organizar Escalas", "escala_modo", abas, padrao="consultar")
+    acao = None
+    if modo == "ajustar":
+        acoes = {codigo: item for codigo, item in ACOES.items() if codigo != "remanejar" or "Obras" in base}
+        acao = ACOES[menu_escala("Ação", "escala_acao", acoes, padrao="trocar")][0]
     with st.container(horizontal=True, wrap=True, vertical_alignment="bottom"):
-        abas = ["Cobertura", "Escala individual", "Salário-hora"]
-        if "Obras" in base:
-            abas.append("Obras 7 dias")
-        abas.extend(["Consultar escala", "Ajustar escala", "Pessoas e ocorrências"])
-        modo = st.segmented_control(
-            "Veja", abas,
-            default="Cobertura", required=True, key="exibicao_escala",
-        )
-        if modo in {"Cobertura", "Escala individual"}:
+        if modo in {"cobertura", "individual"}:
             semana = selecionar_periodo("escala_geral", inicio=DATA_INICIO_ESCALA_5X2.replace(day=1))
             modelo = st.selectbox(
                 "Modelo 5x2", MODELOS_ESCALA.keys(),
@@ -84,20 +73,20 @@ with st.container(border=True):
                 format_func=lambda item: "Todas as equipes" if item == "Todas" else mapa_equipes[item],
                 width=200,
             )
-        if modo == "Obras 7 dias":
+        if modo == "obras":
             semana = selecionar_periodo("escala_obras")
             obras = base["Obras"].set_index("obra_id")["obra"].to_dict()
             obra = st.selectbox("Canteiro", ["Todas", *obras], format_func=lambda c: obras.get(c, "As duas obras"),
                                key="escala_obra", width=285)
 
-if modo in {"Ajustar escala", "Consultar escala"}:
-    exibir_ajustes_escala(base, locais, consulta=modo == "Consultar escala")
-elif modo == "Pessoas e ocorrências":
+if modo in {"ajustar", "consultar"}:
+    exibir_ajustes_escala(base, locais, consulta=modo == "consultar", acao=acao)
+elif modo == "pessoas":
     exibir_pessoas_escala(base)
-elif modo == "Obras 7 dias":
+elif modo == "obras":
     exibir_escala_obras(base, semana, PERIODO_INICIO, PERIODO_FIM,
                        None if obra == "Todas" else obra, chave="guia_obras", feriados_locais=locais)
-elif modo == "Salário-hora":
+elif modo == "salario":
     with st.container(horizontal=True, wrap=True):
         with st.container(width=220):
             salario = st.number_input("Salário mensal preservado (R$)", min_value=0.0, value=4400.0, step=100.0)
@@ -118,7 +107,8 @@ else:
     inicios = {linha["colaborador_id"]: inicio_colaborador(linha, modelo) for linha in colaboradores.to_dict("records")}
     nominal = aplicar_na_visualizacao(escala, obras=False, modelo=modelo, inicios=inicios)
     auditoria = auditar_escala(nominal)
-    escala = aplicar_disponibilidade(nominal, base, obras=False)
+    plantoes = plantoes_na_visualizacao(nominal, obras=False, modelo=modelo)
+    escala = aplicar_disponibilidade(nominal, base, obras=False, locais=locais, plantoes=plantoes)
     regra_inicio = obter_regra_jornada(inicio)
     regra_fim = obter_regra_jornada(fim)
     transicao_na_semana = regra_inicio != regra_fim
@@ -140,16 +130,18 @@ else:
         st.metric("Pessoas escaladas", pessoas)
         st.metric("Conferência do modelo", "Transição" if transicao_na_semana else f"{conferidos}/{pessoas}")
 
-    if modo == "Cobertura":
+    if modo == "cobertura":
         por_dia = pd.crosstab(escala["dia_semana"], escala["situacao"]).reindex(DIAS_SEMANA, fill_value=0)
-        por_dia["Indisponíveis"] = por_dia.drop(columns=["Trabalho", "Folga remunerada"], errors="ignore").sum(axis=1)
-        por_dia = por_dia.reindex(columns=["Trabalho", "Folga remunerada", "Indisponíveis"], fill_value=0)
-        turmas = nominal.pivot_table(
+        por_dia["Indisponíveis"] = por_dia.drop(columns=[TRABALHO, PLANTAO, FERIADO, "Folga remunerada"], errors="ignore").sum(axis=1)
+        por_dia[TRABALHO] = por_dia.get(TRABALHO, 0) + por_dia.get(PLANTAO, 0)
+        por_dia = por_dia.reindex(columns=[TRABALHO, "Folga remunerada", FERIADO, "Indisponíveis"], fill_value=0)
+        situacoes_turma = escala["situacao"].where(escala["situacao"].isin({FERIADO, PLANTAO}), nominal["situacao"])
+        turmas = escala.assign(situacao=situacoes_turma).pivot_table(
             index="dia_semana", columns="turma", values="situacao",
             aggfunc=lambda dias: dias.iloc[0] if dias.nunique() == 1 else "Parcial", sort=True,
         ).reindex(DIAS_SEMANA).replace("Folga remunerada", "Folga")
         turmas = turmas.rename(columns=lambda turma: turma if turma == "Histórica" else f"Turma {turma}")
-        horarios = escala.loc[escala["situacao"].eq("Trabalho")].groupby("dia_semana").agg(
+        horarios = escala.loc[escala["situacao"].isin({TRABALHO, PLANTAO})].groupby("dia_semana").agg(
             **{"Hora de início": ("hora_inicio", "min"), "Hora de fim": ("hora_fim", "max")},
         )
         grade = turmas.join(horarios).join(por_dia.rename(columns={"Trabalho": "Trabalham", "Folga remunerada": "Folgam"}))
@@ -158,7 +150,7 @@ else:
         datas = [inicio + timedelta(days=i) for i in range(7)]
         grade.insert(0, "Data", datas)
         grade.insert(2, "Tipo de dia", [classificar_dia(dia, locais)[1] for dia in datas])
-        st.caption("As turmas mostram o ciclo 5x2. A contagem diária já considera afastamentos, férias e treinamento.")
+        st.caption("A cobertura diária considera feriados, plantões confirmados, afastamentos, férias e treinamento.")
         st.dataframe(destacar_linhas(grade, datas, locais), hide_index=True, placeholder="—",
                      column_config={"Data": st.column_config.DateColumn(format="DD/MM/YYYY"),
                                     "Hora de início": st.column_config.TextColumn(help="Primeira entrada do dia."),
@@ -197,6 +189,20 @@ else:
         baixar_escala("Baixar escala da semana", tabela, f"escala_5x2_{inicio:%Y-%m-%d}", inicio, fim, locais,
                       chave="escala_individual", titulo="Escala individual 5x2")
 
+with st.container(horizontal=True, wrap=True, key="escala_recursos"):
+    if MANUAL_ESCALA_PDF.is_file():
+        st.download_button("Baixar manual da Escala 5x2 (PDF)", MANUAL_ESCALA_PDF.read_bytes(),
+                           MANUAL_ESCALA_PDF.name, "application/pdf", icon=":material/download:", on_click="ignore",
+                           help="Baixe o roteiro ilustrado para consultar, montar e revisar escalas.")
+    if CALENDARIO_ESCALA_PDF.is_file():
+        st.download_button("Baixar feriados 2027–2028 (PDF)", CALENDARIO_ESCALA_PDF.read_bytes(),
+                           CALENDARIO_ESCALA_PDF.name, "application/pdf", icon=":material/event:", on_click="ignore",
+                           help="Baixe o calendário de feriados e datas de referência para planejar os turnos.")
+    calendario_local()
+exibir_orientacao()
+legenda_dias()
+st.caption("Turnos de referência às 07:00 nas obras e às 08:00 no escritório. O horário de fim inclui 1 h de intervalo nos turnos acima de 6 h do cenário.")
+st.caption("Planejamento demonstrativo. Confira os instrumentos coletivos, os intervalos e a autorização para turnos especiais ou feriados.")
 with st.expander("Vigências e fonte oficial"):
     st.markdown(
         "- Até 15/12/2026: referência 6x1, 44 h e divisor 220.\n"

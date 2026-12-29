@@ -88,8 +88,8 @@ def test_gravacao_local_dirige_revisao_e_rejeita_previa_obsoleta(tmp_path):
 def test_interface_escala_mensal_geral_abre_grade_em_branco_e_valida_pendencias():
     pagina = Path(__file__).resolve().parents[1] / "app_pages" / "escala_5x2.py"
     app = AppTest.from_file(pagina).run(timeout=30)
-    app.segmented_control(key="exibicao_escala").select("Ajustar escala").run(timeout=30)
-    app.segmented_control(key="escala_acao_ajuste").select("Montar mês").run(timeout=30)
+    app.button(key="escala_modo_ajustar").click().run(timeout=30)
+    app.button(key="escala_acao_mes").click().run(timeout=30)
     app.selectbox(key="escala_ajuste_tipo").select("geral").run(timeout=30)
     app.selectbox(key="escala_montagem_mes_2027").select(date(2027, 2, 1)).run(timeout=30)
     assert not app.exception
@@ -168,3 +168,24 @@ def test_geracao_automatica_aceita_cenario_viavel_sem_alterar_a_grade(grade_obra
     folgas, erro = gerar_folgas(grade_obras, inicio, fim, nomes, expediente=set(range(7)), minimo=minimo,
                               cota=1, max_domingos_seguidos=2, funcoes=funcoes, semente=121)
     assert not folgas and "não admitem" in erro
+
+
+def test_geracao_equilibra_folgas_da_semana_preservando_revezamento(base_demo, grade_obras):
+    inicio, fim = date(2027, 1, 4), date(2027, 1, 10)
+    nomes = dict.fromkeys(grade_obras.columns, "Pessoa fictícia")
+    equipe = base_demo["Membros_Obras"].set_index("membro_id")
+    funcoes = equipe.loc[list(nomes), "funcao"].to_dict()
+    assert (~grade_obras.loc[inicio:fim]).sum(axis=1).tolist() == [0, 4, 4, 0, 0, 4, 4]
+    folgas, erro = gerar_folgas(grade_obras, inicio, fim, nomes, expediente=set(range(7)), minimo=dict.fromkeys(range(7), 4),
+                               cota=2, max_domingos_seguidos=2, funcoes=funcoes, semente=10)
+    assert not erro
+    por_dia = [sum(dia in par for par in folgas.values()) for dia in range(7)]
+    assert por_dia == [2, 2, 2, 2, 2, 2, 4]
+
+    # Sem domingos de trabalho já fixados fora do recorte, 16 folgas cabem em sete dias com 2 ou 3 por dia.
+    grade = grade_obras.loc[inicio:fim].copy()
+    folgas, erro = gerar_folgas(grade, inicio, fim, nomes, expediente=set(range(7)), minimo=dict.fromkeys(range(7), 4),
+                               cota=2, max_domingos_seguidos=2, funcoes=funcoes, semente=10)
+    assert not erro
+    por_dia = [sum(dia in par for par in folgas.values()) for dia in range(7)]
+    assert sorted(por_dia) == [2, 2, 2, 2, 2, 3, 3]

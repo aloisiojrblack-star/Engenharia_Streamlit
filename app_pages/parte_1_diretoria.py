@@ -12,12 +12,22 @@ from src.configuracao import ARQUIVO_BASE_DEMO
 from src.parte1_diretoria import ETAPAS_PARTE_1, construir_etapa_parte1
 from src.formatadores import moeda_br
 from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui_apresentacao_diretoria import exibir_apresentacao_diretoria
 
 
 st.title("Diretoria e Contratos", icon=":material/dashboard:")
 st.caption("Receita, margem, carteira e prazos com dados fictícios.")
 
 base = carregar_base_ou_parar()
+em_apresentacao = st.session_state.get("parte1_em_apresentacao", False)
+if st.button("Voltar ao painel" if em_apresentacao else "Apresentação", key="parte1_apresentacao",
+             icon=":material/arrow_back:" if em_apresentacao else ":material/slideshow:"):
+    st.session_state["parte1_em_apresentacao"] = not em_apresentacao
+    st.rerun()
+if em_apresentacao:
+    exibir_apresentacao_diretoria(base)
+    st.stop()
+
 ordens = base["Ordens_Servico"]
 data_minima = pd.to_datetime(ordens["data_abertura"]).min().date()
 data_maxima = pd.to_datetime(ordens["data_abertura"]).max().date()
@@ -35,6 +45,7 @@ with st.container(
         options=list(mapa_etapas),
         format_func=lambda item: f"{item} · {mapa_etapas[item].titulo}",
         key="parte1_etapa",
+        persist_state="page",
         width=LARGURA_FILTRO_PRINCIPAL,
     )
     periodo = st.date_input(
@@ -44,6 +55,7 @@ with st.container(
         max_value=data_maxima,
         format="DD/MM/YYYY",
         key="parte1_periodo",
+        persist_state="page",
         width=LARGURA_FILTRO_PRINCIPAL,
     )
     exibicao = st.segmented_control(
@@ -52,6 +64,7 @@ with st.container(
         default="Gráfico",
         required=True,
         key="parte1_exibicao",
+        persist_state="page",
         width="content",
     )
 

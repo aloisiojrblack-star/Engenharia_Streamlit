@@ -98,6 +98,16 @@ Na inclusão das ocorrências de RH, a planilha foi reaberta com 95 abas e as 92
 
 Na entrega da skill Escala 5x2, o validador de skills aprovou a estrutura, os links locais foram conferidos e o perfil TOML foi lido e verificado quanto a horários, carga semanal e faixas de cobertura. Os 25 testes locais de escala, ajustes, ocorrências e exportação passaram. Os cenários comerciais da skill são exemplos de configuração para a futura implantação em cada cliente.
 
+Na inclusão de **Folgas por semana**, os 166 testes locais passaram. Em Chrome, foi conferida a consulta de dezembro de 2027 para uma equipe, com cinco blocos semanais, incluindo o de 27/12 a 02/01. O PDF baixado foi renderizado e o XLSX foi reaberto. A visão semanal foi conferida também em iPhone 13 emulado.
+
+Na inclusão do **Calendário individual**, da **distribuição automática de folgas** e da **Apresentação mensal**, a suíte local passou com 174 testes. Em Chrome, foram conferidos o calendário de maio de 2027 da Mecânica Alfa, o antes e depois da geração de 04/01 a 10/01/2027 do Vale do Cedro e os downloads do fechamento de dezembro de 2028. O Excel do calendário reconciliou 55 folgas em 42 datas. Os PDFs foram renderizados e o arquivo de cinco slides foi reaberto no PowerPoint. A coluna de colaboradores do calendário e as decisões do fechamento foram conferidas em iPhone 13 emulado. A validação foi local.
+
+Na revisão anual da Escala 5x2, a geração e o ciclo de referência foram conferidos nas 104 semanas de cada canteiro. A verificação abrangeu a distribuição nominal `2, 2, 2, 2, 2, 2, 4`, as cinco jornadas planejadas por semana, as funções e a alternância dominical. Em Chrome, a Mecânica Alfa apareceu com cinco registros **F** no dia 25/01/2027 antes da revisão, e com quatro **F** e um **PF** após confirmar um plantão. O PDF foi renderizado e o Excel reaberto para conferir os códigos. Um iPhone 13 emulado em sessão separada mostrou o feriado fechado, de acordo com o isolamento da demonstração.
+
+Na correção do Vale do Cedro, a consulta local leu a Revisão 1 e restringiu seus ajustes à semana de 04 a 10/01/2027. Conferimos as 104 semanas da equipe, com `2, 2, 2, 2, 2, 2, 4` nas folgas do ciclo e sem sequência de sete dias de trabalho no ciclo nominal. No Chrome, verificamos os períodos de 22 a 28/02/2027, 29/03 a 04/04/2027, 29/05 a 04/06/2028 e 30/10 a 05/11/2028. O PDF e o Excel baixados para o último período reproduziram a linha de folgas do ciclo e preservaram o feriado no dia 02/11. Com as ocorrências ativas, o gerador encontrou a distribuição alvo em três desses períodos e identificou a falta de cobertura para a função Auxiliar de obra de 29/03 a 04/04/2027. A confirmação da primeira semana permanece na Revisão 1 do SQLite.
+
+Na reorganização da Escala 5x2 e inclusão do remanejamento, 183 testes passaram. Em Chrome, conferimos a ordem dos botões, as ajudas, o bloqueio para a semana de 29/03 a 04/04/2027 e a confirmação de um turno de apoio em 02/06/2027 em sessão de demonstração. A consulta exibiu o remanejamento na origem e o apoio no destino. O menu foi conferido também em iPhone 13 emulado. Os testes com SQLite verificaram a gravação conjunta das duas revisões e o bloqueio de uma prévia desatualizada.
+
 ## Antes de publicar
 
 Execute `VALIDAR_ANTES_PUBLICAR.cmd`. Depois, revise o diff:
