@@ -242,6 +242,8 @@ Testes automatizados verificam os cálculos, a integridade da base fictícia e o
 
 O roteiro parte da validação local, passa pelo commit e pelo **Push origin** no GitHub Desktop e termina na conferência da implantação no Streamlit. Após publicar, verifique menus, filtros e downloads em computador e celular. [Guia de publicação passo a passo](docs/GITHUB_PUBLICACAO.md)
 
+A versão HTML do portfólio está em `docs/index.html`. [Configuração do GitHub Pages](docs/GITHUB_PUBLICACAO.md#10-publicar-a-versão-html-no-github-pages)
+
 ## Limitações e próximos passos
 
 - O aplicativo cobre análise e simulação. Emissão fiscal, folha, controle de ponto e gestão transacional exigem sistemas próprios.

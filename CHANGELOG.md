@@ -4,6 +4,7 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Adiciona a versão HTML do README para GitHub Pages, com o banner e as cores do aplicativo.
 - Retira o atalho para o catálogo da abertura do README.
 - Resume a seção de testes no README e reúne os comandos de verificação no guia técnico de validação.
 - Simplifica o README para apresentação no portfólio e resume o fluxo da Escala 5x2.

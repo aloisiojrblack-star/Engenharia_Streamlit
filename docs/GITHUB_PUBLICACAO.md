@@ -86,3 +86,12 @@ O Supabase com PostgreSQL é o candidato para homologação quando o projeto ter
 3. Use autenticação individual, permissões mínimas e RLS nas tabelas expostas. Teste acesso permitido e negado por perfil. Guarde credenciais no ambiente privado e mantenha chaves administrativas fora do aplicativo público. [Controle de acesso no PostgreSQL do Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
 4. Teste backup, restauração e disponibilidade antes de decidir o plano para dados reais. A demonstração publicada pode continuar lendo o Excel sintético enquanto o ambiente operacional é avaliado.
 
+## 10. Publicar a versão HTML no GitHub Pages
+
+A versão HTML do portfólio usa o arquivo `docs/index.html` e o banner `docs/banner-engenharia.jpg`. Abra o HTML no navegador para conferir a página localmente.
+
+1. No GitHub Desktop, inclua os dois arquivos no commit e envie com **Push origin**.
+2. No GitHub, abra **Settings → Pages** do repositório.
+3. Em **Build and deployment**, escolha **Deploy from a branch** e selecione **main** e **/docs**. Clique em **Save**. [Configuração da fonte de publicação](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-from-a-branch)
+4. Depois da implantação, abra o endereço exibido em **Pages**. Confira o banner, o índice e os links no computador e no celular.
+
