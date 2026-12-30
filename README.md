@@ -146,7 +146,11 @@ O aplicativo usa a planilha fictícia versionada como fonte. P094 confere remess
 
 ### Uso em telas diferentes
 
-A interface é web responsiva e pode ser aberta no navegador de PC, notebook, tablet, iPad e iPhone. Controles e cartões reorganizam-se conforme a largura disponível; tabelas usam rolagem interna com altura limitada. Em celulares, recomenda-se orientação horizontal para apresentação de gráficos mais densos. Não se trata de aplicativo nativo para iOS.
+Abra o aplicativo pelo navegador no PC, notebook, tablet, iPad, iPhone ou celular Android. Em telas estreitas, use o botão no topo para abrir o menu lateral. Os filtros quebram em novas linhas e os indicadores ficam em duas colunas no celular.
+
+Deslize dentro das tabelas para ver as demais colunas. No **Calendário individual** da Escala 5x2, os nomes permanecem visíveis enquanto você desliza pelos dias. Os downloads continuam disponíveis nos formatos indicados em cada tela.
+
+Para acessar de outro aparelho, use o endereço da versão publicada no Streamlit. O atalho do Windows abre a versão local no computador que executa o aplicativo.
 
 ### Notebook de exploração
 

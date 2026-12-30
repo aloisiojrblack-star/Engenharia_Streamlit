@@ -57,12 +57,12 @@ with simulador:
     referencia = st.date_input("Data de emissão", value=DATA_INICIO_CBS_IBS_2027, format="DD/MM/YYYY", width=220)
     resultado = calcular_nota_servico(valor_base, referencia, **parametros)
     st.success(str(resultado["regra"]))
-    metricas = st.columns(5)
-    metricas[0].metric("CBS", moeda_br(resultado["cbs"]))
-    metricas[1].metric("IBS", moeda_br(resultado["ibs"]))
-    metricas[2].metric("ISS parametrizado", moeda_br(resultado["iss"]))
-    metricas[3].metric("Carga simulada", moeda_br(resultado["carga_total_simulada"]))
-    metricas[4].metric("Total do documento", moeda_br(resultado["total_documento"]))
+    with st.container(horizontal=True, wrap=True, gap="small"):
+        st.metric("CBS", moeda_br(resultado["cbs"]), width=185)
+        st.metric("IBS", moeda_br(resultado["ibs"]), width=185)
+        st.metric("ISS parametrizado", moeda_br(resultado["iss"]), width=185)
+        st.metric("Carga simulada", moeda_br(resultado["carga_total_simulada"]), width=185)
+        st.metric("Total do documento", moeda_br(resultado["total_documento"]), width=185)
     st.caption(str(resultado["descricao_regra"]))
 
     memoria = pd.DataFrame(
@@ -111,10 +111,10 @@ with comparativo:
 with processos:
     st.subheader("Crédito de fornecedor")
     compra = st.number_input("Valor base da compra", min_value=0.0, value=5000.0, step=250.0)
-    col1, col2, col3 = st.columns(3)
-    documento = col1.checkbox("Documento fiscal idôneo", value=True)
-    extinto = col2.checkbox("Tributo extinto/pago", value=True)
-    empresarial = col3.checkbox("Uso na atividade empresarial", value=True)
+    with st.container(horizontal=True, wrap=True, gap="small"):
+        documento = st.checkbox("Documento fiscal idôneo", value=True)
+        extinto = st.checkbox("Tributo extinto/pago", value=True)
+        empresarial = st.checkbox("Uso na atividade empresarial", value=True)
     calculo_credito = calcular_creditos_fornecedor(
         compra,
         DATA_INICIO_CBS_IBS_2027,
@@ -122,9 +122,9 @@ with processos:
         tributo_extinto=extinto,
         uso_empresarial=empresarial,
     )
-    c1, c2 = st.columns(2)
-    c1.metric("Crédito CBS potencial", moeda_br(calculo_credito["credito_cbs"]))
-    c2.metric("Crédito IBS potencial", moeda_br(calculo_credito["credito_ibs"]))
+    with st.container(horizontal=True, wrap=True, gap="small"):
+        st.metric("Crédito CBS potencial", moeda_br(calculo_credito["credito_cbs"]), width=185)
+        st.metric("Crédito IBS potencial", moeda_br(calculo_credito["credito_ibs"]), width=185)
 
     st.subheader("Checklist de processo")
     st.markdown(
@@ -137,8 +137,8 @@ with processos:
     )
 
 st.divider()
-fontes = st.columns(3)
-fontes[0].link_button("Cronograma da Receita", FONTES_OFICIAIS["reforma_cronograma"], width="stretch")
-fontes[1].link_button("Adiamento para março/2027", FONTES_OFICIAIS["reforma_adiamento"], width="stretch")
-fontes[2].link_button("Parâmetros CBS 2027", FONTES_OFICIAIS["cbs_2027"], width="stretch")
+with st.container(horizontal=True, wrap=True, gap="small"):
+    st.link_button("Cronograma da Receita", FONTES_OFICIAIS["reforma_cronograma"])
+    st.link_button("Adiamento para março/2027", FONTES_OFICIAIS["reforma_adiamento"])
+    st.link_button("Parâmetros CBS 2027", FONTES_OFICIAIS["cbs_2027"])
 

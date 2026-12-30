@@ -8,7 +8,7 @@ import streamlit as st
 
 from src.formatadores import percentual_br
 from src.metricas import filtrar_periodo, ordens_por_mes, resumo_ordens
-from src.ui import cabecalho_pagina, carregar_base_ou_parar, csv_para_download, selecionar_periodo
+from src.ui import LARGURA_FILTRO_PRINCIPAL, cabecalho_pagina, carregar_base_ou_parar, csv_para_download, selecionar_periodo
 
 
 cabecalho_pagina(
@@ -21,23 +21,21 @@ ordens = base["Ordens_Servico"].copy()
 equipes = base["Equipes"]
 mapa_equipes = dict(zip(equipes["equipe_id"], equipes["equipe"], strict=False))
 
-with st.container(border=True):
-    filtro_data, filtro_equipe, filtro_status = st.columns([1.25, 1, 1])
-    with filtro_data:
-        inicio, fim = selecionar_periodo(ordens, "data_abertura", chave="os_periodo")
-    with filtro_equipe:
-        equipes_selecionadas = st.multiselect(
-            "Equipes",
-            options=equipes["equipe_id"].tolist(),
-            format_func=lambda item: mapa_equipes.get(item, item),
-            placeholder="Todas as equipes",
-        )
-    with filtro_status:
-        status_selecionados = st.multiselect(
-            "Status",
-            options=sorted(ordens["status"].dropna().unique()),
-            placeholder="Todos os status",
-        )
+with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="small", border=True):
+    inicio, fim = selecionar_periodo(ordens, "data_abertura", chave="os_periodo")
+    equipes_selecionadas = st.multiselect(
+        "Equipes",
+        options=equipes["equipe_id"].tolist(),
+        format_func=lambda item: mapa_equipes.get(item, item),
+        placeholder="Todas as equipes",
+        width=LARGURA_FILTRO_PRINCIPAL,
+    )
+    status_selecionados = st.multiselect(
+        "Status",
+        options=sorted(ordens["status"].dropna().unique()),
+        placeholder="Todos os status",
+        width=LARGURA_FILTRO_PRINCIPAL,
+    )
 
 filtrado = filtrar_periodo(ordens, "data_abertura", inicio, fim)
 if equipes_selecionadas:
@@ -46,13 +44,13 @@ if status_selecionados:
     filtrado = filtrado[filtrado["status"].isin(status_selecionados)]
 
 resumo = resumo_ordens(filtrado)
-metricas = st.columns(6)
-metricas[0].metric("Ordens", resumo["ordens"])
-metricas[1].metric("Concluídas", resumo["concluidas"])
-metricas[2].metric("Backlog", resumo["backlog"])
-metricas[3].metric("SLA", percentual_br(resumo["sla"]))
-metricas[4].metric("Ciclo médio", f"{resumo['ciclo_medio_dias']:.1f} dias")
-metricas[5].metric("Retrabalho", percentual_br(resumo["retrabalho"]))
+with st.container(horizontal=True, wrap=True, gap="small"):
+    st.metric("Ordens", resumo["ordens"], width=145)
+    st.metric("Concluídas", resumo["concluidas"], width=145)
+    st.metric("Backlog", resumo["backlog"], width=145)
+    st.metric("SLA", percentual_br(resumo["sla"]), width=145)
+    st.metric("Ciclo médio", f"{resumo['ciclo_medio_dias']:.1f} dias", width=145)
+    st.metric("Retrabalho", percentual_br(resumo["retrabalho"]), width=145)
 
 if filtrado.empty:
     st.warning("Nenhuma ordem corresponde aos filtros selecionados.")
@@ -68,7 +66,7 @@ with esquerda:
         .encode(
             x=alt.X("mes:T", title="Mês", axis=alt.Axis(format="%b/%y")),
             y=alt.Y("quantidade:Q", title="Ordens"),
-            color=alt.Color("movimento:N", title="Movimento"),
+            color=alt.Color("movimento:N", legend=alt.Legend(title=None, orient="bottom")),
             tooltip=[alt.Tooltip("mes:T", format="%m/%Y"), "movimento:N", "quantidade:Q"],
         )
         .properties(height=320, title="Aberturas e conclusões")

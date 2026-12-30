@@ -13,7 +13,8 @@ from src.ui_exportacao_escala import baixar_formatos_escala
 
 _ESTILO = """
 <style>
-.escala-calendario { overflow: auto; max-height: 500px; border: 1px solid #C7D5DE; border-radius: 8px; }
+.escala-calendario { overflow: auto; overscroll-behavior-x: contain; max-height: 500px;
+  border: 1px solid #C7D5DE; border-radius: 8px; }
 .escala-calendario table { border-collapse: separate; border-spacing: 0; min-width: 100%;
   color: #17324D; font-size: 0.78rem; }
 .escala-calendario th, .escala-calendario td { padding: 5px 3px; text-align: center;
@@ -28,6 +29,9 @@ _ESTILO = """
 .escala-calendario td span { display: inline-block; min-width: 18px; border-radius: 4px; font-weight: 600; }
 .escala-calendario tfoot th, .escala-calendario .escala-total { background-color: #E0ECF3; font-weight: 700; }
 .escala-calendario .escala-total { min-width: 43px; }
+@media (max-width: 640px) {
+  .escala-calendario .escala-colaborador { min-width: 104px; max-width: 128px; overflow-wrap: anywhere; }
+}
 </style>
 """
 

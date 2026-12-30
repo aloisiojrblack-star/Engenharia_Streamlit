@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src.configuracao import BANNER_APLICATIVO, NOME_APLICATIVO
+from src.configuracao import BANNER_APLICATIVO, NOME_APLICATIVO, RAIZ_PROJETO
 from src.navegacao_engenharia import organizar_menu
 from src.ui_acessos import mostrar_sessao, perfil_atual
 
@@ -15,6 +15,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="auto",
 )
+st.html(RAIZ_PROJETO / "assets" / "responsividade.css")
 
 perfil, banco, identidade = perfil_atual()
 paginas = {
@@ -36,13 +37,6 @@ with st.sidebar:
 mostrar_sessao(perfil, banco, identidade)
 if navegacao.url_path == "":
     with st.container(key="banner_inicio"):
-        st.html("""
-            <style>
-                .st-key-banner_inicio {
-                    max-width: 70%;
-                }
-            </style>
-        """)
         st.image(BANNER_APLICATIVO, width="stretch",
                  alt="Capacete, plantas e indicadores de engenharia com uma instalação industrial ao fundo.")
 navegacao.run()

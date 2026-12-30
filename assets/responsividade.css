@@ -1,0 +1,50 @@
+.st-key-banner_inicio {
+    max-width: 70%;
+}
+
+@media (max-width: 640px) {
+    /* Limita a grade aos grupos nativos de indicadores. Os filtros continuam com a quebra do Streamlit. */
+    .stMain [data-testid="stHorizontalBlock"]:has(> [data-testid="stElementContainer"] > [data-testid="stMetric"]) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+    }
+
+    .stMain [data-testid="stHorizontalBlock"] > [data-testid="stElementContainer"]:has(> [data-testid="stMetric"]) {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .stMain [data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"],
+    .stMain [data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] {
+        display: block;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .stMain [data-testid="stMetricValue"] {
+        font-size: 1.35rem;
+    }
+}
+
+@media (pointer: coarse) {
+    /* Mantém espaço para tocar nos principais controles em telas sensíveis ao toque. */
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="stSidebarCollapseButton"] button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stPageLink"] a,
+    :is([data-testid="stButton"], [data-testid="stDownloadButton"], [data-testid="stFormSubmitButton"],
+        [data-testid="stPopover"], [data-testid="stButtonGroup"]) button,
+    [data-testid="stLinkButton"] a,
+    :is([data-testid="stSelectbox"], [data-testid="stMultiSelect"]) [role="group"],
+    [data-testid="stDateInputField"] {
+        min-height: 44px;
+    }
+
+    .stApp :is(input[type="text"], input[type="number"], textarea, [contenteditable="true"]) {
+        font-size: max(1em, 16px);
+    }
+}

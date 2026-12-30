@@ -53,7 +53,7 @@ def exibir_comparacao_financeira(base, **filtros) -> None:
     dica = [alt.Tooltip("mes_nome:N", title="Mês"), alt.Tooltip("anterior_texto:N", title="2027"),
             alt.Tooltip("atual_texto:N", title="2028"), alt.Tooltip("delta_texto:N", title="Variação"),
             alt.Tooltip("situacao:N", title="Resultado")]
-    meses = alt.X("mes_nome:N", title=None, sort=list(MESES), axis=alt.Axis(labelAngle=0, labelOverlap=False))
+    meses = alt.X("mes_nome:N", title=None, sort=list(MESES), axis=alt.Axis(labelAngle=0, labelOverlap="greedy"))
     legenda = alt.Legend(orient="bottom", title=None)
 
     if modo == "Variações":

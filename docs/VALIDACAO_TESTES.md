@@ -70,7 +70,7 @@ A validação Python adiciona chaves únicas, relações e domínio de e-mail.
 9. Simular 15/12/2026, 16/12/2026, 15/12/2027 e 16/12/2027 na escala.
 10. Confirmar que avisos jurídicos aparecem.
 11. Redimensionar o navegador e verificar leitura dos gráficos.
-12. Em largura de celular, abrir e recolher o menu pelo botão no topo, comparar a largura de **Etapa** e **Período** e confirmar a quebra dos filtros e a rolagem interna da tabela.
+12. Em perfis de iPhone, Android e tablet, abrir e recolher o menu pelo botão no topo. Conferir os filtros, os cartões em duas colunas no celular e a rolagem interna das tabelas. No calendário da escala, deslizar até o fim do mês, conferir os nomes fixos e baixar o arquivo.
 13. Em **Ajustar escala**, cancelar uma prévia, confirmar outra e conferir a folha mensal e a semana de devolução. Montar o mês em branco, preencher as folgas em lote e verificar o bloqueio de uma grade incompleta.
 14. Como visitante, conferir a ausência de Dados e Automações, Integridade da Base e Acessos inclusive ao abrir os endereços diretos. Na Escala 5x2, baixar e abrir o manual em PDF.
 
@@ -107,6 +107,8 @@ Na revisão anual da Escala 5x2, a geração e o ciclo de referência foram conf
 Na correção do Vale do Cedro, a consulta local leu a Revisão 1 e restringiu seus ajustes à semana de 04 a 10/01/2027. Conferimos as 104 semanas da equipe, com `2, 2, 2, 2, 2, 2, 4` nas folgas do ciclo e sem sequência de sete dias de trabalho no ciclo nominal. No Chrome, verificamos os períodos de 22 a 28/02/2027, 29/03 a 04/04/2027, 29/05 a 04/06/2028 e 30/10 a 05/11/2028. O PDF e o Excel baixados para o último período reproduziram a linha de folgas do ciclo e preservaram o feriado no dia 02/11. Com as ocorrências ativas, o gerador encontrou a distribuição alvo em três desses períodos e identificou a falta de cobertura para a função Auxiliar de obra de 29/03 a 04/04/2027. A confirmação da primeira semana permanece na Revisão 1 do SQLite.
 
 Na reorganização da Escala 5x2 e inclusão do remanejamento, 183 testes passaram. Em Chrome, conferimos a ordem dos botões, as ajudas, o bloqueio para a semana de 29/03 a 04/04/2027 e a confirmação de um turno de apoio em 02/06/2027 em sessão de demonstração. A consulta exibiu o remanejamento na origem e o apoio no destino. O menu foi conferido também em iPhone 13 emulado. Os testes com SQLite verificaram a gravação conjunta das duas revisões e o bloqueio de uma prévia desatualizada.
+
+Na revisão responsiva, as 13 guias públicas foram abertas no Chrome em perfis emulados de iPhone 13 e Pixel 7. As principais guias também foram conferidas em larguras de PC e notebook, no perfil de iPad Mini e em 320 px. Nos dois perfis de celular, foram verificados o acesso pelo menu, a rolagem do calendário mensal com a coluna de nomes fixa e o download em XLSX. Os 183 testes Python passaram em duas execuções complementares. A conferência em aparelhos físicos e na versão publicada é feita separadamente.
 
 ## Antes de publicar
 
