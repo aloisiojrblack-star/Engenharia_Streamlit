@@ -114,7 +114,13 @@ Na revisão dos filtros de Ano e Mês, os 186 testes passaram. Em Chrome local, 
 
 ## Antes de publicar
 
-Execute `VALIDAR_ANTES_PUBLICAR.cmd`. Depois, revise o diff:
+Com o ambiente virtual instalado, execute o comando abaixo no PowerShell, na raiz do projeto.
+
+```powershell
+.\VALIDAR_ANTES_PUBLICAR.cmd
+```
+
+O atalho verifica a sintaxe dos módulos Python, executa a suíte de testes e audita a base fictícia. Depois, confira as mudanças no Git.
 
 ```powershell
 git status --short

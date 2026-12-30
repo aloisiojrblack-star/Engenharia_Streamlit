@@ -228,13 +228,7 @@ Em telas estreitas, abra o menu lateral pelo botão no topo. Os filtros quebram 
 
 ## Testes e qualidade
 
-Use [VALIDAR_ANTES_PUBLICAR.cmd](VALIDAR_ANTES_PUBLICAR.cmd) para conferir sintaxe, notebook, suíte de testes e auditoria da base. Para executar apenas a suíte automatizada, use o Python da pasta `.venv`.
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
-```
-
-O guia reúne as evidências locais e o roteiro de conferência em dispositivos e após a publicação. [Evidências e checklist](docs/VALIDACAO_TESTES.md)
+Testes automatizados verificam os cálculos, a integridade da base fictícia e o funcionamento das telas.
 
 ## Publicação no GitHub e no Streamlit
 
