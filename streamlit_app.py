@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import streamlit as st
 
+from src.configuracao import BANNER_APLICATIVO, NOME_APLICATIVO
 from src.navegacao_engenharia import organizar_menu
 from src.ui_acessos import mostrar_sessao, perfil_atual
 
 
 st.set_page_config(
-    page_title="Engenharia 2027",
+    page_title=NOME_APLICATIVO,
     page_icon=":material/engineering:",
     layout="wide",
     initial_sidebar_state="auto",
@@ -22,7 +23,27 @@ paginas = {
     for grupo, entradas in organizar_menu(perfil).items()
 }
 
-navegacao = st.navigation(paginas, position="sidebar", expanded=True)
+navegacao = st.navigation(paginas, position="hidden")
+with st.sidebar:
+    st.subheader(NOME_APLICATIVO)
+    st.space("xxsmall")
+    for grupo, itens in paginas.items():
+        if grupo:
+            st.caption(grupo)
+        with st.container(gap="xsmall"):
+            for pagina in itens:
+                st.page_link(pagina, width="stretch")
 mostrar_sessao(perfil, banco, identidade)
+if navegacao.url_path == "":
+    with st.container(key="banner_inicio"):
+        st.html("""
+            <style>
+                .st-key-banner_inicio {
+                    max-width: 70%;
+                }
+            </style>
+        """)
+        st.image(BANNER_APLICATIVO, width="stretch",
+                 alt="Capacete, plantas e indicadores de engenharia com uma instalação industrial ao fundo.")
 navegacao.run()
 

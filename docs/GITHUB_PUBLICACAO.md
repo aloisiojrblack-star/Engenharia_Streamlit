@@ -1,4 +1,4 @@
-# Publicação do Projeto Engenharia no GitHub e no Streamlit
+# Como publicar o aplicativo Engenharia e Gestão Estratégica
 
 O roteiro publica a demonstração da versão 1.0.0, com as Partes 1 a 10 e o Excel fictício. O GitHub guarda o código e o histórico de versões. O Streamlit Community Cloud hospeda o aplicativo que o visitante abre no navegador.
 

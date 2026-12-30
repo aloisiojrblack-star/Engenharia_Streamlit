@@ -1,6 +1,8 @@
-# Projeto Engenharia 2027 — dashboards operacionais e regulatórios
+# Engenharia e Gestão Estratégica
 
 Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 24 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
+
+A página inicial exibe o banner em 70% da largura disponível, com as proporções originais.
 
 > Versão 1.0.0. Cem etapas em dez dashboards temáticos, visões operacionais complementares e uma base Excel auditada.
 

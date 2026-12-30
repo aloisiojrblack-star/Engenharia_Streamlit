@@ -4,6 +4,7 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Atualiza o nome público para **Engenharia e Gestão Estratégica**, posiciona o título acima do menu lateral e exibe o banner na página inicial em 70% da largura disponível, com as proporções originais.
 - Reorganiza a Escala 5x2, com quatro visões principais, ajuda por botão e recursos de treinamento abaixo do painel. As visões complementares ficam disponíveis por configuração.
 - Permite revisar e confirmar o remanejamento de um turno entre obras, com validação da cobertura de origem e atualização conjunta das duas escalas.
 - Restringe as revisões antigas das obras às semanas efetivamente alteradas e mostra as folgas do ciclo separadas dos X visíveis no calendário e nos downloads.

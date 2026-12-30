@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 RAIZ_PROJETO = Path(__file__).resolve().parents[1]
+BANNER_APLICATIVO = RAIZ_PROJETO / "assets" / "engenharia_05_gestao_estrategica.jpg"
 MANUAL_ESCALA_PDF = RAIZ_PROJETO / "output" / "pdf" / "manual_escala_5x2.pdf"
 CALENDARIO_ESCALA_PDF = RAIZ_PROJETO / "output" / "pdf" / "calendario_feriados_2027_2028.pdf"
 ARQUIVO_BASE_DEMO = (
@@ -23,6 +24,7 @@ DATA_INICIO_ESCALA_5X2 = date(2026, 12, 16)
 EXIBIR_VISOES_COMPLEMENTARES_ESCALA = False
 DATA_INICIO_JORNADA_40H = date(2027, 12, 16)
 
+NOME_APLICATIVO = "Engenharia e Gestão Estratégica"
 VERSAO_APLICATIVO = "1.0.0"
 MODO_DEMONSTRACAO = True
 
