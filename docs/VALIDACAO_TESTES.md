@@ -61,7 +61,7 @@ A validação Python adiciona chaves únicas, relações e domínio de e-mail.
 
 1. Executar `ABRIR_APLICATIVO.bat` e confirmar a abertura automática do navegador.
 2. Abrir cada item do menu lateral e conferir o título do painel.
-3. Testar o intervalo completo e um intervalo curto.
+3. Selecionar um mês e **Todos os meses**. Trocar o ano e conferir os dados da seleção. Nas telas de posição, conferir o fechamento do mês ou de dezembro.
 4. Selecionar filtros que produzam conjunto vazio.
 5. Conferir rótulos, unidades e datas.
 6. Comparar um KPI com o detalhe da tabela.
@@ -109,6 +109,8 @@ Na correção do Vale do Cedro, a consulta local leu a Revisão 1 e restringiu s
 Na reorganização da Escala 5x2 e inclusão do remanejamento, 183 testes passaram. Em Chrome, conferimos a ordem dos botões, as ajudas, o bloqueio para a semana de 29/03 a 04/04/2027 e a confirmação de um turno de apoio em 02/06/2027 em sessão de demonstração. A consulta exibiu o remanejamento na origem e o apoio no destino. O menu foi conferido também em iPhone 13 emulado. Os testes com SQLite verificaram a gravação conjunta das duas revisões e o bloqueio de uma prévia desatualizada.
 
 Na revisão responsiva, as 13 guias públicas foram abertas no Chrome em perfis emulados de iPhone 13 e Pixel 7. As principais guias também foram conferidas em larguras de PC e notebook, no perfil de iPad Mini e em 320 px. Nos dois perfis de celular, foram verificados o acesso pelo menu, a rolagem do calendário mensal com a coluna de nomes fixa e o download em XLSX. Os 183 testes Python passaram em duas execuções complementares. A conferência em aparelhos físicos e na versão publicada é feita separadamente.
+
+Na revisão dos filtros de Ano e Mês, os 186 testes passaram. Em Chrome local, a seleção de um mês e do ano completo foi verificada nas 12 guias atualizadas. Na Diretoria, a troca entre Gráfico, Registros e Apresentação preservou o recorte. Gráfico e Registros couberam sem rolagem da página em 1280 × 720, 1366 × 768 e 1920 × 1080. As dez etapas da Diretoria também foram conferidas em uma janela de 1366 × 680. A navegação mensal foi conferida em iPhone 13 emulado.
 
 ## Antes de publicar
 

@@ -115,3 +115,15 @@ def test_recorrencia_concilia_o_detalhe_e_franquia_projeta_dias_corridos(base_de
     mes = construir_etapa_suporte(base_demo, "P080", DE, ATE)
     assert mes.detalhe["minutos_pendentes"].gt(0).all()
     assert mes.detalhe["minutos_pendentes"].sum() / 60 == pytest.approx(mes.registros["horas_excedentes_pendentes"].sum(), abs=0.04)
+
+
+def test_franquia_anual_preserva_o_limite_de_cada_competencia(base_demo):
+    anual = construir_etapa_suporte(base_demo, "P080", date(2028, 1, 1), date(2028, 12, 31))
+    junho = construir_etapa_suporte(base_demo, "P080", date(2028, 6, 1), date(2028, 6, 30))
+    assert anual.registros["competencia"].dt.month.nunique() == 12
+    junho_no_ano = anual.registros[anual.registros["competencia"].dt.month.eq(6)]
+    colunas = ["horas_consumidas", "horas_projetadas", "horas_excedentes_pendentes"]
+    pd.testing.assert_frame_equal(
+        junho_no_ano.set_index("contrato_id")[colunas].sort_index(),
+        junho.registros.set_index("contrato_id")[colunas].sort_index(),
+    )

@@ -24,6 +24,8 @@ PAGINAS_RESTRITAS = {"acessos.py", "integridade_base.py", "parte_10_dados.py"}
 def test_diretoria_abre_apresentacao_e_preserva_filtros_ao_voltar():
     app = AppTest.from_file(RAIZ / "app_pages" / "parte_1_diretoria.py").run(timeout=35)
     app.selectbox(key="parte1_etapa").select("P002").run(timeout=35)
+    app.selectbox(key="parte1_ano").select(2027)
+    app.selectbox(key="parte1_mes").select(10).run(timeout=35)
     app.segmented_control(key="parte1_exibicao").select("Registros").run(timeout=35)
     app.button(key="parte1_apresentacao").click().run(timeout=35)
     assert not app.exception
@@ -37,6 +39,8 @@ def test_diretoria_abre_apresentacao_e_preserva_filtros_ao_voltar():
     app.button(key="parte1_apresentacao").click().run(timeout=35)
     assert not app.exception
     assert app.selectbox(key="parte1_etapa").value == "P002"
+    assert app.selectbox(key="parte1_ano").value == 2027
+    assert app.selectbox(key="parte1_mes").value == 10
     assert app.segmented_control(key="parte1_exibicao").value == "Registros"
 
 
@@ -227,6 +231,31 @@ def test_comparativo_tributario_atualiza_ao_alterar_base_da_operacao():
     quadro = app.tabs[1].dataframe[0].value.set_index("Componente")
     assert quadro.loc["Total do documento", "Desde 01/03/2027"] == 22_100
     assert quadro.loc["Total do documento", "Variação %"] == pytest.approx(0.105)
+
+
+def test_simulacao_tributaria_anual_mostra_transicao_mes_a_mes():
+    app = AppTest.from_file(RAIZ / "app_pages" / "reforma_tributaria.py").run(timeout=25)
+    app.selectbox(key="reforma_emissao_mes").select(0).run(timeout=25)
+    assert not app.exception
+    quadro = app.tabs[0].dataframe[0].value.set_index("Mês")
+    assert len(quadro) == 12
+    assert quadro.loc["Fevereiro", "PIS"] == 65
+    assert quadro.loc["Fevereiro", "CBS"] == 0
+    assert quadro.loc["Março", "PIS"] == 0
+    assert quadro.loc["Março", "CBS"] == 1040
+
+
+def test_ordens_filtra_fevereiro_bissexto_e_ano_completo():
+    app = AppTest.from_file(RAIZ / "app_pages" / "ordens_servico.py").run(timeout=25)
+    assert "Todos os meses" in app.selectbox(key="os_mes").options
+    anual = app.dataframe[0].value
+    app.selectbox(key="os_mes").select(2).run(timeout=25)
+    assert not app.exception
+    assert not app.date_input
+    recorte = app.dataframe[0].value
+    esperado = anual[anual["data_abertura"].between("2028-02-01", "2028-02-29")]
+    assert set(recorte["os_id"]) == set(esperado["os_id"])
+    assert 0 < len(recorte) < len(anual)
 
 
 def test_pagina_5x2_exibe_folgas_e_trabalho_no_sabado_e_alterna_modelo(monkeypatch):

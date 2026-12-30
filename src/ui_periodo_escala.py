@@ -6,12 +6,9 @@ from datetime import date, timedelta
 import streamlit as st
 
 from src.configuracao import PERIODO_FIM, PERIODO_INICIO
+from src.ui import MESES
 
 
-MESES = (
-    "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
-)
 PRIMEIRA_SEMANA = PERIODO_INICIO + timedelta(days=(-PERIODO_INICIO.weekday()) % 7)
 ULTIMO_DOMINGO = PERIODO_FIM - timedelta(days=(PERIODO_FIM.weekday() + 1) % 7)
 

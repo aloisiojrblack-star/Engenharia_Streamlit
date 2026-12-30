@@ -2,7 +2,7 @@
 
 Portfólio demonstrativo em Python e Streamlit para empresas de serviços de engenharia. O projeto transforma uma base **100% fictícia**, com 24 meses de operação simulada, em apoio para decisões sobre ordens de serviço, capacidade, margem contratual, transição tributária e escala 5x2.
 
-A página inicial exibe o banner em 70% da largura disponível, com as proporções originais.
+A página inicial exibe o banner em até 52,5% da largura disponível, preservando a imagem inteira e as proporções originais.
 
 > Versão 1.0.0. Cem etapas em dez dashboards temáticos, visões operacionais complementares e uma base Excel auditada.
 
@@ -21,7 +21,11 @@ Este repositório cria uma base segura para esse desenvolvimento sem usar dados 
 
 ## Entregas funcionais
 
-O menu lateral organiza os painéis por processo. **Ordens de Serviço Gerais** inclui serviços sem ativo cadastrado. **Capacidade das Equipes** compara horas disponíveis, trabalhadas e faturáveis. A análise de margem por contrato está em **Finanças e Rentabilidade → P081**, com filtro de segmentos. Em telas estreitas, abra o menu pelo botão no canto superior esquerdo. Os controles **Etapa** e **Período** têm a mesma largura.
+O menu lateral organiza os painéis por processo. **Ordens de Serviço Gerais** inclui serviços sem ativo cadastrado. **Capacidade das Equipes** compara horas disponíveis, trabalhadas e faturáveis. A análise de margem por contrato está em **Finanças e Rentabilidade → P081**, com filtro de segmentos. Em telas estreitas, abra o menu pelo botão no canto superior esquerdo.
+
+Nos painéis operacionais e financeiros, selecione **Ano** e **Mês**. **Todos os meses** inclui janeiro a dezembro do ano escolhido. Nas telas de posição, como Estoque e Frota, o corte usa o último dia do mês ou 31 de dezembro. O comparativo **2027 × 2028** de Finanças mantém os dois anos lado a lado.
+
+Em **Diretoria e Contratos**, **Apresentação** fica ao lado de **Exibição**. Em computador, o banner divide a faixa superior com o título e a grade ou o gráfico usa o espaço disponível abaixo dos indicadores. Em **Reforma tributária 2027**, a simulação por ano mostra uma operação com a mesma base em cada mês.
 
 A Parte 1 transforma os dez primeiros prompts enviados em etapas selecionáveis da mesma tela. Apenas um gráfico ou uma tabela compacta é mostrado por vez, facilitando navegação e gravação do vídeo de portfólio.
 

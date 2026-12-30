@@ -1,17 +1,15 @@
 """Painel compacto de finanças, rentabilidade e tomada de decisão."""
 
 from dataclasses import asdict
-from datetime import date
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.formatadores import moeda_br
 from src.parte9_caixa import parametro_fin
 from src.parte9_financas import ATIVIDADES_MIX, ETAPAS_PARTE_9, PremissasCenario, construir_etapa_financas
-from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 from src.ui_comparacao_financeira import exibir_comparacao_financeira
 
 
@@ -24,18 +22,13 @@ detalhes = {
     "P085": "Compromissos", "P086": "Ordens", "P087": "Rotas", "P089": "Por origem", "P090": "Desvios",
 }
 COMPARACAO_ANUAL = "2027 × 2028"
-RECORTES_DEMO = {
-    "P082": (date(2028, 7, 1), date(2028, 9, 30)),
-    "P088": (date(2028, 4, 1), date(2028, 6, 30)),
-    "P089": (date(2028, 4, 1), date(2028, 6, 30)),
-}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     codigo = st.selectbox(
         "Etapa", list(ETAPAS_PARTE_9), format_func=lambda c: f"{c} · {ETAPAS_PARTE_9[c].titulo}",
         key="parte9_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
     por_posicao = codigo in {"P084", "P085"}
-    periodo = st.empty()
+    periodo = st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall")
     modos = ["Gráfico", "Registros"]
     if codigo in detalhes:
         modos.append(detalhes[codigo])
@@ -44,20 +37,9 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
     if codigo in {"P088", "P089"}:
         modos.append("Simular")
     modo = st.segmented_control("Exibição", modos, default="Gráfico", required=True, key=f"parte9_modo_{codigo}")
-    if por_posicao:
-        inicio = PERIODO_INICIO
-        fim = periodo.date_input("Posição em", PERIODO_FIM, min_value=PERIODO_INICIO, max_value=PERIODO_FIM,
-                                 format="DD/MM/YYYY", key="parte9_corte", width=165)
-    elif modo != COMPARACAO_ANUAL:
-        padrao = RECORTES_DEMO.get(codigo, (PERIODO_INICIO, PERIODO_FIM))
-        intervalo = periodo.date_input(
-            "Período", padrao, min_value=PERIODO_INICIO, max_value=PERIODO_FIM, format="DD/MM/YYYY",
-            key=f"parte9_janela_{codigo}" if codigo in RECORTES_DEMO else "parte9_janela", width=LARGURA_FILTRO_PRINCIPAL,
-        )
-        if len(intervalo) != 2:
-            st.info("Selecione o início e o fim do período.")
-            st.stop()
-        inicio, fim = intervalo
+    if modo != COMPARACAO_ANUAL:
+        with periodo:
+            inicio, fim = selecionar_ano_mes("parte9_posicao" if por_posicao else "parte9", posicao=por_posicao)
 
 filtros = {}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):

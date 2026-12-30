@@ -12,7 +12,7 @@ from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.dados import CHAVES_COMERCIAIS
 from src.formatadores import moeda_br, percentual_br
 from src.parte6_comercial import ETAPAS_ABERTAS, ETAPAS_PARTE_6, MODALIDADES, calcular_orcamento, construir_etapa_parte6
-from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 
 
 st.title("Comercial e Intermediação", icon=":material/handshake:")
@@ -33,11 +33,8 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         PERIODO_FIM, base["Oportunidades_Comerciais"]["data_fechamento_previsto"].max().date(),
         base["Carteira_Comercial"]["data_programada"].max().date(),
     ) if previsao else PERIODO_FIM
-    intervalo = st.date_input(
-        "Horizonte" if previsao else "Período",
-        value=(date(2028, 4, 1), date(2028, 6, 30)) if previsao else (PERIODO_INICIO, PERIODO_FIM),
-        min_value=PERIODO_INICIO, max_value=maximo, format="DD/MM/YYYY",
-        key="parte6_horizonte" if previsao else "parte6_periodo", width=LARGURA_FILTRO_PRINCIPAL,
+    inicio, fim = selecionar_ano_mes(
+        "parte6_horizonte" if previsao else "parte6", ultimo_ano=maximo.year,
     )
     opcoes = ["Gráfico", "Registros"]
     if codigo in extras:
@@ -47,10 +44,6 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         key=f"parte6_exibicao_{codigo}" if codigo in extras else "parte6_exibicao",
     )
 
-if len(intervalo) != 2:
-    st.info("Selecione o início e o fim do período.")
-    st.stop()
-inicio, fim = intervalo
 filtros = {}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
     if codigo not in {"P058", "P059"}:

@@ -8,29 +8,29 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.configuracao import ARQUIVO_BASE_DEMO
+from src.configuracao import ARQUIVO_BASE_DEMO, BANNER_APLICATIVO
 from src.parte1_diretoria import ETAPAS_PARTE_1, construir_etapa_parte1
 from src.formatadores import moeda_br
-from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 from src.ui_apresentacao_diretoria import exibir_apresentacao_diretoria
 
 
-st.title("Diretoria e Contratos", icon=":material/dashboard:")
-st.caption("Receita, margem, carteira e prazos com dados fictícios.")
+with st.container(horizontal=True, wrap=True, gap="medium", vertical_alignment="center", key="parte1_cabecalho"):
+    with st.container(key="banner_inicio"):
+        st.image(BANNER_APLICATIVO, width="stretch",
+                 alt="Capacete, plantas e indicadores de engenharia com uma instalação industrial ao fundo.")
+    with st.container(gap="xxsmall"):
+        st.title("Diretoria e Contratos", icon=":material/dashboard:")
+        st.caption("Receita, margem, carteira e prazos com dados fictícios.")
 
 base = carregar_base_ou_parar()
-em_apresentacao = st.session_state.get("parte1_em_apresentacao", False)
-if st.button("Voltar ao painel" if em_apresentacao else "Apresentação", key="parte1_apresentacao",
-             icon=":material/arrow_back:" if em_apresentacao else ":material/slideshow:"):
-    st.session_state["parte1_em_apresentacao"] = not em_apresentacao
-    st.rerun()
-if em_apresentacao:
+if st.session_state.get("parte1_em_apresentacao", False):
+    if st.button("Voltar ao painel", key="parte1_apresentacao", icon=":material/arrow_back:"):
+        st.session_state["parte1_em_apresentacao"] = False
+        st.rerun()
     exibir_apresentacao_diretoria(base)
     st.stop()
 
-ordens = base["Ordens_Servico"]
-data_minima = pd.to_datetime(ordens["data_abertura"]).min().date()
-data_maxima = pd.to_datetime(ordens["data_abertura"]).max().date()
 mapa_etapas = {etapa.codigo: etapa for etapa in ETAPAS_PARTE_1}
 
 with st.container(
@@ -48,16 +48,7 @@ with st.container(
         persist_state="page",
         width=LARGURA_FILTRO_PRINCIPAL,
     )
-    periodo = st.date_input(
-        "Período",
-        value=(data_minima, data_maxima),
-        min_value=data_minima,
-        max_value=data_maxima,
-        format="DD/MM/YYYY",
-        key="parte1_periodo",
-        persist_state="page",
-        width=LARGURA_FILTRO_PRINCIPAL,
-    )
+    inicio, fim = selecionar_ano_mes("parte1")
     exibicao = st.segmented_control(
         "Exibição",
         options=["Gráfico", "Registros"],
@@ -67,12 +58,9 @@ with st.container(
         persist_state="page",
         width="content",
     )
-
-if not isinstance(periodo, tuple) or len(periodo) != 2:
-    st.warning("Selecione a data inicial e a data final.", icon=":material/date_range:")
-    st.stop()
-
-inicio, fim = periodo
+    if st.button("Apresentação", key="parte1_apresentacao", icon=":material/slideshow:"):
+        st.session_state["parte1_em_apresentacao"] = True
+        st.rerun()
 resultado = construir_etapa_parte1(base, codigo, inicio, fim)
 etapa = resultado["etapa"]
 
@@ -82,6 +70,8 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="center", gap="
     with st.popover("Premissas", icon=":material/info:"):
         st.markdown(resultado["nota"])
         st.caption(f"Fontes internas: {resultado['fontes']}")
+        atualizado_em = datetime.fromtimestamp(ARQUIVO_BASE_DEMO.stat().st_mtime)
+        st.caption(f"Base atualizada em {atualizado_em:%d/%m/%Y %H:%M} · Recorte de {inicio:%d/%m/%Y} a {fim:%d/%m/%Y}")
         st.caption("Base integralmente fictícia; nenhum indicador substitui validação profissional.")
 
 with st.container(
@@ -91,7 +81,7 @@ with st.container(
     gap="xsmall",
     key="parte1_metricas",
 ):
-    for indice, metrica in enumerate(resultado["metricas"]):
+    for metrica in resultado["metricas"]:
         st.metric(
             metrica["rotulo"],
             metrica["valor"],
@@ -108,9 +98,12 @@ with st.container(
 
 grafico = resultado["grafico"]
 especificacao = resultado["especificacao_grafico"]
+visual_principal = st.container(
+    border=exibicao == "Gráfico", height=320 if exibicao == "Gráfico" else 355, key="parte1_visual_principal",
+)
 
 if exibicao == "Gráfico":
-    with st.container(border=True, key="parte1_visual_principal"):
+    with visual_principal:
         if grafico.empty:
             st.info("Não há dados para o gráfico no período selecionado.", icon=":material/info:")
         else:
@@ -157,10 +150,11 @@ if exibicao == "Gráfico":
                     xOffset=alt.XOffset(f"{campo_serie}:N"),
                     tooltip=tooltip,
                 )
-            visual = visual.properties(height=330, title=str(especificacao["titulo"]))
+            visual = visual.properties(title=str(especificacao["titulo"]))
             st.altair_chart(
                 visual,
                 width="stretch",
+                height="stretch",
                 alt=f"{etapa.titulo}: {especificacao['titulo']}",
             )
 else:
@@ -187,10 +181,10 @@ else:
         elif coluna in ROTULOS_REGISTROS:
             configuracao_colunas[coluna] = st.column_config.Column(nome)
 
-    evento = st.dataframe(
+    evento = visual_principal.dataframe(
         registros.style.format(formatos_moeda, na_rep="—") if formatos_moeda else registros,
         width="stretch",
-        height=355,
+        height="stretch",
         hide_index=True,
         column_config=configuracao_colunas,
         on_select="rerun",
@@ -229,9 +223,3 @@ else:
                     hide_index=True,
                     alt="Detalhes do registro selecionado",
                 )
-
-atualizado_em = ARQUIVO_BASE_DEMO.stat().st_mtime
-st.caption(
-    f"Atualização da base: {datetime.fromtimestamp(atualizado_em):%d/%m/%Y %H:%M} · "
-    f"Período filtrado: {inicio:%d/%m/%Y} a {fim:%d/%m/%Y} · {resultado['fontes']}"
-)

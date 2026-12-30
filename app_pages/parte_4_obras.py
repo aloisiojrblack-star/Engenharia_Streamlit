@@ -6,10 +6,10 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.configuracao import PERIODO_FIM, PERIODO_INICIO, RAIZ_PROJETO
+from src.configuracao import RAIZ_PROJETO
 from src.formatadores import moeda_br
 from src.parte4_obras import ETAPAS_PARTE_4, condicoes_pintura, construir_etapa_parte4
-from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 from src.ui_obras import exibir_escala_obras
 
 
@@ -29,18 +29,11 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
     )
     obra = st.selectbox("Obra", ["Todas", *nomes], format_func=lambda c: nomes.get(c, "Todas as obras"),
                        key="parte4_obra", width=285)
-    intervalo = st.date_input(
-        "Período", value=(PERIODO_INICIO, PERIODO_FIM), min_value=PERIODO_INICIO,
-        max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte4_periodo", width=LARGURA_FILTRO_PRINCIPAL,
-    )
+    inicio, fim = selecionar_ano_mes("parte4")
     opcoes = ["Gráfico", "Registros", "Escala 7 dias"] if codigo == "P037" else ["Gráfico", "Registros"]
     exibicao = st.segmented_control("Exibição", opcoes, default="Gráfico", required=True,
                                    key="parte4_exibicao_diario" if codigo == "P037" else "parte4_exibicao")
 
-if len(intervalo) != 2:
-    st.info("Selecione o início e o fim do período.")
-    st.stop()
-inicio, fim = intervalo
 obra_id = None if obra == "Todas" else obra
 
 if exibicao == "Escala 7 dias":

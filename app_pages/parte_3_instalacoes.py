@@ -8,22 +8,16 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.configuracao import ARQUIVO_BASE_DEMO
+from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM
 from src.parte3_instalacoes import ETAPAS_PARTE_3, construir_etapa_parte3
-from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 
 
 st.title("Instalações e Comissionamento", icon=":material/electric_bolt:")
 st.caption("Dados fictícios: prontidão, montagem, elétrica, testes e entrega técnica.")
 
 base = carregar_base_ou_parar()
-instalacoes = base["Instalacoes"]
-data_minima = pd.to_datetime(instalacoes["data_inicio_prevista"]).min().date()
-data_maxima_base = pd.to_datetime(base["Ordens_Servico"]["data_abertura"]).max().date()
-data_maxima = max(
-    data_maxima_base,
-    pd.to_datetime(instalacoes["data_fim_prevista"]).max().date(),
-)
+ultimo_ano = int(max(PERIODO_FIM.year, base["Instalacoes"]["data_fim_prevista"].dt.year.max()))
 mapa_etapas = {etapa.codigo: etapa for etapa in ETAPAS_PARTE_3}
 
 with st.container(
@@ -40,15 +34,7 @@ with st.container(
         key="parte3_etapa",
         width=LARGURA_FILTRO_PRINCIPAL,
     )
-    periodo = st.date_input(
-        "Período",
-        value=(data_minima, data_maxima),
-        min_value=data_minima,
-        max_value=data_maxima,
-        format="DD/MM/YYYY",
-        key="parte3_periodo",
-        width=LARGURA_FILTRO_PRINCIPAL,
-    )
+    inicio, fim = selecionar_ano_mes("parte3", ultimo_ano=ultimo_ano)
     exibicao = st.segmented_control(
         "Exibição",
         options=["Gráfico", "Registros"],
@@ -58,11 +44,6 @@ with st.container(
         width="content",
     )
 
-if not isinstance(periodo, tuple) or len(periodo) != 2:
-    st.warning("Selecione a data inicial e a data final.", icon=":material/date_range:")
-    st.stop()
-
-inicio, fim = periodo
 resultado = construir_etapa_parte3(base, codigo, inicio, fim)
 etapa = resultado["etapa"]
 

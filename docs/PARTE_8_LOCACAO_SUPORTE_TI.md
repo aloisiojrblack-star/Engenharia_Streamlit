@@ -1,6 +1,6 @@
 # Parte 8 — Locação de equipamentos e suporte de TI
 
-Abra **Locação e Suporte de TI** no menu lateral. Selecione uma etapa, ajuste o período ou a data de posição e alterne entre **Gráfico** e **Registros**. As tabelas têm rolagem interna e o CSV acompanha o recorte exibido.
+Abra **Locação e Suporte de TI** no menu lateral. Selecione a etapa, o ano e o mês e alterne entre **Gráfico** e **Registros**. A opção **Todos os meses** usa o ano completo. As tabelas têm rolagem interna e o CSV acompanha o recorte exibido.
 
 | Código | Etapa | Regra de cálculo |
 |---|---|---|
@@ -13,7 +13,7 @@ Abra **Locação e Suporte de TI** no menu lateral. Selecione uma etapa, ajuste 
 | P077 | SLA de atendimento | Apura minutos úteis de primeira resposta e resolução conforme o expediente e as datas de exceção do contrato. A resolução desconta pausas autorizadas após a primeira resposta. **Alertas** lista vencidos e próximos do limite. |
 | P078 | Resolução no primeiro contato | Denominador são os elegíveis cuja janela de reabertura após a resolução inicial já fechou. Numerador são os resolvidos no momento da primeira resposta e sem reabertura nessa janela. Mostra as duas contagens e os chamados ainda em observação. |
 | P079 | Incidentes recorrentes de TI | Agrupa dois ou mais incidentes de mesma categoria por ativo, sistema e unidade do cliente. Ordena por usuários afetados por ocorrência e indisponibilidade acumulada. A duração usa a união dos intervalos dentro de cada grupo. |
-| P080 | Franquia de suporte | Seleciona a competência e a data de posição. Extrapola o consumo até o fechamento pelo ritmo de dias corridos. Atribui o excedente a cada atendimento em ordem de registro e mostra os que aguardam aprovação. |
+| P080 | Franquia de suporte | Apura franquia, consumo e excedentes por competência, inclusive na consulta anual. Ao escolher um mês, **Simular corte no mês** permite projetar o consumo até o fechamento. |
 
 ## Premissas
 
@@ -29,7 +29,7 @@ Abra **Locação e Suporte de TI** no menu lateral. Selecione uma etapa, ajuste 
 1. Em **P071 → Registros**, use **31/12/2028** e compare a condição dos equipamentos com a próxima data livre.
 2. Em **P073 → Simular**, escolha **Plataforma tesoura de 10 m**. Use **08/01/2029** como primeiro e último dia locado, com zero dias de preparo e ida. Teste primeiro com zero dias de retirada e retorno e depois com um dia. A segunda simulação mostra a sobreposição.
 3. Em **P077 → Alertas**, use o período até **30/06/2028** e compare os minutos consumidos com a meta. Em **P078 → Por cliente**, confira numerador, denominador e reaberturas.
-4. Em **P080**, selecione **06/2028**, antecipe a data de posição para observar o saldo projetado e volte para **30/06/2028 → Excedentes** para ver os atendimentos a aprovar.
+4. Em **P080**, selecione **2028 → Junho**. Abra **Simular corte no mês** e antecipe a data para observar o saldo projetado. Volte para **30/06/2028** e selecione **Excedentes** para ver os atendimentos a aprovar.
 
 ## Base e verificação
 

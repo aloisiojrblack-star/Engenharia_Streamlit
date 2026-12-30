@@ -6,10 +6,9 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.formatadores import moeda_br
 from src.parte7_estoque import ETAPAS_PARTE_7, construir_etapa_parte7
-from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 
 
 st.title("Compras, Estoque e Varejo", icon=":material/inventory_2:")
@@ -26,18 +25,8 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         "Etapa", list(ETAPAS_PARTE_7), format_func=lambda p: f"{p} · {ETAPAS_PARTE_7[p].titulo}",
         key="parte7_etapa", width=LARGURA_FILTRO_PRINCIPAL,
     )
-    if codigo in por_posicao:
-        fim = st.date_input("Posição em", value=PERIODO_FIM, min_value=PERIODO_INICIO,
-                            max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte7_corte", width=165)
-        inicio = PERIODO_INICIO
-    else:
-        intervalo = st.date_input("Período", value=(PERIODO_INICIO, PERIODO_FIM), min_value=PERIODO_INICIO,
-                                  max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte7_periodo",
-                                  width=LARGURA_FILTRO_PRINCIPAL)
-        if len(intervalo) != 2:
-            st.info("Selecione o início e o fim do período.")
-            st.stop()
-        inicio, fim = intervalo
+    posicao = codigo in por_posicao
+    inicio, fim = selecionar_ano_mes("parte7_posicao" if posicao else "parte7", posicao=posicao)
     modos = ["Gráfico", "Registros"]
     if codigo in detalhes:
         modos.append(detalhes[codigo])

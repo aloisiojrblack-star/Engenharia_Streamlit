@@ -10,7 +10,7 @@ import streamlit as st
 from src.configuracao import DATA_INICIO_CBS_IBS_2027, FONTES_OFICIAIS
 from src.formatadores import moeda_br, percentual_br
 from src.tributacao import calcular_creditos_fornecedor, calcular_nota_servico, comparar_antes_depois
-from src.ui import cabecalho_pagina
+from src.ui import MESES, cabecalho_pagina, selecionar_ano_mes
 
 
 cabecalho_pagina(
@@ -53,8 +53,8 @@ parametros = {
 }
 simulador, comparativo, processos = st.tabs(["Simular documento", "Como era × como fica", "Processos e controles"])
 
-with simulador:
-    referencia = st.date_input("Data de emissão", value=DATA_INICIO_CBS_IBS_2027, format="DD/MM/YYYY", width=220)
+
+def exibir_documento(referencia: date) -> None:
     resultado = calcular_nota_servico(valor_base, referencia, **parametros)
     st.success(str(resultado["regra"]))
     with st.container(horizontal=True, wrap=True, gap="small"):
@@ -84,6 +84,32 @@ with simulador:
         height=275,
         alt="Memória de cálculo da simulação tributária",
     )
+
+
+with simulador:
+    with st.container(horizontal=True, wrap=True, gap="xsmall"):
+        inicio, fim = selecionar_ano_mes(
+            "reforma_emissao", ano_padrao=DATA_INICIO_CBS_IBS_2027.year, mes_padrao=DATA_INICIO_CBS_IBS_2027.month,
+        )
+    if inicio.month == fim.month:
+        exibir_documento(inicio)
+    else:
+        st.caption("Simulação de uma operação com os mesmos parâmetros em cada mês do ano.")
+        colunas = {
+            "pis": "PIS", "cofins": "Cofins", "cbs": "CBS", "ibs": "IBS", "iss": "ISS",
+            "das_ou_outros": "DAS/outros", "credito_cbs": "Crédito CBS", "credito_ibs": "Crédito IBS",
+            "carga_total_simulada": "Carga simulada", "total_documento": "Total do documento",
+        }
+        linhas = []
+        for mes, nome in enumerate(MESES, 1):
+            resultado = calcular_nota_servico(valor_base, date(inicio.year, mes, 1), **parametros)
+            valores = {rotulo: float(resultado[campo]) for campo, rotulo in colunas.items()}
+            linhas.append({"Mês": nome, **valores, "Regra simulada": resultado["regra"]})
+        st.dataframe(
+            pd.DataFrame(linhas).style.format(dict.fromkeys(colunas.values(), moeda_br)),
+            width="stretch", hide_index=True, height=385,
+            alt="Simulações tributárias de janeiro a dezembro com a mesma base por operação",
+        )
 
 with comparativo:
     quadro = comparar_antes_depois(valor_base, **parametros)

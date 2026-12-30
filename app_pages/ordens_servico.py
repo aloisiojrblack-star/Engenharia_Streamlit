@@ -8,7 +8,7 @@ import streamlit as st
 
 from src.formatadores import percentual_br
 from src.metricas import filtrar_periodo, ordens_por_mes, resumo_ordens
-from src.ui import LARGURA_FILTRO_PRINCIPAL, cabecalho_pagina, carregar_base_ou_parar, csv_para_download, selecionar_periodo
+from src.ui import LARGURA_FILTRO_PRINCIPAL, cabecalho_pagina, carregar_base_ou_parar, csv_para_download, selecionar_ano_mes
 
 
 cabecalho_pagina(
@@ -22,7 +22,7 @@ equipes = base["Equipes"]
 mapa_equipes = dict(zip(equipes["equipe_id"], equipes["equipe"], strict=False))
 
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="small", border=True):
-    inicio, fim = selecionar_periodo(ordens, "data_abertura", chave="os_periodo")
+    inicio, fim = selecionar_ano_mes("os")
     equipes_selecionadas = st.multiselect(
         "Equipes",
         options=equipes["equipe_id"].tolist(),

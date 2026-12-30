@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
+from calendar import monthrange
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-from src.configuracao import ARQUIVO_BASE_DEMO
+from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
 from src.dados_streamlit import carregar_base_aplicacao, versao_fonte
 
 
 LARGURA_FILTRO_PRINCIPAL = 310
+MESES = (
+    "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+)
 
 ROTULOS_REGISTROS = {
     "os_id": "OS",
@@ -57,31 +62,32 @@ def carregar_base_ou_parar() -> dict[str, pd.DataFrame]:
         st.stop()
 
 
-def selecionar_periodo(
-    quadro: pd.DataFrame,
-    coluna: str,
-    *,
+def selecionar_ano_mes(
     chave: str,
-    rotulo: str = "Período",
+    *,
+    ultimo_ano: int = PERIODO_FIM.year,
+    ano_padrao: int = PERIODO_FIM.year,
+    mes_padrao: int = 0,
+    posicao: bool = False,
 ) -> tuple[date, date]:
-    """Cria um filtro inclusivo protegido contra seleção incompleta."""
+    """Seleciona um mês civil ou os 12 meses de um ano e retorna datas inclusivas."""
 
-    datas = pd.to_datetime(quadro[coluna], errors="coerce").dropna()
-    minimo = datas.min().date()
-    maximo = datas.max().date()
-    selecionado = st.date_input(
-        rotulo,
-        value=(minimo, maximo),
-        min_value=minimo,
-        max_value=maximo,
-        key=chave,
-        format="DD/MM/YYYY",
-        width=LARGURA_FILTRO_PRINCIPAL,
+    anos = list(range(PERIODO_INICIO.year, ultimo_ano + 1))
+    ano = st.selectbox(
+        "Ano", anos, index=anos.index(ano_padrao), width=95, key=f"{chave}_ano", persist_state="page",
     )
-    if isinstance(selecionado, tuple) and len(selecionado) == 2:
-        return selecionado
-    st.warning("Selecione a data inicial e a data final.")
-    return minimo, maximo
+    ajuda = (
+        "Posição no último dia do mês selecionado, ou em 31/12 para Todos os meses."
+        if posicao else "Todos os meses inclui janeiro a dezembro do ano selecionado."
+    )
+    mes = st.selectbox(
+        "Mês", list(range(13)), index=mes_padrao,
+        format_func=lambda numero: MESES[numero - 1] if numero else "Todos os meses",
+        width=155, key=f"{chave}_mes", help=ajuda, persist_state="page",
+    )
+    inicio = PERIODO_INICIO if posicao else date(ano, mes or 1, 1)
+    mes_final = mes or 12
+    return inicio, date(ano, mes_final, monthrange(ano, mes_final)[1])
 
 
 @st.cache_data(max_entries=2, ttl=900, show_spinner=False)

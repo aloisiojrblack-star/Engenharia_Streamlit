@@ -10,16 +10,13 @@ import streamlit as st
 
 from src.configuracao import ARQUIVO_BASE_DEMO
 from src.parte2_manutencao import ETAPAS_PARTE_2, construir_etapa_parte2
-from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 
 
 st.title("OS e Manutenção Industrial", icon=":material/precision_manufacturing:")
 st.caption("Dados fictícios: backlog, preventiva, confiabilidade, custo e eficácia.")
 
 base = carregar_base_ou_parar()
-ordens = base["Ordens_Servico"]
-data_minima = pd.to_datetime(ordens["data_abertura"]).min().date()
-data_maxima = pd.to_datetime(ordens["data_abertura"]).max().date()
 mapa_etapas = {etapa.codigo: etapa for etapa in ETAPAS_PARTE_2}
 
 with st.container(
@@ -36,15 +33,7 @@ with st.container(
         key="parte2_etapa",
         width=LARGURA_FILTRO_PRINCIPAL,
     )
-    periodo = st.date_input(
-        "Período",
-        value=(data_minima, data_maxima),
-        min_value=data_minima,
-        max_value=data_maxima,
-        format="DD/MM/YYYY",
-        key="parte2_periodo",
-        width=LARGURA_FILTRO_PRINCIPAL,
-    )
+    inicio, fim = selecionar_ano_mes("parte2")
     janela_reincidencia = 30
     if codigo == "P020":
         janela_reincidencia = st.number_input(
@@ -65,11 +54,6 @@ with st.container(
         width="content",
     )
 
-if not isinstance(periodo, tuple) or len(periodo) != 2:
-    st.warning("Selecione a data inicial e a data final.", icon=":material/date_range:")
-    st.stop()
-
-inicio, fim = periodo
 resultado = construir_etapa_parte2(
     base,
     codigo,

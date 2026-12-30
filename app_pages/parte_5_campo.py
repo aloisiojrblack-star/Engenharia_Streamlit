@@ -6,11 +6,10 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.configuracao import PERIODO_FIM, PERIODO_INICIO
 from src.dados import CHAVES_CAMPO
 from src.formatadores import moeda_br
 from src.parte5_campo import ETAPAS_PARTE_5, construir_etapa_parte5, equipes_campo
-from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 
 
 st.title("Campo, Qualidade e Limpeza", icon=":material/groups:")
@@ -29,10 +28,7 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
     equipes = equipes_campo(base, codigo)
     equipe = st.selectbox("Equipe", ["Todas", *equipes], format_func=lambda c: equipes.get(c, "Todas as equipes"),
                           key="parte5_equipe", width=205)
-    intervalo = st.date_input(
-        "Período", value=(PERIODO_INICIO, PERIODO_FIM), min_value=PERIODO_INICIO,
-        max_value=PERIODO_FIM, format="DD/MM/YYYY", key="parte5_periodo", width=LARGURA_FILTRO_PRINCIPAL,
-    )
+    inicio, fim = selecionar_ano_mes("parte5")
     visoes = ["Gráfico", "Registros"]
     if codigo in detalhamentos:
         visoes.append(detalhamentos[codigo])
@@ -41,10 +37,6 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
         key=f"parte5_exibicao_{codigo}" if codigo in detalhamentos else "parte5_exibicao",
     )
 
-if len(intervalo) != 2:
-    st.info("Selecione a data inicial e a data final.")
-    st.stop()
-inicio, fim = intervalo
 equipe_id = None if equipe == "Todas" else equipe
 
 filtros: dict[str, str] = {}

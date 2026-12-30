@@ -226,38 +226,43 @@ def _recorrencia(dados: pd.DataFrame, depois: pd.Timestamp) -> PainelOperacao:
     )
 
 
-def _franquia(base: Base, cadastro: pd.DataFrame, corte: pd.Timestamp) -> PainelOperacao:
-    mes = corte.to_period("M").to_timestamp()
-    depois = corte + UM_DIA
-    franquias = base["Franquias_Suporte_TI"].loc[lambda f: f["competencia"].eq(mes)].merge(
+def _franquia(base: Base, cadastro: pd.DataFrame, inicio: pd.Timestamp, corte: pd.Timestamp) -> PainelOperacao:
+    primeiro_mes = inicio.to_period("M").to_timestamp()
+    ultimo_mes = corte.to_period("M").to_timestamp()
+    chaves = ["sla_ti_id", "competencia"]
+    franquias = base["Franquias_Suporte_TI"].loc[lambda f: f["competencia"].between(primeiro_mes, ultimo_mes)].merge(
         cadastro[["sla_ti_id", "cliente_ficticio", "contrato_id"]], on="sla_ti_id", validate="many_to_one",
     )
     vinculo = base["Chamados_TI"][["chamado_id", "ativo_ti_id"]].merge(
         base["Ativos_Suporte_TI"][["ativo_ti_id", "sla_ti_id"]], on="ativo_ti_id", validate="many_to_one",
     )
-    dados = janela(base["Atendimentos_TI"], "data_atendimento", mes, depois).merge(
+    dados = janela(base["Atendimentos_TI"], "data_atendimento", primeiro_mes, corte + UM_DIA)
+    dados["competencia"] = dados["data_atendimento"].dt.to_period("M").dt.to_timestamp()
+    dados = dados.merge(
         vinculo, on="chamado_id", validate="many_to_one",
-    ).merge(franquias, on="sla_ti_id", validate="many_to_one")
+    ).merge(franquias, on=chaves, validate="many_to_one")
     dados = dados.sort_values(["data_atendimento", "atendimento_ti_id"])
-    depois_lancamento = dados.groupby("sla_ti_id")["minutos_registrados"].cumsum()
+    depois_lancamento = dados.groupby(chaves)["minutos_registrados"].cumsum()
     antes_lancamento = depois_lancamento - dados["minutos_registrados"]
     franquia = dados["minutos_contratados"]
     dados["minutos_excedentes"] = (depois_lancamento - franquia).clip(lower=0) - (antes_lancamento - franquia).clip(lower=0)
-    aprovada = dados["data_aprovacao_excedente"].lt(depois)
+    fim_competencia = (dados["competencia"] + pd.offsets.MonthEnd()).clip(upper=corte)
+    aprovada = dados["data_aprovacao_excedente"].lt(fim_competencia + UM_DIA)
     dados["data_aprovacao_excedente"] = dados["data_aprovacao_excedente"].where(aprovada)
     dados["minutos_pendentes"] = dados["minutos_excedentes"].where(~aprovada, 0)
     medidas = ["minutos_registrados", "minutos_excedentes", "minutos_pendentes"]
-    resumo = franquias.merge(dados.groupby("sla_ti_id")[medidas].sum(), on="sla_ti_id", how="left", validate="one_to_one")
+    resumo = franquias.merge(dados.groupby(chaves)[medidas].sum(), on=chaves, how="left", validate="one_to_one")
     resumo[medidas] = resumo[medidas].fillna(0)
     resumo["horas_contratadas"] = resumo["minutos_contratados"] / 60
     resumo["horas_consumidas"] = resumo["minutos_registrados"] / 60
-    resumo["horas_projetadas"] = (resumo["horas_consumidas"] * corte.days_in_month / corte.day).round(2)
+    fim_competencia = (resumo["competencia"] + pd.offsets.MonthEnd()).clip(upper=corte)
+    resumo["horas_projetadas"] = (resumo["horas_consumidas"] * fim_competencia.dt.days_in_month / fim_competencia.dt.day).round(2)
     resumo["horas_saldo_projetado"] = (resumo["horas_contratadas"] - resumo["horas_projetadas"]).round(2)
-    resumo["horas_excedentes_pendentes"] = (resumo["minutos_pendentes"] / 60).round(2)
+    resumo["horas_excedentes_pendentes"] = resumo["minutos_pendentes"] / 60
     campos = ["competencia", "contrato_id", "cliente_ficticio", "horas_contratadas", "horas_consumidas", "horas_projetadas",
               "horas_saldo_projetado", "horas_excedentes_pendentes"]
     detalhe = dados.loc[dados["minutos_pendentes"].gt(0),
-                        ["atendimento_ti_id", "chamado_id", "contrato_id", "cliente_ficticio", "data_atendimento",
+                        ["competencia", "atendimento_ti_id", "chamado_id", "contrato_id", "cliente_ficticio", "data_atendimento",
                          "minutos_registrados", "minutos_excedentes", "minutos_pendentes"]]
     return PainelOperacao(
         resumo[campos].sort_values("horas_saldo_projetado"),
@@ -269,7 +274,7 @@ def _franquia(base: Base, cadastro: pd.DataFrame, corte: pd.Timestamp) -> Painel
          ("Horas excedentes a aprovar", numero_br(resumo["minutos_pendentes"].sum() / 60, 1))),
         "Franquia de suporte e projeção por cliente",
         "A projeção extrapola as horas consumidas pelo ritmo de dias corridos do mês até o corte. "
-        "O excedente de cada atendimento é apurado em ordem de registro e só é aprovado se a decisão ocorreu até o corte.",
+        "A franquia é apurada por contrato e competência, incluindo aprovações até o fechamento de cada mês ou data de corte.",
         "horas", detalhe,
     )
 
@@ -284,7 +289,7 @@ def construir_etapa_suporte(
         raise ValueError("O início deve anteceder o fim.")
     cadastro = _cadastro_suporte(base, contrato_id)
     if codigo == "P080":
-        return _franquia(base, cadastro, ate)
+        return _franquia(base, cadastro, de, ate)
     depois = ate + UM_DIA
     dados = _chamados_no_corte(base, cadastro, de, depois)
     for coluna, filtro in [

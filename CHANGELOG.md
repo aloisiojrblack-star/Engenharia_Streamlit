@@ -4,8 +4,10 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Substitui o filtro de período por Ano e Mês nos painéis e no simulador tributário. Inclui o ano completo na opção Todos os meses e mantém a franquia de suporte apurada por competência.
+- Reduz o banner da Diretoria em 25%, posiciona Apresentação ao lado de Exibição e ajusta a altura do gráfico e dos registros para a tela de computador.
 - Adapta a interface para celular e tablet com alvos de toque maiores, indicadores em duas colunas no celular, filtros que quebram em novas linhas e calendário da escala com rolagem interna.
-- Atualiza o nome público para **Engenharia e Gestão Estratégica**, posiciona o título acima do menu lateral e exibe o banner na página inicial em 70% da largura disponível, com as proporções originais.
+- Atualiza o nome público para **Engenharia e Gestão Estratégica**, posiciona o título acima do menu lateral e exibe o banner na página inicial.
 - Reorganiza a Escala 5x2, com quatro visões principais, ajuda por botão e recursos de treinamento abaixo do painel. As visões complementares ficam disponíveis por configuração.
 - Permite revisar e confirmar o remanejamento de um turno entre obras, com validação da cobertura de origem e atualização conjunta das duas escalas.
 - Restringe as revisões antigas das obras às semanas efetivamente alteradas e mostra as folgas do ciclo separadas dos X visíveis no calendário e nos downloads.

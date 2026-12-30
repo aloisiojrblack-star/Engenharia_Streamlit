@@ -11,7 +11,7 @@ from src.formatadores import moeda_br
 from src.parte8_comum import ETAPAS_PARTE_8
 from src.parte8_locacao import construir_etapa_locacao, simular_reserva
 from src.parte8_suporte import construir_etapa_suporte
-from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro
+from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 
 
 st.title("Locação e Suporte de TI", icon=":material/construction:")
@@ -30,28 +30,11 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
     )
     locacao = ETAPAS_PARTE_8[codigo].numero <= 75
     if codigo == "P071":
-        inicio = PERIODO_INICIO
-        fim = st.date_input("Posição em", PERIODO_FIM, min_value=PERIODO_INICIO, max_value=PERIODO_FIM,
-                            format="DD/MM/YYYY", key="parte8_posicao", width=165)
-    elif codigo == "P080":
-        meses = sorted(base["Franquias_Suporte_TI"]["competencia"].dt.date.unique(), reverse=True)
-        inicio = st.selectbox("Competência", meses, format_func=lambda m: m.strftime("%m/%Y"), key="parte8_mes", width=130)
-        ultimo = min((pd.Timestamp(inicio) + pd.offsets.MonthEnd()).date(), PERIODO_FIM)
-        fim = st.date_input("Posição em", ultimo, min_value=inicio, max_value=ultimo,
-                            format="DD/MM/YYYY", key=f"parte8_corte_{inicio:%Y%m}", width=165)
+        inicio, fim = selecionar_ano_mes("parte8_posicao", posicao=True)
+    elif codigo == "P073":
+        inicio, fim = selecionar_ano_mes("parte8_agenda", ultimo_ano=horizonte.year)
     else:
-        agenda = codigo == "P073"
-        mes_seguinte = (pd.Timestamp(PERIODO_FIM) + pd.offsets.MonthEnd()).date()
-        valor = (PERIODO_FIM.replace(day=1), mes_seguinte) if agenda else (PERIODO_INICIO, PERIODO_FIM)
-        intervalo = st.date_input(
-            "Janela da agenda" if agenda else "Período", valor, min_value=PERIODO_INICIO,
-            max_value=horizonte if agenda else PERIODO_FIM, format="DD/MM/YYYY",
-            key="parte8_agenda" if agenda else "parte8_periodo", width=LARGURA_FILTRO_PRINCIPAL,
-        )
-        if len(intervalo) != 2:
-            st.info("Selecione o início e o fim do período.")
-            st.stop()
-        inicio, fim = intervalo
+        inicio, fim = selecionar_ano_mes("parte8")
     modos = ["Gráfico", "Registros"]
     if codigo in detalhes:
         modos.append(detalhes[codigo])
@@ -61,6 +44,10 @@ with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="
 
 filtros = {}
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="xsmall"):
+    if codigo == "P080" and inicio.month == fim.month:
+        with st.popover("Simular corte no mês", icon=":material/event:"):
+            fim = st.date_input("Data de corte", fim, min_value=inicio, max_value=fim,
+                                format="DD/MM/YYYY", key=f"parte8_franquia_corte_{inicio:%Y%m}")
     with st.popover("Filtros", icon=":material/filter_list:"):
         if locacao:
             frota = base["Frota_Locacao"]

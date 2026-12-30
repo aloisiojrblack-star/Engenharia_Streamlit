@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src.configuracao import BANNER_APLICATIVO, NOME_APLICATIVO, RAIZ_PROJETO
+from src.configuracao import NOME_APLICATIVO, RAIZ_PROJETO
 from src.navegacao_engenharia import organizar_menu
 from src.ui_acessos import mostrar_sessao, perfil_atual
 
@@ -36,8 +36,8 @@ with st.sidebar:
                 st.page_link(pagina, width="stretch")
 mostrar_sessao(perfil, banco, identidade)
 if navegacao.url_path == "":
-    with st.container(key="banner_inicio"):
-        st.image(BANNER_APLICATIVO, width="stretch",
-                 alt="Capacete, plantas e indicadores de engenharia com uma instalação industrial ao fundo.")
-navegacao.run()
+    with st.container(key="diretoria_inicio", gap="small"):
+        navegacao.run()
+else:
+    navegacao.run()
 

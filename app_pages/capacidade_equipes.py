@@ -8,7 +8,7 @@ import streamlit as st
 
 from src.formatadores import numero_br, percentual_br
 from src.metricas import capacidade_equipes
-from src.ui import LARGURA_FILTRO_PRINCIPAL, cabecalho_pagina, carregar_base_ou_parar, csv_para_download, selecionar_periodo
+from src.ui import LARGURA_FILTRO_PRINCIPAL, cabecalho_pagina, carregar_base_ou_parar, csv_para_download, selecionar_ano_mes
 
 
 cabecalho_pagina(
@@ -20,7 +20,7 @@ base = carregar_base_ou_parar()
 capacidade = capacidade_equipes(base["Apontamentos"], base["Escala_Equipes"], base["Equipes"])
 
 with st.container(horizontal=True, wrap=True, vertical_alignment="bottom", gap="small", border=True):
-    inicio, fim = selecionar_periodo(capacidade, "mes", chave="capacidade_periodo")
+    inicio, fim = selecionar_ano_mes("capacidade")
     escolhidas = st.multiselect(
         "Equipes",
         options=sorted(capacidade["equipe"].dropna().unique()),
