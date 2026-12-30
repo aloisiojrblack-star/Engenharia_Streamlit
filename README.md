@@ -7,8 +7,6 @@
 <p align="center">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&amp;logoColor=white" alt="Python 3.11 e 3.12"></a>
   <a href="https://streamlit.io/"><img src="https://img.shields.io/badge/Streamlit-1.66.1-FF4B4B?logo=streamlit&amp;logoColor=white" alt="Streamlit 1.66.1"></a>
-  <a href="docs/CATALOGO_100_DASHBOARDS.md"><img src="https://img.shields.io/badge/cat%C3%A1logo-100%20etapas-17324D" alt="100 etapas no catálogo"></a>
-  <a href="docs/VALIDACAO_TESTES.md"><img src="https://img.shields.io/badge/testes-186%20aprovados-287A55" alt="186 testes aprovados na validação local"></a>
 </p>
 
 <p align="center">
@@ -46,9 +44,8 @@
 17. [Testes e qualidade](#testes-e-qualidade)
 18. [Publicação no GitHub e no Streamlit](#publicação-no-github-e-no-streamlit)
 19. [Limitações e próximos passos](#limitações-e-próximos-passos)
-20. [Referências de desenvolvimento](#referências-de-desenvolvimento)
-21. [Documentação complementar](#documentação-complementar)
-22. [Autoria e contribuições](#autoria-e-contribuições)
+20. [Documentação complementar](#documentação-complementar)
+21. [Autoria e contribuições](#autoria-e-contribuições)
 
 ---
 
@@ -82,10 +79,8 @@ Os painéis usam **Ano** e **Mês**. **Todos os meses** abrange janeiro a dezemb
 
 ## Principais resultados
 
-- **100 etapas** em dez painéis temáticos, além das visões de Ordens de Serviço Gerais, Capacidade das Equipes e das duas simulações.
 - **960 ordens de serviço** na base auditada. O painel geral inclui serviços sem ativo cadastrado.
 - **Dois canteiros** com cobertura semanal de segunda a domingo, incluindo exemplos de férias, plantões e remanejamentos.
-- **186 testes automatizados aprovados** na última validação funcional local registrada. [Evidências e protocolo de validação](docs/VALIDACAO_TESTES.md)
 
 ## Evolução do projeto
 
@@ -114,8 +109,6 @@ O histórico registra as mudanças entregues e os incrementos em preparação. [
 | P081–P090 | [Finanças e Rentabilidade](docs/PARTE_9_FINANCAS_RENTABILIDADE.md) | Margem contratual, recebíveis, caixa, cenários e desvios |
 | P091–P100 | [Dados e Automações](docs/PARTE_10_DADOS_AUTOMACOES.md) · Admin | Modelo, remessas, atualização incremental, alertas e reconciliação |
 
-O catálogo descreve as cem etapas. A matriz de cobertura relaciona os painéis às 16 atividades empresariais do cenário. [Catálogo P001–P100](docs/CATALOGO_100_DASHBOARDS.md) · [Cobertura de atividades](docs/COBERTURA_ATIVIDADES.md)
-
 ## Roteiro de demonstração
 
 1. Abra **Diretoria e Contratos → P001**. Selecione um ano e um mês e alterne entre **Gráfico** e **Registros** para conferir receita, margem e atrasos.
@@ -130,19 +123,11 @@ O botão **Apresentação** fica ao lado de **Exibição**. Escolha o mês de fe
 
 ## Escala de Trabalho 5x2
 
-Abra **Simulações 2027 → Escala 5x2**. O menu **Organizar Escalas** reúne consulta, ajustes, pessoas e ocorrências e salário-hora. A consulta permite escolher a semana de segunda a domingo ou o mês e baixar a grade, os horários, as folgas por semana ou o calendário individual em **PDF** ou **Excel (XLSX)**.
+Planejamento semanal e mensal por equipe, com validação da cobertura e prévia das alterações antes de salvar.
 
-1. Escolha a equipe ou o canteiro e selecione o período.
-2. Monte a escala manualmente, em lote ou com a geração automática. Também é possível trocar dias, registrar um plantão em feriado ou remanejar um turno entre obras.
-3. Clique em **Revisar** para comparar o antes e o depois. Confira cobertura, folgas, horários e cotas de domingo quando aplicável. Confirme para registrar a revisão.
+Abra **Simulações 2027 → Escala 5x2**. Em **Ajustar Escala**, monte a escala manualmente ou gere uma proposta automática. Revise folgas, trocas e plantões antes de confirmar.
 
-O calendário distingue sábados, domingos, feriados, folgas e ocorrências. Nos dois canteiros com oito pessoas cada, a referência de folgas planejadas é **2, 2, 2, 2, 2, 2 e 4** de segunda a domingo. Férias, afastamentos e feriados aparecem com situação própria. A proposta automática considera as restrições de cada pessoa e a cobertura da equipe.
-
-O iniciador local do Windows guarda as revisões em SQLite. Na demonstração hospedada, as alterações ficam na sessão do visitante. As vigências, os horários de obra e escritório e os exemplos de férias, licenças e treinamentos estão no guia do cenário. [Guia da Escala 5x2](docs/ESCALA_5X2.md) · [Manual ilustrado em PDF](output/pdf/manual_escala_5x2.pdf) · [Calendário de feriados 2027–2028 em PDF](output/pdf/calendario_feriados_2027_2028.pdf)
-
-### Reutilização em outros projetos
-
-A skill `escala-5x2` reúne implantação, contrato de dados, permissões e testes de aceite para adaptar a guia a outras empresas. Ela inclui exemplos para canteiros, lojas, supermercados e padarias. [Skill reutilizável](skills/escala-5x2/SKILL.md) · [Implantação técnica](skills/escala-5x2/references/implantacao.md) · [Modelo de perfil de empresa](skills/escala-5x2/assets/perfil-empresa.exemplo.toml)
+Em **Consultar Escala**, confira horários, folgas, feriados e afastamentos e baixe a escala em **PDF** ou **Excel (XLSX)**. [Manual ilustrado](output/pdf/manual_escala_5x2.pdf) · [Calendário de feriados 2027–2028](output/pdf/calendario_feriados_2027_2028.pdf)
 
 ## Reforma tributária 2027
 
@@ -201,7 +186,6 @@ Engenharia_Streamlit/
 ├── supabase/migrations/                    # esquema de permissões
 ├── tests/                                 # testes de regras e interface
 ├── docs/                                  # guias técnicos e roteiros
-├── skills/escala-5x2/                     # guia reutilizável
 ├── .streamlit/config.toml                 # tema e configuração do Streamlit
 └── Projeto_Engenharia.ipynb                # exploração dos dados e indicadores
 ```
@@ -250,7 +234,7 @@ Use [VALIDAR_ANTES_PUBLICAR.cmd](VALIDAR_ANTES_PUBLICAR.cmd) para conferir sinta
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-A última validação funcional registrou **186 testes aprovados** e conferência local dos filtros mensais e da Diretoria em larguras de PC, notebook e iPhone emulado. A documentação distingue essa validação de testes em aparelhos físicos e da conferência após a implantação. [Evidências e checklist](docs/VALIDACAO_TESTES.md)
+O guia reúne as evidências locais e o roteiro de conferência em dispositivos e após a publicação. [Evidências e checklist](docs/VALIDACAO_TESTES.md)
 
 ## Publicação no GitHub e no Streamlit
 
@@ -270,12 +254,6 @@ O roteiro parte da validação local, passa pelo commit e pelo **Push origin** n
 - O aplicativo cobre análise e simulação. Emissão fiscal, folha, controle de ponto e gestão transacional exigem sistemas próprios.
 - Os indicadores descrevem a operação sintética. Para uso profissional, valide as métricas, os contratos de dados e as premissas fiscais e trabalhistas da empresa.
 - A homologação de um ambiente operacional com Supabase é uma etapa futura. Ela inclui migrações, controle de acesso, importação reconciliada e teste de restauração. [Preparação do banco](docs/GITHUB_PUBLICACAO.md#9-etapa-futura-de-banco-de-dados)
-
-## Referências de desenvolvimento
-
-O `PADRAO_INICIAL_PROJETOS_PYTHON_JUPYTER_STREAMLIT_V3.md` e o `README.md` do Projeto Precificação orientam os incrementos de Engenharia. O padrão V3 define as etapas, a separação de ambientes e as evidências de entrega. O README de Precificação serve de referência para instalação, demonstração e publicação.
-
-A organização deste README segue o modelo do People Analytics 360. As regras e as evidências de Engenharia são registradas nos documentos deste repositório.
 
 ## Documentação complementar
 
