@@ -4,6 +4,7 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Reorganiza o README de portfólio com banner, índice navegável, roteiro de demonstração e links para a documentação técnica.
 - Substitui o filtro de período por Ano e Mês nos painéis e no simulador tributário. Inclui o ano completo na opção Todos os meses e mantém a franquia de suporte apurada por competência.
 - Reduz o banner da Diretoria em 25%, posiciona Apresentação ao lado de Exibição e ajusta a altura do gráfico e dos registros para a tela de computador.
 - Adapta a interface para celular e tablet com alvos de toque maiores, indicadores em duas colunas no celular, filtros que quebram em novas linhas e calendário da escala com rolagem interna.
