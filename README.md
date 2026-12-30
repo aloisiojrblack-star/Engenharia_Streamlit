@@ -15,8 +15,7 @@
 
 <p align="center">
   <a href="#como-executar-no-windows">Executar localmente</a> ·
-  <a href="#roteiro-de-demonstração">Roteiro de demonstração</a> ·
-  <a href="docs/CATALOGO_100_DASHBOARDS.md">Catálogo P001–P100</a>
+  <a href="#roteiro-de-demonstração">Roteiro de demonstração</a>
 </p>
 
 > **Projeto de portfólio** · A demonstração utiliza exclusivamente dados fictícios. As consultas, simulações e exportações do repositório partem dessa base.

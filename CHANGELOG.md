@@ -4,6 +4,7 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Retira o atalho para o catálogo da abertura do README.
 - Resume a seção de testes no README e reúne os comandos de verificação no guia técnico de validação.
 - Simplifica o README para apresentação no portfólio e resume o fluxo da Escala 5x2.
 - Reorganiza o README de portfólio com banner, índice navegável, roteiro de demonstração e links para a documentação técnica.
