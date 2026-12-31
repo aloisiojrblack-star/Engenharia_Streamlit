@@ -112,6 +112,8 @@ Na revisão responsiva, as 13 guias públicas foram abertas no Chrome em perfis 
 
 Na revisão dos filtros de Ano e Mês, os 186 testes passaram. Em Chrome local, a seleção de um mês e do ano completo foi verificada nas 12 guias atualizadas. Na Diretoria, a troca entre Gráfico, Registros e Apresentação preservou o recorte. Gráfico e Registros couberam sem rolagem da página em 1280 × 720, 1366 × 768 e 1920 × 1080. As dez etapas da Diretoria também foram conferidas em uma janela de 1366 × 680. A navegação mensal foi conferida em iPhone 13 emulado.
 
+Na revisão dos painéis compactos, 56 testes passaram. Em Chrome local, as visões Gráfico e Registros de Ordens de Serviço Gerais e Capacidade das Equipes couberam sem rolagem da página em 1280 × 720, 1366 × 680 e 1920 × 1080. Os controles também foram conferidos em iPhone emulado. A validação reabriu os cinco arquivos XLSX baixados, incluindo Registros, Lançamentos e Comparação mensal de Finanças.
+
 ## Antes de publicar
 
 Com o ambiente virtual instalado, execute o comando abaixo no PowerShell, na raiz do projeto.

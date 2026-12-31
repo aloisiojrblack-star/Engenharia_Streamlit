@@ -3,9 +3,10 @@
 import altair as alt
 import streamlit as st
 
+from src.exportacao_excel import MOEDA_XLSX, PERCENTUAL_XLSX
 from src.formatadores import moeda_br, numero_br, percentual_br
 from src.parte9_financas import INDICADORES_ANUAIS, comparar_anos_financeiros
-from src.ui import csv_para_download
+from src.ui import baixar_excel
 
 
 MESES = ("Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez")
@@ -44,7 +45,16 @@ def exibir_comparacao_financeira(base, **filtros) -> None:
         estilo = registros.style.format({rotulos["valor_2027"]: formata, rotulos["valor_2028"]: formata,
                                          rotulos["variacao"]: formata_delta, rotulos["variacao_pct"]: percentual_br}, na_rep="—")
         st.dataframe(estilo, hide_index=True, height=340, alt="Valores de 2027 e 2028 e classificação por mês")
-        st.download_button("Baixar comparação mensal", csv_para_download(registros), "comparacao_2027_2028.csv", "text/csv")
+        formato_valor = PERCENTUAL_XLSX if percentual else MOEDA_XLSX
+        baixar_excel(
+            registros, "comparacao_2027_2028", "Comparação mensal", rotulo="Baixar comparação mensal (XLSX)",
+            formatos={
+                rotulos["valor_2027"]: formato_valor,
+                rotulos["valor_2028"]: formato_valor,
+                rotulos["variacao"]: '0.00 "p.p."' if percentual else MOEDA_XLSX,
+                rotulos["variacao_pct"]: PERCENTUAL_XLSX,
+            },
+        )
         return
 
     dados["anterior_texto"] = dados["valor_2027"].map(formata, na_action="ignore").fillna("—")

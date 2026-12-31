@@ -35,8 +35,8 @@ with st.sidebar:
             for pagina in itens:
                 st.page_link(pagina, width="stretch")
 mostrar_sessao(perfil, banco, identidade)
-if navegacao.url_path == "":
-    with st.container(key="diretoria_inicio", gap="small"):
+if navegacao.url_path in {"", "ordens_servico", "capacidade_equipes"}:
+    with st.container(key="painel_compacto", gap="small"):
         navegacao.run()
 else:
     navegacao.run()

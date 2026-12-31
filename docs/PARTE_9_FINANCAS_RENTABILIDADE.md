@@ -1,6 +1,6 @@
 # Parte 9 — Finanças, rentabilidade e tomada de decisão
 
-Abra **Finanças e Rentabilidade** no menu lateral. Selecione a etapa e alterne entre **Gráfico**, **Registros** e a visão de detalhe disponível. O CSV acompanha o recorte exibido e, no simulador, inclui as premissas.
+Abra **Finanças e Rentabilidade** no menu lateral. Selecione a etapa e alterne entre **Gráfico**, **Registros** e a visão de detalhe disponível. Use **Baixar Excel (XLSX)** em **Registros** e **Lançamentos**. Em **2027 × 2028 → Registros**, use **Baixar comparação mensal (XLSX)**. Os arquivos acompanham os filtros aplicados. A exportação do simulador inclui as premissas.
 
 | Código | Etapa | Regra de cálculo |
 |---|---|---|

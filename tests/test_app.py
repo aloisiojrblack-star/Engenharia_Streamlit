@@ -99,6 +99,7 @@ def test_parte_9_comparacao_anual_exibe_graficos_e_tabela_dos_12_meses():
     assert not app.exception and app.get("vega_lite_chart")
     app.segmented_control(key="parte9_vista_anual").select("Registros").run(timeout=30)
     assert not app.exception and app.download_button
+    assert app.download_button[0].label == "Baixar comparação mensal (XLSX)"
     tabela = app.dataframe[0].value
     assert len(tabela) == 12 and tabela.iloc[-1]["Mês"] == "Dez"
     assert "Variação (p.p.)" in tabela
@@ -248,6 +249,9 @@ def test_simulacao_tributaria_anual_mostra_transicao_mes_a_mes():
 def test_ordens_filtra_fevereiro_bissexto_e_ano_completo():
     app = AppTest.from_file(RAIZ / "app_pages" / "ordens_servico.py").run(timeout=25)
     assert "Todos os meses" in app.selectbox(key="os_mes").options
+    assert app.get("vega_lite_chart") and not app.dataframe
+    app.segmented_control(key="os_exibicao").select("Registros").run(timeout=25)
+    assert app.download_button[0].label == "Baixar Excel (XLSX)"
     anual = app.dataframe[0].value
     app.selectbox(key="os_mes").select(2).run(timeout=25)
     assert not app.exception

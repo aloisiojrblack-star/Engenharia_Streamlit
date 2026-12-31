@@ -6,10 +6,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from src.exportacao_excel import MOEDA_XLSX, PERCENTUAL_XLSX
 from src.formatadores import moeda_br
 from src.parte9_caixa import parametro_fin
 from src.parte9_financas import ATIVIDADES_MIX, ETAPAS_PARTE_9, PremissasCenario, construir_etapa_financas
-from src.ui import LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
+from src.ui import baixar_excel, LARGURA_FILTRO_PRINCIPAL, carregar_base_ou_parar, csv_para_download, rotulo_registro, selecionar_ano_mes
 from src.ui_comparacao_financeira import exibir_comparacao_financeira
 
 
@@ -218,7 +219,15 @@ else:
     exportar = exibido
     if codigo == "P089":
         exportar = exibido.assign(**{f"premissa_{c}_pct": v for c, v in asdict(filtros["cenario"]).items()})
-    st.download_button("Baixar CSV", csv_para_download(exportar), f"{codigo.lower()}_financas.csv", "text/csv",
-                       icon=":material/download:", on_click="ignore")
+    if modo in {"Registros", "Lançamentos"}:
+        formatos_excel = dict.fromkeys(formatos, MOEDA_XLSX)
+        formatos_excel.update({coluna: PERCENTUAL_XLSX for coluna in exportar if coluna.endswith("_pct")})
+        if "competencia" in exportar:
+            formatos_excel["competencia"] = "mm/yyyy"
+        sufixo = "registros" if modo == "Registros" else "lancamentos"
+        baixar_excel(exportar, f"{codigo.lower()}_{sufixo}", modo, formatos=formatos_excel)
+    else:
+        st.download_button("Baixar CSV", csv_para_download(exportar), f"{codigo.lower()}_financas.csv", "text/csv",
+                           icon=":material/download:", on_click="ignore")
 
 st.caption(f"Posição em {fim:%d/%m/%Y}" if por_posicao else f"Recorte de {inicio:%d/%m/%Y} a {fim:%d/%m/%Y}")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from calendar import monthrange
 from datetime import date
+from functools import partial
 from pathlib import Path
 
 import pandas as pd
@@ -11,6 +12,7 @@ import streamlit as st
 
 from src.configuracao import ARQUIVO_BASE_DEMO, PERIODO_FIM, PERIODO_INICIO
 from src.dados_streamlit import carregar_base_aplicacao, versao_fonte
+from src.exportacao_excel import MIME_XLSX, tabela_xlsx
 
 
 LARGURA_FILTRO_PRINCIPAL = 310
@@ -107,4 +109,15 @@ def csv_para_download(quadro: pd.DataFrame) -> bytes:
     """Gera CSV em UTF-8 com BOM, amigável ao Excel em português."""
 
     return quadro.to_csv(index=False, sep=";").encode("utf-8-sig")
+
+
+def baixar_excel(
+    quadro: pd.DataFrame, nome: str, aba: str, *,
+    rotulo: str = "Baixar Excel (XLSX)", formatos: dict[str, str] | None = None,
+) -> None:
+    """Baixa o recorte exibido como planilha do Excel."""
+    st.download_button(
+        rotulo, partial(tabela_xlsx, quadro, aba, formatos), f"{nome}.xlsx", MIME_XLSX,
+        icon=":material/download:", on_click="ignore",
+    )
 

@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste projeto serão registradas aqui.
 
 ## [Não publicado]
 
+- Centraliza Apresentação abaixo do título da Diretoria e compacta Ordens de Serviço Gerais e Capacidade das Equipes em visões de Gráfico e Registros.
+- Exporta para Excel os registros de Ordens e Capacidade, os registros e lançamentos de Finanças e a comparação mensal.
 - Adiciona a versão HTML do README para GitHub Pages, com o banner e as cores do aplicativo.
 - Retira o atalho para o catálogo da abertura do README.
 - Resume a seção de testes no README e reúne os comandos de verificação no guia técnico de validação.

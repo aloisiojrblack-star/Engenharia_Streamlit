@@ -352,13 +352,13 @@
 <h2 id="roteiro-de-demonstracao">Roteiro de demonstração</h2>
 <ol>
 <li>Abra <strong>Diretoria e Contratos → P001</strong>. Selecione um ano e um mês e alterne entre <strong>Gráfico</strong> e <strong>Registros</strong> para conferir receita, margem e atrasos.</li>
-<li>Vá a <strong>Ordens de Serviço Gerais</strong> para consultar a fila. Em <strong>Capacidade das Equipes</strong>, compare as horas disponíveis, trabalhadas e faturáveis.</li>
-<li>Abra <strong>Finanças e Rentabilidade → P081 → 2027 × 2028</strong>. Use <strong>Variações</strong> para comparar o mesmo mês dos dois anos e <strong>Registros</strong> para conferir os valores.</li>
+<li>Vá a <strong>Ordens de Serviço Gerais</strong> para consultar a fila. Em <strong>Capacidade das Equipes</strong>, compare as horas disponíveis, trabalhadas e faturáveis. Nos dois painéis, alterne entre <strong>Gráfico</strong> e <strong>Registros</strong> e baixe o recorte em Excel na visão de registros.</li>
+<li>Abra <strong>Finanças e Rentabilidade → P081 → 2027 × 2028</strong>. Use <strong>Variações</strong> para comparar o mesmo mês dos dois anos e <strong>Registros</strong> para conferir e baixar a comparação em Excel.</li>
 <li>Em <strong>Escala 5x2 → Consultar Escala</strong>, escolha uma equipe e abra <strong>Calendário individual</strong>. Deslize pela grade e baixe a consulta em PDF ou Excel.</li>
 <li>Em <strong>Reforma tributária 2027 → Simular documento</strong>, escolha <strong>Todos os meses</strong> para acompanhar, mês a mês, a transição adotada no cenário.</li>
 </ol>
 <h3 id="apresentacao-mensal-da-diretoria">Apresentação mensal da Diretoria</h3>
-<p>O botão <strong>Apresentação</strong> fica ao lado de <strong>Exibição</strong>. Escolha o mês de fechamento para consultar dez indicadores, comparar com o mês anterior e ver a tendência de até três meses. A visão <strong>Decisões</strong> reúne até três prioridades com área sugerida e próxima ação. O relatório está disponível em <strong>PDF</strong> e <strong>PowerPoint</strong>. <a href="https://github.com/aloisiojrblack-star/Engenharia_Streamlit/blob/main/docs/APRESENTACAO_DIRETORIA.md">Método do fechamento executivo</a></p>
+<p>O botão <strong>Apresentação</strong> fica centralizado abaixo do título <strong>Diretoria e Contratos</strong>. Escolha o mês de fechamento para consultar dez indicadores, comparar com o mês anterior e ver a tendência de até três meses. A visão <strong>Decisões</strong> reúne até três prioridades com área sugerida e próxima ação. O relatório está disponível em <strong>PDF</strong> e <strong>PowerPoint</strong>. <a href="https://github.com/aloisiojrblack-star/Engenharia_Streamlit/blob/main/docs/APRESENTACAO_DIRETORIA.md">Método do fechamento executivo</a></p>
 <h2 id="escala-de-trabalho-5x2">Escala de Trabalho 5x2</h2>
 <p>Planejamento semanal e mensal por equipe, com validação da cobertura e prévia das alterações antes de salvar.</p>
 <p>Abra <strong>Simulações 2027 → Escala 5x2</strong>. Em <strong>Ajustar Escala</strong>, monte a escala manualmente ou gere uma proposta automática. Revise folgas, trocas e plantões antes de confirmar.</p>
@@ -368,7 +368,7 @@
 <p>Em <strong>Como era × como fica</strong>, a mesma operação é comparada em valores e em variação percentual. <strong>Processos e controles</strong> reúne exemplos de tratamento de documentos e créditos de fornecedores. As datas, as alíquotas e as hipóteses de notas, recibos e folha estão descritas no guia. <a href="https://github.com/aloisiojrblack-star/Engenharia_Streamlit/blob/main/docs/REFORMA_TRIBUTARIA_2027.md">Premissas do simulador tributário</a></p>
 <h2 id="seguranca-privacidade-e-exportacoes">Segurança, privacidade e exportações</h2>
 <ul>
-<li>A demonstração utiliza a planilha fictícia versionada. As exportações de registros em CSV, os relatórios da Diretoria e os arquivos de escala são gerados a partir desses dados.</li>
+<li>A demonstração utiliza a planilha fictícia versionada. As exportações em Excel e CSV, os relatórios da Diretoria e os arquivos de escala são gerados a partir desses dados.</li>
 <li><strong>Dados e Automações</strong> e <strong>Acessos</strong> exigem perfil Admin. <strong>Integridade da Base</strong> também está disponível para Desenvolvedor. O controle de acesso é verificado no servidor, inclusive na entrada por URL direta.</li>
 <li>Quando configurados, o provedor OIDC autentica a identidade e o PostgreSQL do Supabase guarda os vínculos de acesso. A planilha da demonstração continua como fonte dos painéis.</li>
 <li>Credenciais, arquivos de produção e dados pessoais ficam fora do Git. Integrações corporativas exigem autorização, ambiente separado e ferramentas de IA aprovadas pela organização.</li>

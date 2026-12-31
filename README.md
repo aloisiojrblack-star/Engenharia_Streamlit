@@ -111,14 +111,14 @@ O histórico registra as mudanças entregues e os incrementos em preparação. [
 ## Roteiro de demonstração
 
 1. Abra **Diretoria e Contratos → P001**. Selecione um ano e um mês e alterne entre **Gráfico** e **Registros** para conferir receita, margem e atrasos.
-2. Vá a **Ordens de Serviço Gerais** para consultar a fila. Em **Capacidade das Equipes**, compare as horas disponíveis, trabalhadas e faturáveis.
-3. Abra **Finanças e Rentabilidade → P081 → 2027 × 2028**. Use **Variações** para comparar o mesmo mês dos dois anos e **Registros** para conferir os valores.
+2. Vá a **Ordens de Serviço Gerais** para consultar a fila. Em **Capacidade das Equipes**, compare as horas disponíveis, trabalhadas e faturáveis. Nos dois painéis, alterne entre **Gráfico** e **Registros** e baixe o recorte em Excel na visão de registros.
+3. Abra **Finanças e Rentabilidade → P081 → 2027 × 2028**. Use **Variações** para comparar o mesmo mês dos dois anos e **Registros** para conferir e baixar a comparação em Excel.
 4. Em **Escala 5x2 → Consultar Escala**, escolha uma equipe e abra **Calendário individual**. Deslize pela grade e baixe a consulta em PDF ou Excel.
 5. Em **Reforma tributária 2027 → Simular documento**, escolha **Todos os meses** para acompanhar, mês a mês, a transição adotada no cenário.
 
 ### Apresentação mensal da Diretoria
 
-O botão **Apresentação** fica ao lado de **Exibição**. Escolha o mês de fechamento para consultar dez indicadores, comparar com o mês anterior e ver a tendência de até três meses. A visão **Decisões** reúne até três prioridades com área sugerida e próxima ação. O relatório está disponível em **PDF** e **PowerPoint**. [Método do fechamento executivo](docs/APRESENTACAO_DIRETORIA.md)
+O botão **Apresentação** fica centralizado abaixo do título **Diretoria e Contratos**. Escolha o mês de fechamento para consultar dez indicadores, comparar com o mês anterior e ver a tendência de até três meses. A visão **Decisões** reúne até três prioridades com área sugerida e próxima ação. O relatório está disponível em **PDF** e **PowerPoint**. [Método do fechamento executivo](docs/APRESENTACAO_DIRETORIA.md)
 
 ## Escala de Trabalho 5x2
 
@@ -136,7 +136,7 @@ Em **Como era × como fica**, a mesma operação é comparada em valores e em va
 
 ## Segurança, privacidade e exportações
 
-- A demonstração utiliza a planilha fictícia versionada. As exportações de registros em CSV, os relatórios da Diretoria e os arquivos de escala são gerados a partir desses dados.
+- A demonstração utiliza a planilha fictícia versionada. As exportações em Excel e CSV, os relatórios da Diretoria e os arquivos de escala são gerados a partir desses dados.
 - **Dados e Automações** e **Acessos** exigem perfil Admin. **Integridade da Base** também está disponível para Desenvolvedor. O controle de acesso é verificado no servidor, inclusive na entrada por URL direta.
 - Quando configurados, o provedor OIDC autentica a identidade e o PostgreSQL do Supabase guarda os vínculos de acesso. A planilha da demonstração continua como fonte dos painéis.
 - Credenciais, arquivos de produção e dados pessoais ficam fora do Git. Integrações corporativas exigem autorização, ambiente separado e ferramentas de IA aprovadas pela organização.

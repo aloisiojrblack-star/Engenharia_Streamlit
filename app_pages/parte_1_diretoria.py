@@ -15,19 +15,24 @@ from src.ui import LARGURA_FILTRO_PRINCIPAL, ROTULOS_REGISTROS, carregar_base_ou
 from src.ui_apresentacao_diretoria import exibir_apresentacao_diretoria
 
 
+em_apresentacao = st.session_state.get("parte1_em_apresentacao", False)
 with st.container(horizontal=True, wrap=True, gap="medium", vertical_alignment="center", key="parte1_cabecalho"):
     with st.container(key="banner_inicio"):
         st.image(BANNER_APLICATIVO, width="stretch",
                  alt="Capacete, plantas e indicadores de engenharia com uma instalação industrial ao fundo.")
-    with st.container(gap="xxsmall"):
-        st.title("Diretoria e Contratos", icon=":material/dashboard:")
+    with st.container(gap="xxsmall", horizontal_alignment="center"):
+        st.title("Diretoria e Contratos", icon=":material/dashboard:", text_alignment="center")
+        if st.button(
+            "Voltar ao painel" if em_apresentacao else "Apresentação",
+            key="parte1_apresentacao",
+            icon=":material/arrow_back:" if em_apresentacao else ":material/slideshow:",
+        ):
+            st.session_state["parte1_em_apresentacao"] = not em_apresentacao
+            st.rerun()
         st.caption("Receita, margem, carteira e prazos com dados fictícios.")
 
 base = carregar_base_ou_parar()
-if st.session_state.get("parte1_em_apresentacao", False):
-    if st.button("Voltar ao painel", key="parte1_apresentacao", icon=":material/arrow_back:"):
-        st.session_state["parte1_em_apresentacao"] = False
-        st.rerun()
+if em_apresentacao:
     exibir_apresentacao_diretoria(base)
     st.stop()
 
@@ -58,9 +63,6 @@ with st.container(
         persist_state="page",
         width="content",
     )
-    if st.button("Apresentação", key="parte1_apresentacao", icon=":material/slideshow:"):
-        st.session_state["parte1_em_apresentacao"] = True
-        st.rerun()
 resultado = construir_etapa_parte1(base, codigo, inicio, fim)
 etapa = resultado["etapa"]
 
@@ -79,7 +81,7 @@ with st.container(
     wrap=True,
     vertical_alignment="distribute",
     gap="xsmall",
-    key="parte1_metricas",
+    key="metricas_painel_compacto",
 ):
     for metrica in resultado["metricas"]:
         st.metric(
@@ -99,7 +101,7 @@ with st.container(
 grafico = resultado["grafico"]
 especificacao = resultado["especificacao_grafico"]
 visual_principal = st.container(
-    border=exibicao == "Gráfico", height=320 if exibicao == "Gráfico" else 355, key="parte1_visual_principal",
+    border=exibicao == "Gráfico", height=320 if exibicao == "Gráfico" else 355, key="painel_visual",
 )
 
 if exibicao == "Gráfico":
